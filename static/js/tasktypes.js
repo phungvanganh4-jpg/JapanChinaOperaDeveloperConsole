@@ -22,3 +22,16 @@ export function typeIcon(type, withText = false) {
   const label = t("tf.type." + type);
   return `<span class="ttype ${withText ? "with-text" : ""}" style="--c:${d.color}" title="${esc(label)}">${d.svg}${withText ? `<span>${esc(label)}</span>` : ""}</span>`;
 }
+/** Several types as an overlapping chip stack (avatar-stack style): first type on top, ≤ max chips then 「+n」.
+ *  `types` may repeat (one entry per task); hovering lists every type with its icon, label and count. */
+export function typeStack(types, max = 3) {
+  const counts = new Map();
+  for (const ty of types) if (TASK_TYPES[ty]) counts.set(ty, (counts.get(ty) || 0) + 1);
+  const list = [...counts.keys()];
+  if (!list.length) return "";
+  const shown = list.slice(0, max), more = list.length - shown.length;
+  const chips = shown.map((ty, i) => `<span class="tsc" style="--c:${TASK_TYPES[ty].color};z-index:${max + 1 - i}">${TASK_TYPES[ty].svg}</span>`).join("");
+  const pop = list.map((ty) => `<span class="tsp" style="--c:${TASK_TYPES[ty].color}">${TASK_TYPES[ty].svg}<span>${esc(t("tf.type." + ty))}</span><b>${counts.get(ty)}</b></span>`).join("");
+  const aria = list.map((ty) => `${t("tf.type." + ty)} ${counts.get(ty)}`).join("、");
+  return `<span class="tstack" role="img" title="" aria-label="${esc(aria)}">${chips}${more > 0 ? `<span class="tsc more">+${more}</span>` : ""}<span class="tstack-pop" aria-hidden="true">${pop}</span></span>`;
+}

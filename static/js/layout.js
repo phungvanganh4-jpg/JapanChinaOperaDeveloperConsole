@@ -7,7 +7,7 @@ import { t, th } from "./t.js";
 
 export const views = {};   // id -> { title, icon, order, badge?(), actions?(), render() }
 export function registerView(id, def) { views[id] = { id, ...def }; }
-const ICON_OVERRIDE = { graph: "hierarchy" }; // keep every activity icon distinct
+const ICON_OVERRIDE = { graph: "hierarchy", assets: "palette", game: "creative" }; // keep every activity icon distinct (材质 vs 游戏内容 were both grids)
 const ORDER = ["modules", "scm", "team", "branches", "graph", "activity", "assets", "game", "mechanics", "github"];
 
 export function showView(id, { toggle = false } = {}) {
@@ -40,10 +40,11 @@ addRegion({
 addRegion({
   name: "activitybar", el: () => document.getElementById("activitybar"),
   html: () => {
+    const cur = views[app.ui.view] && !views[app.ui.view].tabOnly ? app.ui.view : "modules"; // a stored tab-only view falls back to 模块
     const items = ORDER.filter((id) => views[id]).map((id) => {
       const v = views[id];
       const b = v.badge ? v.badge() : null;
-      const active = app.ui.view === id && app.ui.sidebarOpen;
+      const active = v.tabOnly ? app.ui.active === v.tabOnly : cur === id && app.ui.sidebarOpen;
       return `<button class="ab-item ${active ? "active" : ""}" data-action="show-view" data-id="${id}" title="${esc(v.title)}${v.kbd ? ` (${v.kbd})` : ""}" aria-label="${esc(v.title)}" aria-pressed="${active}">
         ${icon(ICON_OVERRIDE[id] || v.icon)}${b ? `<span class="ab-badge ${b.warn ? "warn" : ""}">${esc(b.text)}</span>` : ""}</button>`;
     }).join("");
@@ -56,7 +57,7 @@ addRegion({
 addRegion({
   name: "sidebar", el: () => document.getElementById("sidebar-content"),
   html: () => {
-    const v = views[app.ui.view] || views.modules;
+    const v = views[app.ui.view] && !views[app.ui.view].tabOnly ? views[app.ui.view] : views.modules;
     if (!v) return "";
     return `<div class="sb-head"><span class="title">${esc(v.title)}</span><div class="actions">${v.actions ? v.actions() : ""}</div></div>
       <div class="sb-body" data-key="sb-${esc(v.id)}">${v.render()}</div>`;
@@ -100,7 +101,7 @@ document.addEventListener("dblclick", (ev) => {
 });
 
 registerActions({
-  "show-view": (el) => showView(el.dataset.id, { toggle: true }),
+  "show-view": (el) => { const v = views[el.dataset.id]; if (v && v.tabOnly) { v.onShow(); requestRender(); return; } showView(el.dataset.id, { toggle: true }); },
   "toggle-sidebar": () => { app.ui.sidebarOpen = !app.ui.sidebarOpen; app.saveUi(); requestRender(); },
   "toggle-panel": () => togglePanel(),
   "toggle-pane": (el) => { const k = el.dataset.id; app.ui.expanded[k] = !(app.ui.expanded[k] ?? el.dataset.def !== "0"); app.saveUi(); requestRender(); },

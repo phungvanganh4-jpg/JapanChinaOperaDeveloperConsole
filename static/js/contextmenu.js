@@ -5,9 +5,9 @@ import { actions, openMenu, toast, requestRender } from "./core.js";
 import { copyText, basename } from "./util.js";
 import { t } from "./t.js";
 import { openModule, openCommit, openAsset, openDiff } from "./commands.js";
-import { openTaskPanel, stepActions, moreItems } from "./taskflow.js";
+import { openTaskPanel, stepActions, moreItems, typeItems, prioItems } from "./taskflow.js";
 import { showView } from "./layout.js";
-import { toggleKey } from "./side-modules.js";
+import { toggleKey, moduleKey, groupKey } from "./side-modules.js";
 
 const registry = [];
 /** registerContext(selector, (el, ev) => items[]); items: {label, icon?, kbd?, danger?, disabled?, run} | {sep:true} */
@@ -33,31 +33,42 @@ document.addEventListener("contextmenu", (ev) => {
 });
 
 // ---------- task rows / cards ----------
-registerContext("[data-action=tf-open], .tcard", (el) => {
+// Order (rule table): open · edits · step actions · decline/delete · links/copy.
+registerContext("[data-action=tf-open], .tcard, .my-row", (el) => {
   const { m, tk } = task(el.dataset.mod, el.dataset.task);
   if (!tk) return [];
   const data = { mod: m.id, task: tk.id };
+  const more = moreItems(m, tk);
   const steps = stepActions(tk).flatMap((a) => [{ label: a.label, run: call(a.act, data) }, ...(a.side ? [{ label: a.side.label, run: call(a.side.act, data) }] : [])]);
-  return [...steps, ...(steps.length ? [{ sep: true }] : []), ...moreItems(m, tk).map((x) => (x.label === t("tf.act.delete") ? { ...x, danger: true } : x)), { sep: true },
-    { label: t("tf.act.discuss"), icon: "comment", run: () => openTaskPanel(m.id, tk.id) },
+  return [{ label: t("ctx.open"), icon: "kanban", kbd: "Enter", run: () => openTaskPanel(m.id, tk.id) },
+    { sep: true },
+    { ...more[0], label: more[0].label + "…", kbd: "F2" },
+    { label: t("ctx.setType"), icon: "tag", sub: () => typeItems(m, tk) },
+    { label: t("ctx.setPrio"), icon: "warning", sub: () => prioItems(m, tk) },
+    ...(steps.length ? [{ sep: true }, ...steps] : []),
+    { sep: true }, ...more.slice(1).filter((it) => !it.sep).map((it) => ({ ...it, label: it.label + "…", danger: it.label === t("tf.act.delete") })),
+    { sep: true },
+    { label: t("tf.act.discuss"), icon: "comment", run: () => openTaskPanel(m.id, tk.id, { focusComposer: true }) },
     { label: t("ctx.openIssue"), icon: "external", disabled: !tk.issue, run: () => window.open(tk.issue.url, "_blank", "noopener") },
     { label: t("ctx.copyTaskId"), icon: "copy", run: () => copy(`${m.id}/${tk.id}`, t("ctx.taskId")) }];
 });
 // ---------- module rows / cards ----------
-registerContext(".tree-row.mod-row, .mcard, .tree-row[data-action=open-module]", (el) => {
+registerContext(".tree-row.m-row, .mcard", (el) => {
   const id = el.dataset.id; const m = app.mod(id); if (!m) return [];
-  return [{ label: t("ctx.newTaskHere"), icon: "plus", run: call("tf-new", { mod: id }) },
-    { label: t("ctx.openModule"), icon: "modules", run: () => openModule(id, false) },
-    { label: t("ctx.toggle"), icon: "chevR", run: () => toggleKey("tree:m:" + id, !["done", "planned"].includes(m.status)) },
-    { label: t("ctx.locate"), icon: "branch", run: () => { if (actions["open-graph"]) actions["open-graph"](); } },
+  const has = m.tasks.length > 0, open = app.ui.expanded[moduleKey(id)] ?? m.tasks.some((x) => !["done", "rejected"].includes(x.status));
+  return [{ label: t("ctx.openModule"), icon: "modules", kbd: t("ctx.dblClick"), run: () => openModule(id, false) },
+    { label: t("ctx.newTaskHere"), icon: "plus", run: call("tf-new", { mod: id }) },
+    ...(has && el.classList.contains("tree-row") ? [{ label: open ? t("ctx.collapse") : t("ctx.expand"), icon: "chevR", run: () => toggleKey(moduleKey(id), m.tasks.some((x) => !["done", "rejected"].includes(x.status))) }] : []),
     { sep: true }, { label: t("ctx.copyModuleId"), icon: "copy", run: () => copy(id, t("ctx.moduleId")) }];
 });
 // ---------- group rows ----------
-registerContext(".tree-row.group[data-action=tree-toggle]", (el) => {
+registerContext(".tree-row.g-row", (el) => {
   const gid = el.dataset.id;
   return [{ label: t("ctx.newTaskPick"), icon: "plus", run: call("tf-new", {}) },
-    { label: t("ctx.collapseOthers"), run: () => { for (const g of app.state.groups) app.ui.expanded["tree:" + g.id] = g.id === gid; app.saveUi(); requestRender(); } },
-    { label: t("explorer.expandAll"), run: () => actions["tree-expand"]() }];
+    { sep: true },
+    { label: t("ctx.collapseOthers"), icon: "collapse", run: () => { for (const g of app.state.groups) app.ui.expanded[groupKey(g.id)] = g.id === gid; app.saveUi(); requestRender(); } },
+    { label: t("explorer.expandAll"), icon: "expand", run: () => actions["tree-expand"]() },
+    { label: t("explorer.collapseAll"), icon: "collapse", run: () => actions["tree-collapse"]() }];
 });
 // ---------- branches ----------
 registerContext(".branch-card", (el) => {

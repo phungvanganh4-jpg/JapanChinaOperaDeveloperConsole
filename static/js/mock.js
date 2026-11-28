@@ -90,6 +90,20 @@ function enrichTasks(s) {
     if (tk.status === "done" && e[3]) { tk.approvedBy = e[4] || "alice-dev"; tk.approvedAt = shift(nowIso(), -86400000 * 3); }
   }
 }
+/** Demo states the tree must handle: a module with >3 open types (+n chip), a task with no type/priority, a module with no tasks. */
+function addTreeFixtures(s) {
+  const task = (id, title, type, priority) => ({ id, title, status: "todo", owner: null, agent: null, source: "roadmap", number: null, url: null, updatedAt: null,
+    type, priority, claimedBy: null, issue: null, pr: null, approvedBy: null, approvedAt: null });
+  const mod = (id) => s.modules.find((m) => m.id === id);
+  if (mod("windmill")) mod("windmill").tasks.push(task("manual", "风车玩法说明", "copy", "P3"));
+  if (mod("seed-pouch")) mod("seed-pouch").tasks.push(task("tooltip", "种子袋悬浮提示", null, null));
+  const g = s.groups.find((x) => x.id === "demo-core");
+  if (g && !mod("weathervane")) {
+    s.modules.push({ id: "weathervane", group: "demo-core", name: "风向标", description: "", regions: [], paths: [], status: "planned", progress: { done: 0, total: 0, pct: 0 },
+      tasks: [], owners: [], contributors: [], activeBranches: [], localChanges: 0, lastCommit: null, lastActivityAt: null, pulls: [] });
+    g.moduleIds.push("weathervane");
+  }
+}
 const comments = new Map();
 const cm = (mid, tid) => { const k = `${mid}/${tid}`; if (!comments.has(k)) comments.set(k, []); return comments.get(k); };
 function seedComments(s) {
@@ -110,6 +124,7 @@ export async function mockTransport(opts = {}) {
   shiftTimes(state, delta);
   const s = state;
   enrichTasks(s);
+  addTreeFixtures(s);
   s.plan = { dirty: true, files: ["roadmap.json"], pr: null };
   seedComments(s);
   if (new URLSearchParams(location.search).get("token") !== "0") s.auth.token = { present: true, source: "file", login: "alice-dev", ok: true, error: null };

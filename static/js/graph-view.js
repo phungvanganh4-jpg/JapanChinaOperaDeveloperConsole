@@ -717,6 +717,23 @@ const PRIOS = ["P0", "P1", "P2", "P3"];
 const prioRank = (p) => { const i = PRIOS.indexOf(p); return i < 0 ? 9 : i; };
 const typeRank = (t) => { const i = TYPE_ORDER.indexOf(t); return i < 0 ? 99 : i; };
 const svgCache = new Map();
+/** Several types as overlapping chips (same look as the left tree: first on top, ≤3 then +n); hover lists type, label, count. */
+function typeStackEl(types, open, TS) {
+  const st = h("span", "tstack");
+  const svgOf = (ty) => { if (!svgCache.has(ty)) { const tpl = document.createElement("template"); tpl.innerHTML = TASK_TYPES[ty].svg; svgCache.set(ty, tpl.content); } return svgCache.get(ty).cloneNode(true); };
+  types.slice(0, 3).forEach((ty, i) => { const c = h("span", "tsc"); c.style.setProperty("--c", TASK_TYPES[ty].color); c.style.zIndex = String(4 - i); c.append(svgOf(ty)); st.append(c); });
+  if (types.length > 3) st.append(h("span", "tsc more", "+" + (types.length - 3)));
+  const pop = h("span", "tstack-pop"); pop.setAttribute("aria-hidden", "true");
+  for (const ty of types) {
+    const r = h("span", "tsp"); r.style.setProperty("--c", TASK_TYPES[ty].color);
+    r.append(svgOf(ty), h("span", null, TS("tf.type.", ty)), h("b", null, String(open.filter((t) => t.type === ty).length)));
+    pop.append(r);
+  }
+  st.append(pop);
+  st.setAttribute("role", "img"); st.title = ""; // the hover list replaces the row tooltip
+  st.setAttribute("aria-label", types.map((ty) => TS("tf.type.", ty)).join("、"));
+  return st;
+}
 /** Task type icon in its colour (tasktypes.js); the label goes to the tooltip. */
 function typeEl(type, tip) {
   const d = TASK_TYPES[type];
@@ -1015,12 +1032,7 @@ export function renderProjectTree(container, input, ctx = {}) {
     const top = open.reduce((best, t) => (prioRank(t.priority) < prioRank(best) ? t.priority : best), null);
     if (top) row.append(prioEl(top));
     const types = [...new Set([...open].sort((a, b) => prioRank(a.priority) - prioRank(b.priority) || typeRank(a.type) - typeRank(b.type)).map((t) => t.type).filter((t) => TASK_TYPES[t]))];
-    if (types.length) {
-      const ti = h("span", "pt-types");
-      for (const ty of types.slice(0, 3)) ti.append(typeIcon(ty, open.filter((t) => t.type === ty).map((t) => t.title).join("、")));
-      if (types.length > 3) ti.append(h("span", "pt-tmore", "+" + (types.length - 3)));
-      row.append(ti);
-    }
+    if (types.length) row.append(typeStackEl(types, open, TS));
     if (x.prog.total && st !== "done") { const p = h("span", "pt-mprog", `${x.prog.done}/${x.prog.total}`); p.title = T("tree.mod.progressTip", x.prog); row.append(p); }
     const ags = modAgents(m);
     if (ags.length) row.append(squares(ags));

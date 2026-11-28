@@ -43,7 +43,14 @@ export function deriveMembers(s) {
 let memo = { state: null, value: null };
 export function membersOf(s = app.state) {
   if (memo.state === s) return memo.value;
-  const value = Array.isArray(s.members) ? { members: s.members, unassigned: s.unassignedAgents || [] } : deriveMembers(s);
+  const raw = Array.isArray(s.members) ? { members: s.members, unassigned: s.unassignedAgents || [] } : deriveMembers(s);
+  // A human "is doing" every open task they claimed, even when an agent does the typing (the agent card shows its own commits).
+  const value = { ...raw, members: raw.members.map((mb) => {
+    const claimed = s.modules.flatMap((m) => m.tasks.filter((tk) => tk.claimedBy === mb.person && !["done", "rejected"].includes(tk.status)).map((tk) => `${m.id}/${tk.id}`));
+    if (!claimed.length) return mb;
+    const tasks = [...new Set([...claimed, ...mb.current.tasks])];
+    return { ...mb, current: { ...mb.current, tasks, modules: [...new Set([...tasks.map((k) => k.split("/")[0]), ...mb.current.modules])] } };
+  }) };
   memo = { state: s, value };
   return value;
 }

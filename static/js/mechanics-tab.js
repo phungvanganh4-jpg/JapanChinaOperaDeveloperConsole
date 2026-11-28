@@ -86,7 +86,7 @@ registerKind("file", {
 });
 
 registerView("mechanics", {
-  title: t("mechanics.title"), icon: "gear",
+  title: t("mechanics.title"), icon: "gear", tabOnly: "mechanics",
   onShow: () => openMechanics(),
   render: () => `<div class="empty">${th("mechanics.side.hint")}<div style="margin-top:10px"><button class="btn" data-action="open-mechanics">${icon("gear")}${esc(t("mechanics.side.open"))}</button></div></div>`,
 });

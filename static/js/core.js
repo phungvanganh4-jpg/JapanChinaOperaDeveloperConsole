@@ -50,7 +50,12 @@ export function busyButton(el) {
   const paint = () => { const sec = Math.floor((Date.now() - start) / 1000); el.innerHTML = icon("sync", "spin") + esc(sec >= 3 ? t("common.busyElapsed", { s: sec }) : t("common.busy")); };
   paint();
   const timer = setInterval(paint, 1000);
-  return () => { clearInterval(timer); el.innerHTML = html; el.disabled = false; el.classList.remove("is-busy"); el.style.minWidth = ""; el.removeAttribute("data-preserve"); };
+  return () => {
+    clearInterval(timer); el.innerHTML = html; el.disabled = false; el.classList.remove("is-busy"); el.style.minWidth = ""; el.removeAttribute("data-preserve");
+    // the button was frozen while busy, so renders during the request skipped it: repaint everything from current state
+    for (const r of regions) r.last = null;
+    app.emit("rerender"); requestRender();
+  };
 }
 function run(name, el, ev) {
   const fn = actions[name];
@@ -68,11 +73,35 @@ document.addEventListener("click", (ev) => {
   if (el.tagName === "A" && el.getAttribute("href") && !el.dataset.action) return;
   run(el.dataset.action, el, ev);
 });
-document.addEventListener("dblclick", (ev) => { const el = ev.target.closest("[data-dbl]"); if (el) run(el.dataset.dbl, el, ev); });
+document.addEventListener("dblclick", (ev) => {
+  const el = ev.target.closest("[data-dbl]"); if (!el) return;
+  const inner = ev.target.closest("button, a, input, select, textarea, [data-action]");
+  if (inner && inner !== el && el.contains(inner) && inner.tagName !== "DIV") return; // double-clicking a chip/button inside a row is not "open the row"
+  run(el.dataset.dbl, el, ev);
+});
 document.addEventListener("auxclick", (ev) => { if (ev.button !== 1) return; const el = ev.target.closest("[data-mid]"); if (el) { ev.preventDefault(); run(el.dataset.mid, el, ev); } });
 document.addEventListener("contextmenu", (ev) => { const el = ev.target.closest("[data-ctx]"); if (el) { ev.preventDefault(); run(el.dataset.ctx, el, ev); } });
 document.addEventListener("input", (ev) => { const el = ev.target.closest("[data-input]"); if (el) run(el.dataset.input, el, ev); });
 document.addEventListener("change", (ev) => { const el = ev.target.closest("[data-change]"); if (el) run(el.dataset.change, el, ev); });
+// Lists in the side bar and panels share one keyboard model: ↑↓ Home End move, →/← expand/collapse, Shift+F10 menu.
+// (The module tree has its own, richer handler in side-modules.js.)
+document.addEventListener("keydown", (ev) => {
+  const row = ev.target;
+  if (!row.matches || !row.matches(".row[tabindex], .tree-row[tabindex]") || row.closest(".mod-tree")) return;
+  const scope = row.closest(".sb-body, .pane-body, [role=tree], [role=list]") || document.body;
+  const rows = [...scope.querySelectorAll(".row[tabindex], .tree-row[tabindex]")].filter((r) => r.offsetParent), i = rows.indexOf(row);
+  const go = (r) => { if (r) { r.focus(); r.scrollIntoView({ block: "nearest" }); } };
+  const exp = row.getAttribute("aria-expanded");
+  if (ev.key === "ArrowDown") go(rows[i + 1]);
+  else if (ev.key === "ArrowUp") go(rows[i - 1]);
+  else if (ev.key === "Home") go(rows[0]);
+  else if (ev.key === "End") go(rows[rows.length - 1]);
+  else if (ev.key === "ArrowRight" && exp === "false") row.click();
+  else if (ev.key === "ArrowLeft" && exp === "true") row.click();
+  else if (ev.key === "ContextMenu" || (ev.key === "F10" && ev.shiftKey)) { const r = row.getBoundingClientRect(); row.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: r.left + 48, clientY: r.bottom })); }
+  else return;
+  ev.preventDefault();
+});
 document.addEventListener("keydown", (ev) => {
   const t = ev.target;
   if ((ev.key === "Enter" || ev.key === " ") && t.matches && t.matches("[data-action]:not(button):not(input):not(textarea):not(select):not(a)")) {
@@ -137,25 +166,58 @@ export function openOverlay(build) {
   build(wrap, () => { if (overlayClose === close) overlayClose = null; close(); });
   return close;
 }
+/** Context / dropdown menu. items: {label, icon?, iconHtml?, kbd?, danger?, disabled?, checked?, run?, sub?: () => items} | {sep:true}.
+ *  `sub` opens a cascading submenu on hover, → or Enter; ← / Esc goes back. */
 export function openMenu(x, y, items) {
   openOverlay((wrap, close) => {
     wrap.className = "overlay";
-    wrap.innerHTML = `<div class="menu" role="menu">${items.map((it, i) => it.sep ? "<hr>" :
-      `<button role="menuitem" data-i="${i}" class="${it.danger ? "danger" : ""}" ${it.disabled ? "disabled style='opacity:.5'" : ""}>${it.icon ? icon(it.icon) : '<span style="width:16px"></span>'}<span>${esc(it.label)}</span>${it.kbd ? `<span class="mk">${esc(it.kbd)}</span>` : ""}</button>`).join("")}</div>`;
-    const menu = wrap.querySelector(".menu");
-    const r = menu.getBoundingClientRect();
-    menu.style.left = Math.min(x, innerWidth - r.width - 8) + "px";
-    menu.style.top = Math.min(y, innerHeight - r.height - 8) + "px";
+    const build = (list, cls = "") => {
+      const m = document.createElement("div");
+      m.className = "menu " + cls; m.setAttribute("role", "menu");
+      m.innerHTML = list.map((it, i) => it.sep ? "<hr>" :
+        `<button role="menuitem" data-i="${i}" class="${it.danger ? "danger" : ""} ${it.checked ? "checked" : ""}" ${it.disabled ? "disabled" : ""} ${it.sub ? 'aria-haspopup="menu"' : ""}>${it.iconHtml ? `<span class="mi-ic">${it.iconHtml}</span>` : it.icon ? icon(it.icon) : '<span class="mi-ic"></span>'}<span class="ml">${esc(it.label)}</span>${it.checked ? `<span class="mk">${icon("check")}</span>` : it.sub ? `<span class="mk">${icon("chevR")}</span>` : it.kbd ? `<span class="mk">${esc(it.kbd)}</span>` : ""}</button>`).join("");
+      wrap.appendChild(m);
+      return m;
+    };
+    const place = (m, px, py, flipX) => {
+      const r = m.getBoundingClientRect();
+      let left = px; if (left + r.width > innerWidth - 8) left = flipX != null ? flipX - r.width : innerWidth - r.width - 8;
+      m.style.left = Math.max(4, left) + "px"; m.style.top = Math.max(4, Math.min(py, innerHeight - r.height - 8)) + "px";
+    };
+    const menu = build(items); place(menu, x, y);
+    let sub = null, subOwner = null;
+    const closeSub = () => { if (sub) { sub.remove(); sub = null; if (subOwner) subOwner.setAttribute("aria-expanded", "false"); subOwner = null; } };
+    const openSub = (btn, focus) => {
+      if (subOwner === btn) { if (focus && sub) { const f = sub.querySelector("button:not([disabled])"); if (f) f.focus(); } return; }
+      closeSub();
+      const it = items[+btn.dataset.i]; const list = (it.sub() || []).filter(Boolean);
+      sub = build(list, "sub"); subOwner = btn; btn.setAttribute("aria-expanded", "true");
+      const r = btn.getBoundingClientRect(); place(sub, r.right - 2, r.top - 4, r.left + 2);
+      wire(sub, list, true);
+      if (focus) { const f = sub.querySelector("button:not([disabled])"); if (f) f.focus(); }
+    };
+    function wire(m, list, isSub) {
+      m.addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-i]"); if (!b || b.disabled) return;
+        const it = list[+b.dataset.i];
+        if (it.sub) { openSub(b, true); return; }
+        close(); if (it.run) it.run();
+      });
+      if (!isSub) m.addEventListener("mouseover", (e) => {
+        const b = e.target.closest("button[data-i]"); if (!b) return;
+        if (list[+b.dataset.i].sub && !b.disabled) openSub(b, false); else closeSub();
+      });
+      m.addEventListener("keydown", (e) => {
+        const bs = [...m.querySelectorAll("button:not([disabled])")]; const i = bs.indexOf(document.activeElement);
+        if (e.key === "ArrowDown") { e.preventDefault(); bs[(i + 1) % bs.length].focus(); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); bs[(i - 1 + bs.length) % bs.length].focus(); }
+        else if (e.key === "ArrowRight" && !isSub && i >= 0 && list[+bs[i].dataset.i].sub) { e.preventDefault(); openSub(bs[i], true); }
+        else if ((e.key === "ArrowLeft" || e.key === "Escape") && isSub) { e.preventDefault(); e.stopPropagation(); const o = subOwner; closeSub(); if (o) o.focus(); }
+      });
+    }
+    wire(menu, items, false);
     wrap.addEventListener("mousedown", (e) => { if (e.target === wrap) close(); });
-    menu.addEventListener("click", (e) => {
-      const b = e.target.closest("button[data-i]"); if (!b || b.disabled) return;
-      close(); items[+b.dataset.i].run();
-    });
-    menu.addEventListener("keydown", (e) => {
-      const bs = [...menu.querySelectorAll("button:not([disabled])")]; const i = bs.indexOf(document.activeElement);
-      if (e.key === "ArrowDown") { e.preventDefault(); bs[(i + 1) % bs.length].focus(); }
-      if (e.key === "ArrowUp") { e.preventDefault(); bs[(i - 1 + bs.length) % bs.length].focus(); }
-    });
+    wrap.addEventListener("contextmenu", (e) => { if (e.target === wrap) { e.preventDefault(); close(); } });
     const first = menu.querySelector("button:not([disabled])"); if (first) first.focus();
   });
 }

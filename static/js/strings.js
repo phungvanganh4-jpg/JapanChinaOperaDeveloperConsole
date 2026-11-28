@@ -634,7 +634,7 @@ export const S = {
   "tf.kind.submit": "提交", // comment kind badge | 4
   "tf.kind.reject": "退回修改", // comment kind badge | 4
   "tf.kind.approve": "确认完成", // comment kind badge | 4
-  "tf.dlg.submit": "提交任务", // dialog title | 6
+  "tf.dlg.submit": "提交审核", // submit dialog title (same as the button) | 4
   "tf.dlg.pr": "PR 编号", // field label | 5
   "tf.dlg.note": "说明", // field label | 4
   "tf.dlg.reject": "退回修改", // dialog title | 6
@@ -915,7 +915,7 @@ export const S = {
   "tf.my.sub": "以 {name} 身份", // panel sub title | 6
   "tf.my.doing": "我认领的 · 进行中", // group title | 10
   "tf.my.toConfirm": "待我确认", // group title: all tasks awaiting confirmation | 4
-  "tf.my.empty": "暂未认领任务，打开模块即可认领", // empty panel | 28
+  "tf.my.empty": "还没有认领的任务", // empty 我的任务 card | 8
   "tf.toast.claimed": "已认领：{task} · {issue}", // toast after claiming | 7
   "tf.toast.submitted": "已提交，待成员确认", // toast after submitting | 14
   "tf.brief.copied": "已复制任务说明", // toast | 8
@@ -1000,4 +1000,21 @@ export const S = {
   "status.abTip2": "领先 {ahead} · 落后 {behind}（相对 GitHub）", // ahead/behind tooltip | 12
   "dashboard.local.ok": "本地仓库：已是最新", // dashboard repo line | 9
   "dashboard.local.behind": "本地仓库：落后 {n} 个提交", // dashboard repo line | 10
+
+  "tf.untyped": "未分类（点击设置）", // placeholder type slot tooltip | 9
+  "tf.noPrio": "未设紧急度（点击设置）", // placeholder priority slot tooltip | 10
+  "ctx.setType": "设置分类", // context menu (opens type submenu) | 4
+  "ctx.setPrio": "设置紧急度", // context menu (opens priority submenu) | 5
+  "explorer.me": "我", // tree marker on tasks I claimed | 1
+  "explorer.claimedBy": "已认领", // suffix in claimer avatar tooltip on tree rows | 3
+  "ctx.open": "打开", // context menu: open the task drawer | 2
+  "ctx.dblClick": "双击", // shortcut hint beside 打开模块 in the context menu | 2
+  "ctx.expand": "展开", // context menu on a collapsed module | 2
+  "ctx.collapse": "折叠", // context menu on an expanded module | 2
+  "tf.guard.pick": "需要令牌 · 去设置", // type/priority picker item when the task needs a token | 10
+  "tf.ex.submitPr": "已有 PR，可提交审核", // explanation under 提交审核 when a PR is linked | 11
+  "tf.my.pick": "挑一个", // button: open the most urgent unclaimed task | 3
+  "tf.my.noneOpen": "没有待认领的任务", // toast when 挑一个 finds nothing | 8
+  "tf.dlg.pickModule": "选择模块", // new-task dialog: placeholder when no module is in context | 4
+  "tf.toast.planNext": "点「提交计划修改」同步到 GitHub", // toast detail after a local plan edit | 16
 };

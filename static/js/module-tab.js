@@ -11,16 +11,16 @@ import { apiCta } from "./account.js";
 import { taskSegs } from "./dashboard.js";
 import { ensureAssets, thumb } from "./side-assets.js";
 import { pairAvatar, ownersOf, agentSquares, moduleAgents } from "./members.js";
-import { typeChip, prioBadge, prioRank, canWrite, stepper, flowOf, meKey, sortTasks } from "./taskflow.js";
+import { typeChip, prioBadge, prioRank, canWrite, stepper, flowOf, meKey, sortTasks, typeSlot, prioSlot } from "./taskflow.js";
 import { planBanner } from "./plan.js";
 
 function taskCard(m, tk) {
   const claimer = tk.claimedBy || tk.owner;
   const agents = [tk.agent].filter((k) => k && app.state.people[k]);
   const squares = agents.length ? `<span class="agent-squares">${agents.map((a) => `<i class="hollow" style="--c:${esc(app.state.people[a].color)}" title="${esc(t("members.assignedTip", { agent: pname(a) }))}"></i>`).join("")}</span>` : "";
-  return `<div class="tcard ${tk.status === "review" ? "attention" : ""} p-${esc(tk.priority || "none")}" data-key="t-${esc(tk.id)}" data-fx="task:${esc(m.id)}/${esc(tk.id)}" data-action="tf-open" data-mod="${esc(m.id)}" data-task="${esc(tk.id)}" tabindex="0" role="button"
+  return `<div class="tcard ${tk.status === "review" ? "attention" : ""} p-${esc(tk.priority || "none")}" data-key="t-${esc(tk.id)}" data-fx="task:${esc(m.id)}/${esc(tk.id)}" data-action="tf-open" data-dbl="tf-open" data-mod="${esc(m.id)}" data-task="${esc(tk.id)}" tabindex="0" role="button"
       title="${esc(t("tf.cardTip", { title: tk.title }))}">
-    <div class="tc-top">${prioBadge(tk.priority)}${typeChip(tk.type)}<span class="grow"></span>
+    <div class="tc-top">${typeSlot(m, tk)}${prioSlot(m, tk)}<span class="grow"></span>
       ${tk.issue ? `<span class="issue-ref" title="${esc(tk.issue.url)}">${icon("issue", "inline-ic")}#${tk.issue.number}${tk.issue.comments ? ` <span class="faint">${icon("comment", "inline-ic")}${tk.issue.comments}</span>` : ""}</span>` : tk.source === "issue" && tk.number ? `<span class="issue-ref">#${tk.number}</span>` : ""}</div>
     <div class="tt">${esc(tk.title)}</div>
     ${stepper(tk)}${tk.claimedBy && tk.claimedBy === meKey() && tk.status !== "done" ? `<div class="mine">${avatar(tk.claimedBy)}<b>${esc(t("flow.mine"))}</b></div>` : flowOf(tk).planOnly ? `<div class="plan-only">${esc(t("flow.planOnly"))}</div>` : ""}

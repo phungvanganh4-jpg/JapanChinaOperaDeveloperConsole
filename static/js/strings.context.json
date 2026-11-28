@@ -1718,6 +1718,13 @@
    "task"
   ]
  },
+ "tree.br.reviewHintTitle": {
+  "where": "结构树分支卡上的待确认提示（含任务标题）",
+  "max": 30,
+  "vars": [
+   "title"
+  ]
+ },
  "tree.br.noCommits": {
   "where": "tree branch card",
   "max": 14,
@@ -3255,8 +3262,8 @@
   "vars": []
  },
  "tf.dlg.submit": {
-  "where": "dialog title",
-  "max": 6,
+  "where": "submit dialog title (same as the button)",
+  "max": 4,
   "vars": []
  },
  "tf.dlg.pr": {
@@ -4758,8 +4765,8 @@
   "vars": []
  },
  "tf.my.empty": {
-  "where": "empty panel",
-  "max": 28,
+  "where": "empty 我的任务 card",
+  "max": 8,
   "vars": []
  },
  "tf.toast.claimed": {
@@ -5188,11 +5195,84 @@
    "n"
   ]
  },
- "tree.br.reviewHintTitle": {
-  "where": "structure tree branch card review hint with task title",
-  "max": 30,
-  "vars": [
-   "title"
-  ]
+ "tf.untyped": {
+  "where": "placeholder type slot tooltip",
+  "max": 9,
+  "vars": []
+ },
+ "tf.noPrio": {
+  "where": "placeholder priority slot tooltip",
+  "max": 11,
+  "vars": []
+ },
+ "ctx.setType": {
+  "where": "context menu (opens type submenu)",
+  "max": 4,
+  "vars": []
+ },
+ "ctx.setPrio": {
+  "where": "context menu (opens priority submenu)",
+  "max": 5,
+  "vars": []
+ },
+ "explorer.me": {
+  "where": "tree marker on tasks I claimed",
+  "max": 1,
+  "vars": []
+ },
+ "explorer.claimedBy": {
+  "where": "suffix in claimer avatar tooltip on tree rows",
+  "max": 3,
+  "vars": []
+ },
+ "ctx.open": {
+  "where": "context menu: open the task drawer",
+  "max": 2,
+  "vars": []
+ },
+ "ctx.dblClick": {
+  "where": "shortcut hint beside 打开模块 in the context menu",
+  "max": 2,
+  "vars": []
+ },
+ "ctx.expand": {
+  "where": "context menu on a collapsed module",
+  "max": 2,
+  "vars": []
+ },
+ "ctx.collapse": {
+  "where": "context menu on an expanded module",
+  "max": 2,
+  "vars": []
+ },
+ "tf.guard.pick": {
+  "where": "type/priority picker item when the task needs a token",
+  "max": 10,
+  "vars": []
+ },
+ "tf.ex.submitPr": {
+  "where": "explanation under 提交审核 when a PR is linked",
+  "max": 11,
+  "vars": []
+ },
+ "tf.my.pick": {
+  "where": "button: open the most urgent unclaimed task",
+  "max": 3,
+  "vars": []
+ },
+ "tf.my.noneOpen": {
+  "where": "toast when 挑一个 finds nothing",
+  "max": 8,
+  "vars": []
+ },
+ "tf.dlg.pickModule": {
+  "where": "new-task dialog: placeholder when no module is in context",
+  "max": 4,
+  "vars": []
+ },
+ "tf.toast.planNext": {
+  "where": "toast detail after a local plan edit",
+  "max": 16,
+  "vars": []
  }
 }

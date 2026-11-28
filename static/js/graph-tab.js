@@ -94,7 +94,7 @@ registerKind("graph", {
 });
 
 registerView("graph", {
-  title: t("graph.title"), icon: "branch",
+  title: t("graph.title"), icon: "branch", tabOnly: "graph",
   onShow: () => openGraph(),
   render() {
     const s = app.state;
