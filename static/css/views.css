@@ -422,3 +422,78 @@
 .diff.src .dl { grid-template-columns: 56px 6px 1fr; }
 .diff.src .dl .n:nth-child(1) { }
 .diff.src .dl.hit { background: rgba(255, 213, 0, .12); box-shadow: inset 2px 0 0 #e5c07b; }
+
+/* ---------- workflow stepper, explicit step actions, my tasks, declined (v10) ---------- */
+.flow { display: flex; align-items: center; gap: 0; }
+.flow.sm { gap: 2px; margin: 2px 0 1px; }
+.flow.sm .fs { width: 14px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .12); }
+.flow.sm .fs-bar { display: none; }
+.flow.sm .fs.past { background: rgba(115, 201, 145, .6); } .flow.sm .fs.cur { background: #3794ff; }
+.flow.sm.plan .fs.cur { background: transparent; box-shadow: inset 0 0 0 1px #8b949e; }
+.tcard.attention .flow.sm .fs.cur { background: #e5a03b; }
+.flow.lg { padding: 10px 4px 4px; flex-wrap: wrap; row-gap: 6px; }
+.flow.lg .fs { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--fg-faint); }
+.flow.lg .fs i { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 11px; background: #333; color: var(--fg-dim); }
+.flow.lg .fs i svg.ic { width: 12px; height: 12px; }
+.flow.lg .fs.past { color: var(--fg-dim); } .flow.lg .fs.past i { background: rgba(115, 201, 145, .25); color: var(--ok); }
+.flow.lg .fs.cur { color: var(--fg-strong); font-weight: 600; } .flow.lg .fs.cur i { background: #3794ff; color: #fff; }
+.flow.lg.plan .fs.cur i { background: transparent; box-shadow: inset 0 0 0 1.5px #8b949e; color: var(--fg); }
+.flow.lg .fs-bar { flex: 1; min-width: 10px; height: 1px; background: var(--border-strong); margin: 0 6px; }
+.flow.lg .fs-loop { flex-basis: 100%; font-size: 11px; color: var(--fg-faint); padding-left: 26px; }
+.step-acts { display: flex; flex-direction: column; gap: 10px; padding: 8px 0 2px; }
+.step-act .faint { font-size: 11.5px; margin-top: 3px; }
+.sa-row { display: flex; gap: 6px; align-items: stretch; } .sa-row .btn.block { flex: 1; }
+.step-small { align-self: flex-start; }
+.step-done, .step-other, .step-declined { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 6px; background: rgba(255, 255, 255, .04); }
+.step-done svg.ic { color: var(--ok); } .step-other b { color: var(--fg-strong); }
+.step-declined svg.ic { color: var(--err); }
+.tf-disc-title { display: flex; align-items: center; gap: 6px; padding: 8px 14px; font-size: 12px; font-weight: 600; color: var(--fg); border-bottom: 1px solid var(--border); background: rgba(255, 255, 255, .02); }
+.mine { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: #75beff; }
+.mine .av { width: 14px; height: 14px; font-size: 7px; }
+.plan-only { font-size: 11px; color: var(--fg-faint); }
+.my-tasks .my-g { margin-top: 6px; } .my-gt { font-size: 11.5px; color: var(--fg-dim); margin-bottom: 4px; }
+.my-row { display: flex; align-items: center; gap: 8px; padding: 4px 4px; border-radius: 4px; min-width: 0; }
+.my-row:hover { background: var(--bg-hover); } .my-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg); min-width: 0; }
+.side-my .card { border: 0; background: none; padding: 4px 12px 8px 20px; } .side-my .card-head { display: none; }
+.agent-squares i.hollow { background: transparent; box-shadow: inset 0 0 0 1.5px var(--c); opacity: .75; }
+.acard.assigned { opacity: .62; border-top-style: dashed; background: transparent; }
+.ag-state { font-size: 10.5px; white-space: nowrap; } .ag-state.recent { color: var(--ok); } .ag-state.assigned { color: var(--fg-faint); }
+.tcard.p-P0 { border-left: 3px solid #f14c4c; } .tcard.p-P1 { border-left: 3px solid #e5893b; }
+.tcard.p-P0 .tt, .tcard.p-P1 .tt { font-weight: 600; }
+.prio.P0 { box-shadow: 0 0 0 1px rgba(241, 76, 76, .5); }
+.declined { margin-top: 8px; border-top: 1px dashed var(--border-strong); padding-top: 6px; }
+.declined-head { border: 0; background: none; color: var(--fg-dim); display: inline-flex; align-items: center; gap: 4px; cursor: pointer; font-size: 12px; padding: 2px 0; }
+.declined-row { display: flex; align-items: center; gap: 8px; padding: 4px 6px; font-size: 12.5px; opacity: .8; min-width: 0; }
+.declined-row a { color: var(--fg); text-decoration: line-through; white-space: nowrap; }
+.note.danger-note { border-left-color: var(--err); }
+
+/* explorer v2: badges, type dots, task rows; context menu danger */
+.mod-row .end { gap: 4px; } .mod-row .prio { height: 13px; font-size: 9.5px; padding: 0 3px; }
+.ocount { font-size: 10.5px; color: var(--fg-dim); min-width: 10px; text-align: right; }
+.tdot { width: 6px; height: 6px; border-radius: 50%; background: #8b949e; flex: none; }
+.tdot.t-bug { background: #f14c4c; } .tdot.t-feature { background: #3794ff; } .tdot.t-gameplay { background: #b180d7; } .tdot.t-texture, .tdot.t-model { background: #73c991; }
+.tdot.t-audio, .tdot.t-copy { background: #e5c07b; } .tdot.t-optimize, .tdot.t-balance, .tdot.t-infra { background: #9cdcfe; }
+.mod-row .more { font-size: 10px; }
+.task-row { font-size: 12.5px; } .task-row .prio { height: 13px; font-size: 9.5px; padding: 0 3px; }
+.task-row .tchip { height: 14px; font-size: 10px; } .task-row .av { width: 15px; height: 15px; font-size: 7.5px; }
+.tst { display: inline-flex; flex: none; } .tst svg.ic { width: 12px; height: 12px; }
+.tst.st-claim { color: #8b949e; } .tst.st-doing { color: #3794ff; } .tst.st-review { color: #e5a03b; } .tst.st-done { color: var(--ok); } .tst.st-rejected { color: var(--err); }
+.tst.st-claim svg circle { fill: none; stroke: currentColor; stroke-width: 1.5; }
+.sb-new { height: 20px; padding: 0 7px; font-size: 11.5px; margin-right: 4px; text-transform: none; }
+.sb-new svg.ic { width: 12px; height: 12px; }
+.menu button.danger { color: #ff8b8b; } .menu button.danger:hover { background: rgba(241, 76, 76, .2); }
+
+/* task type icon + color */
+.ttype { display: inline-flex; align-items: center; gap: 4px; color: var(--c); flex: none; }
+.ttype svg.ic { width: 14px; height: 14px; }
+.ttype.with-text span { color: var(--fg); font-size: 12px; }
+.task-row .ttype svg.ic, .mod-row .ttype svg.ic { width: 13px; height: 13px; }
+.mod-row .end .ttype + .ttype { margin-left: -2px; }
+
+.kpis { grid-template-columns: minmax(260px, 2fr) repeat(3, minmax(140px, 1fr)); }
+.local-line { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--fg-dim); margin-top: -4px; }
+.local-line svg.ic { width: 14px; height: 14px; }
+.sbi-pull { background: rgba(255, 255, 255, .14); font-weight: 600; }
+
+.task-row { height: var(--row); white-space: nowrap; } .task-row .indent { width: calc(var(--d, 0) * 8px + 24px); }
+.task-row .label { flex: 1; min-width: 0; } .task-row .ttype { margin-right: 1px; }

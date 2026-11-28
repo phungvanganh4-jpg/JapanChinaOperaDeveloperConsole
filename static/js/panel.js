@@ -25,7 +25,7 @@ export function problems(s = app.state) {
   if (rl && rl.remaining < rl.limit * 0.1) P("warn", th("panel.prob.rate", { remaining: rl.remaining, limit: rl.limit }), th("panel.prob.rateHint", { time: esc(abs(rl.resetAt)) }));
   if (l.conflicts) P("error", th("panel.prob.conflicts"), th("panel.prob.conflictsHint"));
   if (l.detached) P("warn", th("panel.prob.detached"), th("panel.prob.detachedHint", { cmd: code("git switch " + s.repo.defaultBranch) }));
-  if (l.ahead > 0 && l.behind > 0) P("warn", th("panel.prob.diverged", { upstream: esc(l.upstream), ahead: l.ahead, behind: l.behind }), th("panel.prob.divergedHint", { cmd: code("git pull --rebase") }), { label: t("panel.prob.pushPreview"), act: "open-push" });
+  if (l.ahead > 0 && l.behind > 0) P("warn", th("panel.prob.diverged", { upstream: esc(l.upstream), ahead: l.ahead, behind: l.behind }), th("panel.prob.divergedHint", { cmd: code("git pull --rebase") }));
   else if (l.behind > 0) P("info", th("panel.prob.behind", { upstream: esc(l.upstream), n: l.behind }), th("panel.prob.behindHint"), { label: t("panel.prob.pull"), act: "git-pull" });
   if (sy.remoteHead && sy.localTrackingHead && sy.remoteHead !== sy.localTrackingHead) P("info", th("panel.prob.tracking"), th("panel.prob.trackingHint"), { label: t("panel.prob.fetch"), act: "git-fetch" });
   if (!l.identity.person) P("warn", th("panel.prob.identity", { name: esc(l.identity.name), email: esc(l.identity.email) }), th("panel.prob.identityHint", { file: code("config.json"), key: code("people") }));

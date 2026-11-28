@@ -10,7 +10,6 @@ import "./js/statusbar.js";
 import "./js/panel.js";
 import "./js/commands.js";
 import "./js/side-modules.js";
-import "./js/side-scm.js";
 import "./js/side-people.js";
 import "./js/side-assets.js";
 import "./js/dashboard.js";
@@ -24,6 +23,7 @@ import "./js/taskflow.js";
 import "./js/graph-tab.js";
 import "./js/plan.js";
 import "./js/mechanics-tab.js";
+import "./js/contextmenu.js";
 
 function setState(next) {
   const prev = app.state;
@@ -64,7 +64,6 @@ async function boot() {
     },
     log: pushLog,
     op: (op) => upsertOp(op),
-    run: (ev) => app.emit("run", ev),
     conn: (c) => {
       if (c === "open" && app.conn === "reconnecting") app.reconnected = true;
       app.conn = c;

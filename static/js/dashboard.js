@@ -6,8 +6,9 @@ import { esc, relSpan, avatar, avatarStack, regionChip, moduleChip, statusBadge,
 import { t, th } from "./t.js";
 import { apiCta } from "./account.js";
 import { syncInfo } from "./statusbar.js";
-import { membersOf, pairAvatar, pairStack, moduleEntries, agentSquares } from "./members.js";
+import { membersOf, pairAvatar, pairStack, moduleEntries, agentSquares, agentState } from "./members.js";
 import { registerActions, requestRender } from "./core.js";
+import { myTasksPanel } from "./taskflow.js";
 
 const ACT_ICON = { commit: "commit", branch_created: "branch", branch_deleted: "trash", branch_updated: "push", force_push: "warning", pr: "pr", issue: "issue" };
 export const actIcon = (type) => ACT_ICON[type] || "circle";
@@ -65,9 +66,6 @@ function kpis(s) {
       <div class="kpi-foot">${pairStack(s.summary.activePeople.map((k) => (s.people[k] && s.people[k].kind === "agent" ? { agent: k } : { person: k })), 6)}<span>${esc(t("members.agentCount", { n: s.summary.activePeople.filter((k) => s.people[k] && s.people[k].kind === "agent").length }))}</span></div></div>
     <div class="kpi"><div class="kpi-label">${th("dashboard.kpi.branches")}</div><div class="kpi-hero"><span class="num">${active.length}</span><span class="unit">${th("dashboard.kpi.branchesUnit")}</span></div>
       <div class="kpi-foot">${esc(t("dashboard.kpi.prs", { n: s.pulls.filter((p) => p.state === "open").length }))}</div></div>
-    <div class="kpi kpi-local" data-fx="sync-ab"><div class="kpi-label">${th("dashboard.kpi.local", { branch: esc(l.branch || "HEAD") })}</div>
-      <div class="kpi-hero"><span class="num ab">↑${l.ahead}</span><span class="num ab dim">↓${l.behind}</span></div>
-      <div class="kpi-foot"><span>${esc(t("dashboard.kpi.changes", { n: l.changes.length }))}</span><button class="btn secondary sm" data-action="open-push">${icon("push")}${th("dashboard.kpi.pushPreview")}</button></div></div>
   </section>`;
 }
 
@@ -86,8 +84,9 @@ const isLive = (iso) => iso && Date.now() - ms(iso) < 15 * 60000;
 export function agentCard(w, owner) {
   const p = person(w.agent) || {};
   const work = workLines(taskRefs(w.tasks), w.modules);
-  return `<div class="acard ${owner ? "" : "unassigned"}" data-key="ac-${esc(owner || "_")}-${esc(w.agent)}" data-fx="p:${esc(w.agent)}" style="--c:${esc(p.color || "#888")}">
-    <div class="ac-head">${avatar(w.agent)}<b>${esc(pname(w.agent))}</b><span class="faint ac-engine">${esc(p.engine || t("common.agent"))}</span>${isLive(w.lastActiveAt) ? `<span class="dot live" title="${esc(t("dashboard.who.liveTip"))}"></span>` : ""}</div>
+  const st = agentState(w);
+  return `<div class="acard ${owner ? "" : "unassigned"} ${st}" data-key="ac-${esc(owner || "_")}-${esc(w.agent)}" data-fx="p:${esc(w.agent)}" style="--c:${esc(p.color || "#888")}">
+    <div class="ac-head">${avatar(w.agent)}<b>${esc(pname(w.agent))}</b><span class="faint ac-engine">${esc(p.engine || t("common.agent"))}</span><span class="grow"></span><span class="ag-state ${st}">${esc(st === "recent" ? t("members.state.recent", { n: w.commits48h || w.commits7d || 0 }) : t("members.state.assigned"))}</span></div>
     ${work || `<div class="faint">${th("dashboard.who.idle")}</div>`}${branchChips(w.branches)}
     <div class="ac-foot">${relSpan(w.lastActiveAt, "", "faint")}<span class="faint">${esc(t("members.commits7d", { n: w.commits7d }))}</span>${owner ? "" : `<span class="ua-mark">${esc(t("members.unassignedShort"))}</span>`}</div></div>`;
 }
@@ -155,6 +154,8 @@ registerKind("dashboard", {
         <div class="dh-sub"><a href="${esc(s.repo.url)}" target="_blank" rel="noopener">${icon("github")}${esc(s.repo.owner)}/${esc(s.repo.name)}</a>
         <span>${icon("branch")}${esc(s.repo.defaultBranch)}</span><span title="${esc(abs(s.generatedAt))}">${esc(t("dashboard.version", { v: s.version }))}</span><a href="#" data-action="open-graph">${icon("branch")}${esc(t("graph.title"))}</a></div></div></header>
       ${kpis(s)}
+      <div class="local-line" data-fx="sync-ab">${icon("repo")}${s.local.behind ? `${esc(t("dashboard.local.behind", { n: s.local.behind }))} <button class="btn sm" data-action="git-pull">${esc(t("status.pull"))}</button>` : esc(t("dashboard.local.ok"))}</div>
+      ${myTasksPanel()}
       <div class="dash-row">
         <section class="card who"><div class="card-head"><h2>${th("dashboard.who.title")}</h2><span class="faint">${th("dashboard.who.sub")}</span></div>
           ${whoList(s)}</section>

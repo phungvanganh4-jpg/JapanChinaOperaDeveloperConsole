@@ -454,3 +454,9 @@ svg.ic { width: 16px; height: 16px; flex: none; display: block; }
 .guide { margin: 4px 0 0; padding-left: 20px; font-size: 12.5px; line-height: 1.7; }
 .api-hint b { color: #ffb1b1; }
 .welcome-card .gstep { padding: 12px 0; }
+
+/* busy buttons (处理中…) */
+.btn.is-busy, .icon-btn.is-busy { cursor: progress; opacity: .85; justify-content: center; }
+.btn.is-busy svg.ic { width: 13px; height: 13px; }
+.toast .tmsg .btn { margin-top: 6px; }
+.dlg-err { margin: 0 0 10px; }

@@ -7,6 +7,7 @@ import { t, th } from "./t.js";
 
 export const views = {};   // id -> { title, icon, order, badge?(), actions?(), render() }
 export function registerView(id, def) { views[id] = { id, ...def }; }
+const ICON_OVERRIDE = { graph: "hierarchy" }; // keep every activity icon distinct
 const ORDER = ["modules", "scm", "team", "branches", "graph", "activity", "assets", "game", "mechanics", "github"];
 
 export function showView(id, { toggle = false } = {}) {
@@ -44,7 +45,7 @@ addRegion({
       const b = v.badge ? v.badge() : null;
       const active = app.ui.view === id && app.ui.sidebarOpen;
       return `<button class="ab-item ${active ? "active" : ""}" data-action="show-view" data-id="${id}" title="${esc(v.title)}${v.kbd ? ` (${v.kbd})` : ""}" aria-label="${esc(v.title)}" aria-pressed="${active}">
-        ${icon(v.icon)}${b ? `<span class="ab-badge ${b.warn ? "warn" : ""}">${esc(b.text)}</span>` : ""}</button>`;
+        ${icon(ICON_OVERRIDE[id] || v.icon)}${b ? `<span class="ab-badge ${b.warn ? "warn" : ""}">${esc(b.text)}</span>` : ""}</button>`;
     }).join("");
     return `<div class="ab-group">${items}</div><div class="ab-group">
       <button class="ab-item" data-action="open-dashboard" title="${esc(t("activity.dashboard"))}" aria-label="${esc(t("activity.dashboard"))}">${icon("dashboard")}</button>

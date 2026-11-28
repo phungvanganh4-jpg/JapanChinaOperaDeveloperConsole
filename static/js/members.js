@@ -15,13 +15,14 @@ export function deriveMembers(s) {
   const tasks = s.modules.flatMap((m) => m.tasks.filter((tk) => ACTIVE.includes(tk.status)).map((tk) => ({ m, tk, key: `${m.id}/${tk.id}` })));
   const seen = new Set();
   const commits = [...s.commits, ...s.local.outgoing, ...s.local.incoming, ...s.branches.map((b) => b.lastCommit)].filter((c) => c && !seen.has(c.sha) && seen.add(c.sha));
-  const work = (agent) => ({ agent, modules: [], tasks: [], branches: [], commits7d: 0, lastActiveAt: null });
+  const work = (agent) => ({ agent, modules: [], tasks: [], branches: [], commits7d: 0, commits48h: 0, runs: 0, state: "assigned", lastActiveAt: null });
   const bucket = (map, agent) => { if (!map.has(agent)) map.set(agent, work(agent)); return map.get(agent); };
   const fill = (map, who) => {
     for (const x of tasks) if (x.tk.agent && (x.tk.owner || null) === who) { const w = bucket(map, x.tk.agent); add(w.tasks, x.key); add(w.modules, x.m.id); w.lastActiveAt = later(w.lastActiveAt, x.tk.updatedAt); }
     for (const b of s.branches) if (!b.isDefault && !b.merged && b.agent && (b.person || null) === who) { const w = bucket(map, b.agent); add(w.branches, b.name); b.modules.forEach((m) => add(w.modules, m)); w.lastActiveAt = later(w.lastActiveAt, b.lastCommit && b.lastCommit.date); }
-    for (const c of commits) if (c.agent && (c.person || null) === who && now - Date.parse(c.date) < WEEK) { const w = bucket(map, c.agent); w.commits7d++; w.lastActiveAt = later(w.lastActiveAt, c.date); }
+    for (const c of commits) if (c.agent && (c.person || null) === who && now - Date.parse(c.date) < WEEK) { const w = bucket(map, c.agent); w.commits7d++; if (now - Date.parse(c.date) < 48 * 3600e3) w.commits48h++; w.lastActiveAt = later(w.lastActiveAt, c.date); }
     for (const a of s.activity) if (a.agent && (a.person || null) === who && map.has(a.agent)) { const w = map.get(a.agent); w.lastActiveAt = later(w.lastActiveAt, a.ts); }
+    for (const w of map.values()) w.state = w.commits48h > 0 ? "recent" : "assigned";
     return [...map.values()].sort((a, b) => (Date.parse(b.lastActiveAt) || 0) - (Date.parse(a.lastActiveAt) || 0));
   };
   const members = Object.values(s.people).filter((p) => p.kind === "human").map((p) => {
@@ -97,17 +98,20 @@ export function moduleAgents(id, s = app.state) {
   const brMods = new Map(s.branches.map((b) => [b.name, b.modules]));
   const hit = (w) => w.modules.includes(id) || w.tasks.some((k) => k.split("/")[0] === id) || w.branches.some((b) => (brMods.get(b) || []).includes(id));
   const out = [];
-  for (const m of members) for (const w of m.agents) if (hit(w)) out.push({ agent: w.agent, person: m.person });
-  for (const w of unassigned) if (hit(w)) out.push({ agent: w.agent, person: null });
+  for (const m of members) for (const w of m.agents) if (hit(w)) out.push({ agent: w.agent, person: m.person, state: agentState(w) });
+  for (const w of unassigned) if (hit(w)) out.push({ agent: w.agent, person: null, state: agentState(w) });
   return out;
 }
 /** One small square per agent working on the module, in the agent's color. */
-export function agentSquares(id) {
-  const list = moduleAgents(id);
+export function agentSquares(id, { hollow = true } = {}) {
+  const list = moduleAgents(id).filter((x) => hollow || x.state !== "assigned");
   if (!list.length) return "";
   const s = app.state;
   return `<span class="agent-squares" role="img" aria-label="${esc(t("members.squaresAria", { n: list.length }))}">${list.map((x) => {
-    const tip = x.person ? t("members.squareTip", { agent: pname(x.agent), person: pname(x.person) }) : t("members.squareTipUnassigned", { agent: pname(x.agent) });
-    return `<i style="--c:${esc((s.people[x.agent] || {}).color || "#888")}" title="${esc(tip)}"></i>`;
+    const tip = x.state === "assigned" ? t("members.assignedTip", { agent: pname(x.agent) }) : x.person ? t("members.squareTip", { agent: pname(x.agent), person: pname(x.person) }) : t("members.squareTipUnassigned", { agent: pname(x.agent) });
+    return `<i class="${x.state === "assigned" ? "hollow" : ""}" style="--c:${esc((s.people[x.agent] || {}).color || "#888")}" title="${esc(tip)}"></i>`;
   }).join("")}</span>`;
 }
+
+/** v9: "running" is gone; an agent is "recent" (commits in 48 h) or only "assigned" by a task. */
+export const agentState = (w) => (w.state === "recent" || w.state === "running" || (w.commits48h || 0) > 0 ? "recent" : "assigned");

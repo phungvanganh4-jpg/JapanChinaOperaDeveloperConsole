@@ -8,6 +8,8 @@
 //           onFilterChange?(filter), now?: number | () => number }                    // optional
 // Pure SVG + DOM. Data only ever goes through textContent / setAttribute. Styles: css/graph.css (gv- prefix).
 
+import { TASK_TYPES } from "./tasktypes.js";   // shared task type -> { color, svg } (constant markup, never data)
+
 const NS = "http://www.w3.org/2000/svg";
 
 // Fallback copy; the console's strings table can override any key through ctx.t.
@@ -691,6 +693,7 @@ export const TREE_STRINGS = {
   "tree.br.moreModsTip": "也涉及：{names}",
   "tree.br.expandTip": "{name}（点击展开提交）",
   "tree.br.reviewHint": "任务 {module}/{task} 等待人工确认",
+  "tree.br.reviewHintTitle": "「{title}」等待人工确认",
   "tree.br.noCommits": "这个分支还没有自己的提交",
   "tree.br.moreCommits": "还有 {n} 个更早的提交",
   "tree.act.commit": "查看提交",
@@ -703,6 +706,28 @@ export const TREE_STRINGS = {
   "tree.empty": "没有符合条件的模块或分支",
 };
 
+// Fallbacks for existing strings.js keys used by the tree (task type / priority labels); not new keys.
+const TF_FALLBACK = {
+  "tf.type.feature": "新功能", "tf.type.bug": "修 bug", "tf.type.optimize": "优化", "tf.type.gameplay": "玩法机制", "tf.type.texture": "材质",
+  "tf.type.model": "模型", "tf.type.audio": "音效", "tf.type.copy": "文案", "tf.type.balance": "平衡", "tf.type.infra": "工程",
+  "tf.prio.P0": "P0 紧急阻塞", "tf.prio.P1": "P1 高", "tf.prio.P2": "P2 中", "tf.prio.P3": "P3 低",
+};
+const TYPE_ORDER = ["feature", "bug", "optimize", "gameplay", "texture", "model", "audio", "copy", "balance", "infra"];
+const PRIOS = ["P0", "P1", "P2", "P3"];
+const prioRank = (p) => { const i = PRIOS.indexOf(p); return i < 0 ? 9 : i; };
+const typeRank = (t) => { const i = TYPE_ORDER.indexOf(t); return i < 0 ? 99 : i; };
+const svgCache = new Map();
+/** Task type icon in its colour (tasktypes.js); the label goes to the tooltip. */
+function typeEl(type, tip) {
+  const d = TASK_TYPES[type];
+  if (!d) return null;
+  if (!svgCache.has(type)) { const tpl = document.createElement("template"); tpl.innerHTML = d.svg; svgCache.set(type, tpl.content); }   // constant SVG from code
+  const sp = h("span", "ttype gv-ttype");
+  sp.style.setProperty("--c", d.color);
+  sp.title = tip;
+  sp.append(svgCache.get(type).cloneNode(true));
+  return sp;
+}
 const ACTIVE_TASKS = ["doing", "review", "blocked"];
 const MOD_GLYPH = { active: "◐", done: "✓", planned: "○", review: "⚠", blocked: "✕" };
 const MOD_RANK = { review: 1, blocked: 2, active: 3, done: 4, planned: 5 };
@@ -741,10 +766,13 @@ export function renderProjectTree(container, input, ctx = {}) {
   const T = (key, vars) => {
     let r = null;
     try { r = ctx.t ? ctx.t(key, vars) : null; } catch { r = null; }
-    return r == null || r === "" || r === key ? fill(TREE_STRINGS[key] ?? GRAPH_STRINGS[key] ?? key, vars) : String(r);
+    return r == null || r === "" || r === key ? fill(TREE_STRINGS[key] ?? GRAPH_STRINGS[key] ?? TF_FALLBACK[key] ?? key, vars) : String(r);
   };
   const TS = (prefix, v) => { const k = prefix + v, r = T(k); return r === k ? String(v) : r; };
   const now = () => (typeof ctx.now === "function" ? ctx.now() : ctx.now || Date.now());
+  const typeIcon = (type, extra) => typeEl(type, extra ? `${TS("tf.type.", type)} · ${extra}` : TS("tf.type.", type));
+  const prioEl = (p) => { const e = h("span", "prio gv-prio " + p, p); e.title = TS("tf.prio.", p); return e; };
+  const taskOf = (ref) => { const m = ref && (state.modules || []).find((x) => x.id === ref.moduleId); return (m && (m.tasks || []).find((x) => x.id === ref.taskId)) || null; };
   const v0 = ctx.view || {};
   const view = { groups: new Set(v0.groups || []), activeOnly: !!v0.activeOnly, collapsed: { ...(v0.collapsed || {}) },
                  expanded: new Set(v0.expanded || []), q: v0.q || "" };
@@ -806,8 +834,9 @@ export function renderProjectTree(container, input, ctx = {}) {
     if (Array.isArray(state.members)) {   // same rule as members.js moduleAgents()
       const brMods = new Map([...(state.branches || []), ...(graph.branches || [])].map((b) => [b.name, b.modules || []]));
       const hit = (w) => (w.modules || []).includes(m.id) || (w.tasks || []).some((k) => k.split("/")[0] === m.id) || (w.branches || []).some((b) => (brMods.get(b) || []).includes(m.id));
-      for (const mm of state.members) for (const w of mm.agents || []) if (hit(w)) add(mm.person, w.agent);
-      for (const w of state.unassignedAgents || []) if (hit(w)) add(null, w.agent);
+      const live = (w) => w.state ? w.state !== "assigned" : (w.commits48h || 0) > 0;   // v9: assigned-only agents get no square
+      for (const mm of state.members) for (const w of mm.agents || []) if (hit(w) && live(w)) add(mm.person, w.agent);
+      for (const w of state.unassignedAgents || []) if (hit(w) && live(w)) add(null, w.agent);
     } else {
       for (const t of m.tasks || []) if (ACTIVE_TASKS.includes(t.status)) add(t.owner || null, t.agent);
       for (const b of graph.branches || []) if (b.state === "active" && (b.modules || []).includes(m.id)) for (const a of [b.agent, ...(b.agents || [])]) add(b.person || null, a);
@@ -981,6 +1010,17 @@ export function renderProjectTree(container, input, ctx = {}) {
     ic.title = TS("tree.mod.", st);
     row.append(name, ic);
     if (st !== "active") row.append(h("span", "pt-mlabel pt-st-" + st, TS("tree.mod.", st)));
+    // like the left module tree: highest open priority, then the open tasks' type icons (max 3)
+    const open = (m.tasks || []).filter((t) => t.status !== "done" && t.status !== "rejected");
+    const top = open.reduce((best, t) => (prioRank(t.priority) < prioRank(best) ? t.priority : best), null);
+    if (top) row.append(prioEl(top));
+    const types = [...new Set([...open].sort((a, b) => prioRank(a.priority) - prioRank(b.priority) || typeRank(a.type) - typeRank(b.type)).map((t) => t.type).filter((t) => TASK_TYPES[t]))];
+    if (types.length) {
+      const ti = h("span", "pt-types");
+      for (const ty of types.slice(0, 3)) ti.append(typeIcon(ty, open.filter((t) => t.type === ty).map((t) => t.title).join("、")));
+      if (types.length > 3) ti.append(h("span", "pt-tmore", "+" + (types.length - 3)));
+      row.append(ti);
+    }
     if (x.prog.total && st !== "done") { const p = h("span", "pt-mprog", `${x.prog.done}/${x.prog.total}`); p.title = T("tree.mod.progressTip", x.prog); row.append(p); }
     const ags = modAgents(m);
     if (ags.length) row.append(squares(ags));
@@ -1072,13 +1112,21 @@ export function renderProjectTree(container, input, ctx = {}) {
       rb.append(h("span", null, T("graph.run." + b.run.status, { runner: P(b.run.runner).display || b.run.runner })));
       l2.append(rb);
     }
-    if (task && !review) l2.append(taskBtn(task, T("graph.task.badge", { status: TS("graph.task.", task.status) })));
+    const full = taskOf(task);
+    if (task && !review) {
+      const tb = taskBtn(task, null), ti = full && typeEl(full.type, "");
+      if (ti) { tb.append(ti, h("span", null, TS("graph.task.", task.status))); tb.title = `${TS("tf.type.", full.type)} · ${full.title} — ${tb.title}`; }
+      else tb.textContent = T("graph.task.badge", { status: TS("graph.task.", task.status) });
+      l2.append(tb);
+    }
     if (b.state === "stale") l2.append(badge2("gv-stale", T("graph.state.stale", { days: Math.max(14, Math.floor((now() - (head ? ms(head.date) : ms(b.baseDate))) / 86400e3)) })));
     card.append(l1, l2);
     if (review) {
       const l3 = h("div", "pt-c3"), tb = taskBtn(task, null);
       tb.append(icon(IC.attn), h("span", null, T("graph.task.review")));
-      l3.append(tb, h("span", "pt-hint", T("tree.br.reviewHint", { module: task.moduleId, task: task.taskId })));
+      const ti = full && typeIcon(full.type, full.title);
+      if (ti) l3.append(ti);
+      l3.append(tb, h("span", "pt-hint", full ? T("tree.br.reviewHintTitle", { title: full.title }) : T("tree.br.reviewHint", { module: task.moduleId, task: task.taskId })));
       card.append(l3);
     }
     if (open) card.append(expandedPart(b, color));
@@ -1099,7 +1147,13 @@ export function renderProjectTree(container, input, ctx = {}) {
     if (cs.length > MAX_COMMITS) box.append(h("div", "pt-none", T("tree.br.moreCommits", { n: cs.length - MAX_COMMITS })));
     const acts = h("div", "pt-acts");
     if (cs[0]) { const a = h("button", "pt-btn", T("tree.act.commit")); a.type = "button"; a.dataset.commitOpen = cs[0].sha; acts.append(a); }
-    if (b.task) { const a = taskBtn(b.task, T("tree.act.task")); a.className = "pt-btn"; acts.append(a); }
+    if (b.task) {
+      const a = taskBtn(b.task, null), full = taskOf(b.task), ti = full && typeIcon(full.type, full.title);
+      a.className = "pt-btn";
+      if (ti) a.append(ti);
+      a.append(h("span", null, T("tree.act.task")));
+      acts.append(a);
+    }
     if (b.pr && b.pr.url) {
       const a = document.createElement("a");
       a.className = "pt-btn"; a.href = b.pr.url; a.target = "_blank"; a.rel = "noopener noreferrer";
@@ -1118,7 +1172,7 @@ export function renderProjectTree(container, input, ctx = {}) {
       const mod = mods.find((m) => m.id === ((b.task && b.task.moduleId) || (b.modules || [])[0]));
       const tk = mod && b.task && (mod.tasks || []).find((t) => t.id === b.task.taskId);
       const label = mod ? (tk ? `${mod.name} · ${tk.title}` : mod.name) : b.name.split("/").pop();
-      items.push({ sha: b.mergeSha, n: (b.pr && b.pr.number) || (mainBy.get(b.mergeSha) || {}).mergedPr, label, date: ms(b.mergedAt), branch: b.name });
+      items.push({ sha: b.mergeSha, n: (b.pr && b.pr.number) || (mainBy.get(b.mergeSha) || {}).mergedPr, label, date: ms(b.mergedAt), branch: b.name, type: tk && tk.type });
       if (b.mergeSha) seen.add(b.mergeSha);
     }
     for (const c of graph.main || []) {
@@ -1136,6 +1190,8 @@ export function renderProjectTree(container, input, ctx = {}) {
       if (it.sha) c.dataset.commitOpen = it.sha;
       c.title = T("tree.merged.tip", { branch: it.branch, date: md(it.date) });
       if (it.n) c.append(h("span", "pt-mn", "#" + it.n));
+      const ti = it.type && typeIcon(it.type);
+      if (ti) c.append(ti);
       c.append(h("span", null, it.label));
       f.append(c);
     }

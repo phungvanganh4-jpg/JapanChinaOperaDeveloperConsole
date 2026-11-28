@@ -18,6 +18,7 @@ export const app = {
   scmMsg: "",                // half-typed commit message (kept out of persisted ui on purpose: drafts live in memory)
   logs: [],
   ops: new Map(),
+  pending: new Map(),        // in-flight POSTs (status bar "GitHub 请求中")
   assets: null,              // AssetIndex, fetched lazily
   assetsErr: null,
   lastSnapshotAt: 0,

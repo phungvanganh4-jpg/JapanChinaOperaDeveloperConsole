@@ -27,9 +27,10 @@ function moduleStatus(tasks) {
 }
 function derive(s) {
   for (const m of s.modules) {
-    const done = m.tasks.filter((t) => t.status === "done").length;
-    m.progress = { done, total: m.tasks.length, pct: m.tasks.length ? Math.round((100 * done) / m.tasks.length) : 0 };
-    m.status = moduleStatus(m.tasks);
+    const live = m.tasks.filter((t) => t.status !== "rejected");
+    const done = live.filter((t) => t.status === "done").length;
+    m.progress = { done, total: live.length, pct: live.length ? Math.round((100 * done) / live.length) : 0 };
+    m.status = moduleStatus(live);
     m.owners = uniq(m.tasks.flatMap((t) => [t.owner, t.agent]));
     m.localChanges = s.local.changes.filter((c) => c.modules.includes(m.id)).length;
     m.activeBranches = s.branches.filter((b) => !b.isDefault && !b.merged && b.modules.includes(m.id)).map((b) => b.name);
@@ -69,22 +70,25 @@ const BRANCH_PUSHES = [
 const TF = {
   "copper-lantern/block": ["feature", "P2", "done", 2, "alice-dev"], "copper-lantern/model": ["model", "P2", "done"], "copper-lantern/recipe": ["balance", "P3", "done"],
   "jam-jar/item": ["texture", "P2", "done"], "jam-jar/recipe": ["balance", "P3", "done"], "jam-jar/effect": ["audio", "P1", "review", 12, "carol-dev", 10],
-  "windmill/block": ["model", "P2", "done"], "windmill/sails": ["texture", "P1", "doing", 13, "bob-dev"], "windmill/power": ["gameplay", "P0", "doing", 14, "bob-dev"], "windmill/sound": ["audio", "P3", "todo"],
+  "windmill/block": ["model", "P2", "done"], "windmill/sails": ["texture", "P1", "doing", 13, "bob-dev"], "windmill/power": ["gameplay", "P0", "doing", 14, "bob-dev"], "windmill/sound": ["audio", "P3", "doing"],
   "seed-pouch/item": ["texture", "P2", "todo"], "seed-pouch/gui": ["feature", "P1", "todo"], "seed-pouch/issue-9": ["bug", "P0", "blocked", 9, "carol-dev"],
   "scarecrow/entity": ["feature", "P2", "done"], "scarecrow/skin": ["texture", "P2", "done"], "scarecrow/ai": ["gameplay", "P1", "doing", 15, "carol-dev"],
-  "postman/model": ["model", "P1", "doing", 16, "alice-dev"], "postman/deliver": ["gameplay", "P1", "doing", 17, "alice-dev"], "postman/skin": ["texture", "P2", "review", 18, null, 19], "postman/anim": ["optimize", "P3", "todo"],
+  "postman/model": ["model", "P1", "doing", 16, "alice-dev"], "postman/deliver": ["gameplay", "P1", "doing", 17, "alice-dev"], "postman/skin": ["texture", "P2", "review", 18, null, 19], "postman/anim": ["optimize", "P3", "rejected"], "seed-pouch/item": ["texture", "P0", "todo"], "seed-pouch/gui": ["feature", "P1", "todo"],
   "ci/build": ["infra", "P2", "done"], "ci/test": ["bug", "P2", "done"],
 };
 const GHU = "https://github.com/example-org/DemoPack";
+const T2 = { feature: "新功能", bug: "修 bug", optimize: "优化", texture: "材质", model: "模型", copy: "文案", audio: "音效", balance: "平衡", gameplay: "玩法机制", infra: "工程" };
+const t2 = (k) => T2[k] || k || "—";
 function enrichTasks(s) {
   for (const m of s.modules) for (const tk of m.tasks) {
     const e = TF[`${m.id}/${tk.id}`] || ["feature", "P2", tk.status];
-    Object.assign(tk, { type: e[0], priority: e[1], status: e[2], claimedBy: e[4] || null, run: null, approvedBy: null, approvedAt: null,
+    Object.assign(tk, { type: e[0], priority: e[1], status: e[2], claimedBy: e[4] || null, approvedBy: null, approvedAt: null,
       issue: e[3] ? { number: e[3], url: `${GHU}/issues/${e[3]}`, state: e[2] === "done" ? "closed" : "open", comments: 0 } : null,
       pr: e[5] ? { number: e[5], url: `${GHU}/pull/${e[5]}`, state: "open" } : null });
+    if (m.id === "postman" && tk.id === "anim") tk.declineReason = "行走动画沿用原版村民的，不单独制作";
+    if (m.id === "windmill" && tk.id === "sound") { tk.owner = "bob-dev"; tk.agent = "claude"; } // assigned in the plan only, nobody claimed it yet
     if (tk.status === "done" && e[3]) { tk.approvedBy = e[4] || "alice-dev"; tk.approvedAt = shift(nowIso(), -86400000 * 3); }
   }
-  s.runs = [];
 }
 const comments = new Map();
 const cm = (mid, tid) => { const k = `${mid}/${tid}`; if (!comments.has(k)) comments.set(k, []); return comments.get(k); };
@@ -98,12 +102,6 @@ function seedComments(s) {
   add("windmill", "power", "bob-dev", "claim", "认领", 900);
   for (const m of s.modules) for (const tk of m.tasks) if (tk.issue) tk.issue.comments = cm(m.id, tk.id).length;
 }
-const RUNNERS = [
-  { key: "codex", label: "Codex", available: true, readOnly: false, warning: null },
-  { key: "claude", label: "Claude Code", available: true, readOnly: false, warning: null },
-  { key: "neon", label: "neon", available: true, readOnly: true, warning: "只读：只给建议，不改文件" },
-  { key: "opus", label: "opus", available: false, readOnly: false, warning: "找不到 opus 命令（在 local.json 的 runners 中配置路径）" },
-];
 
 export async function mockTransport(opts = {}) {
   const [state, diffs, assets] = await Promise.all([j("mock/state.json"), j("mock/diffs.json"), j("mock/assets.json")]);
@@ -206,7 +204,7 @@ export async function mockTransport(opts = {}) {
   async function runOp(kind, title, fn, ms = 700) {
     const id = `mock-${kind}-${++opSeq}`;
     h.op({ id, kind, status: "running", title, output: "" });
-    await sleep(ms);
+    await sleep(new URLSearchParams(location.search).get("slow") === "1" ? 8000 : Math.max(ms, 900 + Math.random() * 900));
     let res;
     try { res = fn(); } catch (e) { res = { ok: false, message: String(e.message || e), output: "" }; }
     h.op({ id, kind, status: res.ok ? "ok" : "error", title, output: res.output || res.message });
@@ -221,40 +219,15 @@ export async function mockTransport(opts = {}) {
     cm(m.id, tk.id).push({ id: rsha().slice(0, 8), author: me(), body, kind, createdAt: nowIso() });
     tk.issue.comments = cm(m.id, tk.id).length; tk.updatedAt = nowIso();
   };
+  /** Roadmap-only tasks are local plan edits (no token needed, plan becomes dirty); issue tasks need the token. */
+  const editOp = (title, b, fn) => runOp("task", title, () => {
+    const { m, tk } = tfFind(b); if (!tk) return { ok: false, message: "找不到任务" };
+    const local = !tk.issue && tk.source !== "issue";
+    if (!local && !(s.auth.token && s.auth.token.present && s.auth.token.ok !== false)) return { ok: false, message: "需要 GitHub 令牌", output: "HTTP 412" };
+    const r = fn(m, tk); if (r.ok && local) s.plan = { ...(s.plan || {}), dirty: true, files: ["roadmap.json"], pr: s.plan ? s.plan.pr : null };
+    return r;
+  }, 400);
   const tfOp = (title, fn, ms = 500) => runOp("task", title, () => (s.auth.token && s.auth.token.present && s.auth.token.ok !== false ? fn() : { ok: false, message: "需要 GitHub 令牌", output: "HTTP 412" }), ms);
-  const runLogs = new Map(), runTimers = new Map();
-  function startRun(m, tk, runner, instructions) {
-    const runId = "run-" + rsha().slice(0, 8);
-    const sum = { runId, moduleId: m.id, taskId: tk.id, runner, status: "running", branch: `${me()}/${m.id}/${tk.id}`, worktree: `.state/worktrees/${m.id}-${tk.id}`, startedAt: nowIso(), endedAt: null, commits: 0 };
-    s.runs.unshift(sum); tk.run = sum;
-    const lines = [`$ ${runner} exec --full-auto -C ${sum.worktree} -`, `[prompt] 任务：${tk.title}（${tk.type} · ${tk.priority}）`, instructions ? `[prompt] 补充说明：${instructions}` : null,
-      "读取 AGENTS.md 与模块路径…", `编辑 ${m.paths[0]}`, "运行 ./gradlew build -x test", "BUILD SUCCESSFUL in 41s",
-      `git commit -m "${tk.title}" --trailer "Agent: ${runner}"`, " 2 files changed, 37 insertions(+), 4 deletions(-)", `git commit -m "补充注释与测试" --trailer "Agent: ${runner}"`,
-      "完成：2 个提交，未推送（控制台会自动推送并开 PR）"].filter(Boolean);
-    runLogs.set(runId, "");
-    let i = 0;
-    const tick = () => {
-      if (sum.status !== "running") return;
-      if (i < lines.length) {
-        const chunk = lines[i++] + "\n"; runLogs.set(runId, runLogs.get(runId) + chunk);
-        if (chunk.startsWith("git commit")) sum.commits++;
-        h.run({ runId, moduleId: m.id, taskId: tk.id, status: "running", chunk });
-        runTimers.set(runId, setTimeout(tick, 650)); return;
-      }
-      sum.status = "succeeded"; sum.endedAt = nowIso();
-      const n = 30 + Math.floor(Math.random() * 60);
-      tk.pr = { number: n, url: `${GHU}/pull/${n}`, state: "open" }; tk.status = "review";
-      say(m, tk, "submit", `提交 PR #${n}（${runner} 运行完成后自动提交）`);
-      const tail = `\n[devconsole] 已推送 ${sum.branch}，打开 PR #${n}，任务进入待人工确认。\n`;
-      runLogs.set(runId, runLogs.get(runId) + tail);
-      h.run({ runId, moduleId: m.id, taskId: tk.id, status: "succeeded", chunk: tail });
-      L("info", "op", `运行 ${runId} 完成：${sum.commits} 个提交，已自动提交 PR #${n}`);
-      snapshot();
-    };
-    runTimers.set(runId, setTimeout(tick, 400));
-    snapshot();
-    return runId;
-  }
   function stage(paths) {
     for (const p of paths) {
       const c = find(p); if (!c) continue;
@@ -355,6 +328,15 @@ export async function mockTransport(opts = {}) {
       }, 900);
       return { ...r, pr, autoMerge };
     },
+    "/api/task/edit": (b) => editOp("编辑需求", b, (m, tk) => { for (const k of ["title", "description", "type", "priority"]) if (k in b) tk[k] = b[k]; return { ok: true, message: "已更新需求" }; }),
+    "/api/task/decline": (b) => editOp("驳回需求", b, (m, tk) => {
+      if (!["todo", "doing", "blocked"].includes(tk.status)) return { ok: false, message: "只能驳回待认领或进行中的需求" };
+      if (!String(b.reason || "").trim()) return { ok: false, message: "请填写理由" };
+      tk.status = "rejected"; tk.declineReason = b.reason.trim(); tk.claimedBy = null; if (tk.issue) { say(m, tk, "comment", "驳回需求：" + tk.declineReason); tk.issue.state = "closed"; }
+      return { ok: true, message: `已驳回需求：${tk.title}` };
+    }),
+    "/api/task/restore": (b) => editOp("恢复需求", b, (m, tk) => { if (tk.status !== "rejected") return { ok: false, message: "需求没有被驳回" }; tk.status = "todo"; tk.declineReason = null; if (tk.issue) tk.issue.state = "open"; return { ok: true, message: `已恢复需求：${tk.title}` }; }),
+    "/api/task/delete": (b) => editOp("删除需求", b, (m, tk) => { m.tasks = m.tasks.filter((x) => x !== tk); return { ok: true, message: `已删除需求：${tk.title}` }; }),
     "/api/task/new": (b) => tfOp("新建任务", () => {
       const m = s.modules.find((x) => x.id === b.moduleId); if (!m) return { ok: false, message: "找不到模块" };
       if (!String(b.title || "").trim()) return { ok: false, message: "标题不能为空" };
@@ -392,36 +374,6 @@ export async function mockTransport(opts = {}) {
       return { ok: true, message: `已确认完成：${tk.title}（关闭议题 #${tk.issue.number}）` };
     }),
     "/api/task/meta": (b) => tfOp("修改分类/紧急度", () => { const { tk } = tfFind(b); if (!tk) return { ok: false, message: "找不到任务" }; if (b.type) tk.type = b.type; if (b.priority) tk.priority = b.priority; tk.updatedAt = nowIso(); if (tk.source !== "issue") s.plan = { ...s.plan, dirty: true, files: ["roadmap.json"] }; return { ok: true, message: "已更新分类与紧急度" }; }, 300),
-    "/api/run/start": async (b) => {
-      let runId = null;
-      const r = await tfOp("派给 agent", () => {
-        const { m, tk } = tfFind(b); if (!tk) return { ok: false, message: "找不到任务" };
-        if (tk.claimedBy !== me()) return { ok: false, message: "只能派发自己认领的任务" };
-        if (tk.run && tk.run.status === "running") return { ok: false, message: "这个任务已有运行中的 agent" };
-        const rn = RUNNERS.find((x) => x.key === b.runner); if (!rn || !rn.available) return { ok: false, message: "运行器不可用" };
-        runId = startRun(m, tk, b.runner, b.instructions || "");
-        return { ok: true, message: `已在独立工作目录中启动 ${rn.label}`, output: `git worktree add .state/worktrees/${m.id}-${tk.id}` };
-      }, 400);
-      return { ...r, runId };
-    },
-    "/api/run/cancel": (b) => tfOp("停止运行", () => {
-      const run = s.runs.find((x) => x.runId === b.runId); if (!run || run.status !== "running") return { ok: false, message: "运行已结束" };
-      clearTimeout(runTimers.get(run.runId)); run.status = "cancelled"; run.endedAt = nowIso();
-      h.run({ runId: run.runId, moduleId: run.moduleId, taskId: run.taskId, status: "cancelled", chunk: "\n[devconsole] 已停止（终止整个进程树）\n" });
-      return { ok: true, message: "已停止运行" };
-    }, 300),
-    "/api/run/push": (b) => tfOp("推送运行分支", () => {
-      const run = s.runs.find((x) => x.runId === b.runId); if (!run) return { ok: false, message: "找不到运行" };
-      const { tk } = tfFind({ moduleId: run.moduleId, taskId: run.taskId }); const n = 30 + Math.floor(Math.random() * 60);
-      if (tk && !tk.pr) tk.pr = { number: n, url: `${GHU}/pull/${n}`, state: "open" };
-      return { ok: true, message: `已推送 ${run.branch}，PR ${tk && tk.pr ? tk.pr.url : ""}` };
-    }),
-    "/api/run/discard": (b) => tfOp("丢弃工作目录", () => {
-      const run = s.runs.find((x) => x.runId === b.runId); if (!run) return { ok: false, message: "找不到运行" };
-      if (run.status === "running") return { ok: false, message: "运行中，不能丢弃" };
-      s.runs = s.runs.filter((x) => x !== run); const { tk } = tfFind({ moduleId: run.moduleId, taskId: run.taskId }); if (tk && tk.run && tk.run.runId === run.runId) tk.run = null;
-      return { ok: true, message: "已删除工作目录", output: `git worktree remove ${run.worktree}` };
-    }, 300),
     "/api/auth/select": (b) => runOp("auth", "选择 GitHub 账号", () => {
       if (!s.auth.accounts.includes(b.account)) return { ok: false, message: `没有名为 ${b.account} 的账号`, output: "" };
       Object.assign(s.auth, { account: b.account, method: "gcm", canPush: true, checkedAt: nowIso(), checkError: null });
@@ -523,13 +475,27 @@ $ git config --local user.email "${b.email.trim()}"` };
       if (path === "/api/task/comments") return clone(cm(q.moduleId, q.taskId));
       if (path === "/api/graph") return j("mock/graph.json");
       if (path === "/api/mechanics") return j("mock/mechanics.json");
-      if (path === "/api/runners") return clone(RUNNERS);
-      if (path === "/api/run/log") return { runId: q.runId, text: runLogs.get(q.runId) || "", truncated: false };
+      if (path === "/api/task/brief") {
+        const { m, tk } = tfFind(q); if (!tk) throw new Error("找不到任务");
+        const br = `${me()}/${m.id}/${tk.id}`;
+        return { text: `任务：${tk.title}（${t2(tk.type)} · ${tk.priority || "—"}）
+模块：${m.name}（${m.id}）— ${m.description}
+相关路径：${m.paths.join("、")}
+请在分支 ${br} 上完成，完成后推送并开 PR。
+议题：${tk.issue ? tk.issue.url : "（第一次操作时创建）"}`,
+                 rules: "提交规则：\n- 提交信息用中文，一句话说明改动\n- 末尾加尾注 Agent: <你的 agent 名>\n- 不要直接推送 main，不要强推\n- 不要把 roadmap.json 里的状态改成 done，不要关闭议题（由成员确认完成）" };
+      }
       if (["/api/items", "/api/recipes", "/api/tabs", "/api/lang", "/api/entities"].includes(path)) return mcj(path.slice(5));
       if (path === "/api/entity-model") { const all = await mcj("entity-models"); if (!all[q.id]) throw new Error("没有实体模型 " + q.id); return all[q.id]; }
       throw new Error("演示模式不支持 " + path);
     },
     async post(path, body = {}) {
+      const qp = new URLSearchParams(location.search);
+      if (qp.get("fail") && path.endsWith("/" + qp.get("fail"))) {
+        await sleep(qp.get("slow") === "1" ? 8000 : 1200);
+        L("error", "github", `[演示] POST ${path} 失败`);
+        return { ok: false, opId: "", message: "GitHub 请求失败：502 Bad Gateway（演示）", hint: "GitHub 暂时不可用或网络不稳定，稍后点「重试」", output: `POST ${path} → 502` };
+      }
       L("info", "op", `[演示] POST ${path} ${JSON.stringify(body, (k, v) => (k === "token" && v ? "<redacted>" : v))}`);
       const fn = handlers[path];
       if (!fn) return { ok: false, opId: "", message: "演示模式未实现 " + path, output: "" };

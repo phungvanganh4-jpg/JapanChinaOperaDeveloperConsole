@@ -9,7 +9,7 @@ import { apiCta } from "./account.js";
 import { actIcon } from "./dashboard.js";
 import { membersOf, pairAvatar } from "./members.js";
 import { agentCard, unassignedHint } from "./dashboard.js";
-import { meKey, runPulse } from "./taskflow.js";
+import { myTasksPanel } from "./taskflow.js";
 
 // ---------- team: members (humans) with their agents nested underneath ----------
 const live = (iso) => iso && Date.now() - ms(iso) < 15 * 60000;
@@ -17,12 +17,6 @@ function taskLines(keys) {
   return keys.map((k) => { const [mid, tid] = k.split("/"); const m = app.mod(mid); const tk = m && m.tasks.find((x) => x.id === tid); return m && tk ? `<div class="pc-task"><span class="dot st-${esc(tk.status)}" title="${esc(taskLabel(tk.status))}"></span> <b>${esc(m.name)}</b> · ${esc(tk.title)}</div>` : ""; }).join("");
 }
 const brChips = (names) => (names.length ? `<div class="pc-now">${names.map((b) => `<span class="chip branch" title="${esc(b)}">${esc(b)}</span>`).join("")}</div>` : "");
-function runsFor(personKey) {
-  const runs = (app.state.runs || []).filter((r) => r.status === "running");
-  if (!runs.length || personKey !== meKey()) return "";
-  return `<div class="agent-list runs"><div class="runs-title">${esc(t("tf.run.runningTitle"))}</div>${runs.map((r) => { const m = app.mod(r.moduleId); const tk = m && m.tasks.find((x) => x.id === r.taskId);
-    return `<div class="run-row" data-key="run-${esc(r.runId)}" data-action="tf-open-run" data-id="${esc(r.runId)}" tabindex="0">${runPulse(r)}${avatar(r.runner)}<span class="grow ell">${esc(tk ? tk.title : r.taskId)}</span>${relSpan(r.startedAt, "", "faint")}</div>`; }).join("")}</div>`;
-}
 function memberCard(mb) {
   const p = app.state.people[mb.person] || { display: mb.person };
   return `<div class="member" data-key="mb-${esc(mb.person)}"><div class="person-card" data-fx="p:${esc(mb.person)}">
@@ -30,14 +24,14 @@ function memberCard(mb) {
       <div class="pc-name"><span>${esc(p.display)}</span>${live(mb.current.lastActiveAt) ? `<span class="dot live" title="${esc(t("team.liveTip"))}"></span>` : ""}<span class="grow"></span>${relSpan(mb.current.lastActiveAt, "", "faint")}</div>
       <div class="pc-sub">${esc(p.github ? "@" + p.github : t("common.human"))}</div>
       ${taskLines(mb.current.tasks) || (mb.current.modules.length ? `<div class="pc-now">${mb.current.modules.map(moduleChip).join("")}</div>` : `<div class="pc-task faint">${esc(t("team.idle"))}</div>`)}${brChips(mb.current.branches)}
-    </div></div>${mb.agents.length ? `<div class="agent-list">${mb.agents.map((w) => agentCard(w, mb.person)).join("")}</div>` : ""}${runsFor(mb.person)}</div>`;
+    </div></div>${mb.agents.length ? `<div class="agent-list">${mb.agents.map((w) => agentCard(w, mb.person)).join("")}</div>` : ""}</div>`;
 }
 registerView("team", {
   title: t("team.title"), icon: "team",
   badge: () => { const n = membersOf().members.filter((m) => live(m.current.lastActiveAt) || m.agents.some((w) => live(w.lastActiveAt))).length; return n ? { text: String(n) } : null; },
   render() {
     const { members, unassigned } = membersOf();
-    return pane("team-m", t("team.members"), members.map(memberCard).join("") || `<div class="empty">${esc(t("team.none"))}</div>`, { count: members.length })
+    return pane("team-my", t("tf.my.title"), `<div class="side-my">${myTasksPanel(true)}</div>`) + pane("team-m", t("team.members"), members.map(memberCard).join("") || `<div class="empty">${esc(t("team.none"))}</div>`, { count: members.length })
       + (unassigned.length ? pane("team-u", t("members.unassignedTitle"), `<div class="sb-foot" style="border-top:0">${unassignedHint()}</div><div class="agent-list flat">${unassigned.map((w) => agentCard(w, null)).join("")}</div>`, { count: unassigned.length }) : "");
   },
 });

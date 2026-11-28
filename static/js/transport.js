@@ -30,7 +30,6 @@ export function realTransport() {
         es.addEventListener("snapshot", (e) => { try { h.snapshot(JSON.parse(e.data)); } catch (err) { console.error("bad snapshot", err); } });
         es.addEventListener("log", (e) => { try { h.log(JSON.parse(e.data)); } catch { /* ignore malformed */ } });
         es.addEventListener("op", (e) => { try { h.op(JSON.parse(e.data)); } catch { /* ignore malformed */ } });
-        es.addEventListener("run", (e) => { try { h.run && h.run(JSON.parse(e.data)); } catch { /* ignore malformed */ } });
         es.onopen = () => h.conn("open");
         es.onerror = () => {
           h.conn("reconnecting");

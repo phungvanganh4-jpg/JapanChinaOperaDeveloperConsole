@@ -129,7 +129,19 @@ if (q.get("stress") && q.get("stress") !== "tree") addStress(graph, Math.max(1, 
 if (q.get("edge")) addEdges(graph);
 // ---------- state.json, derived the same way js/mock.js does for the app ----------
 const state = await (await fetch("mock/state.json")).json();
+const TF = {   // task type + priority, as js/mock.js enriches state.json for the app
+  "copper-lantern/block": ["feature", "P2"], "copper-lantern/model": ["model", "P2"], "copper-lantern/recipe": ["balance", "P3"],
+  "jam-jar/item": ["texture", "P2"], "jam-jar/recipe": ["balance", "P3"], "jam-jar/effect": ["audio", "P1"],
+  "windmill/block": ["model", "P2"], "windmill/sails": ["texture", "P1"], "windmill/power": ["gameplay", "P0"], "windmill/sound": ["audio", "P3"],
+  "seed-pouch/item": ["texture", "P0"], "seed-pouch/gui": ["feature", "P1"], "seed-pouch/issue-9": ["bug", "P0"],
+  "scarecrow/entity": ["feature", "P2"], "scarecrow/skin": ["texture", "P2"], "scarecrow/ai": ["gameplay", "P1"],
+  "postman/model": ["model", "P1"], "postman/deliver": ["gameplay", "P1"], "postman/skin": ["texture", "P2"], "postman/anim": ["optimize", "P3"],
+  "ci/build": ["infra", "P2"], "ci/test": ["bug", "P2"],
+};
+const CYC = [["feature", "P2"], ["bug", "P1"], ["optimize", "P3"], ["gameplay", "P1"], ["texture", "P2"], ["model", "P2"], ["audio", "P3"], ["copy", "P3"], ["balance", "P2"], ["infra", "P2"]];
 function deriveState(s) {
+  let c = 0;
+  for (const m of s.modules) for (const tk of m.tasks) { const e = TF[`${m.id}/${tk.id}`] || CYC[c++ % CYC.length]; tk.type = tk.type || e[0]; tk.priority = tk.priority || e[1]; }
   const status = (ts) => { const st = ts.map((x) => x.status); return st.length && st.every((x) => x === "done") ? "done" : st.includes("blocked") ? "blocked"
     : st.includes("doing") ? "active" : st.includes("review") ? "review" : st.includes("done") ? "active" : "planned"; };
   for (const m of s.modules) {

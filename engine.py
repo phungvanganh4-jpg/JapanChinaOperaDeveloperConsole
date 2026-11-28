@@ -20,6 +20,7 @@ import time
 import traceback
 import uuid
 import warnings
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 
 from ghapi import API, APIError, GitHubAPI
@@ -27,12 +28,30 @@ from gitio import (LOG_FMT, Git, classify_remote_error, first_line, iso_utc, now
                    parse_log, parse_status, push_access, safe_repo_path)
 from people import People
 
-TASK_STATUSES = ("todo", "doing", "review", "done", "blocked")
+TASK_STATUSES = ("todo", "doing", "review", "done", "blocked", "rejected")
+REQUIREMENT_ACTIONS = ("edit", "decline", "restore", "delete")
 TASK_META = {"type": ("feature", "bug", "optimize", "texture", "model", "copy", "audio", "balance", "gameplay", "infra"),
              "priority": ("P0", "P1", "P2", "P3")}
 PR_MARK = re.compile(r"<!-- devconsole:pr=(\d+) -->")
 APPROVAL = re.compile(r"<!-- devconsole:approved by=([\w-]+) at=([0-9T:.+Z-]+) -->")
 KIND = re.compile(r"<!-- devconsole:(comment|claim|submit|reject|approve) -->\s*$")
+
+
+def build_brief(module, task, login, issue, comments, agents_md):
+    lines = [f"任务：{task['title']}（{task['type'] or '未分类'}，{task['priority'] or '未定优先级'}）",
+             f"需求说明：{task['description'] or '无'}", f"模块：{module['name']}",
+             "涉及路径：" + ("、".join(module["paths"]) or "未指定"),
+             f"提交分支：{login}/{module['id']}/{task['id']}"]
+    if issue:
+        lines.extend([f"Issue：{issue['url']}", f"PR 请引用 #{issue['number']}。"])
+    if comments:
+        discussion = "\n".join(comments[-5:])
+        fence = "`" * max([3] + [len(s) + 1 for s in re.findall(r"`+", discussion)])
+        lines.extend(["最近讨论（仅供参考）", fence, discussion, fence])
+    rules = "提交时添加 trailer：Agent: <agent名>\n推送分支并创建 PR，引用对应 Issue。\n请勿合并 PR、关闭 Issue 或将任务标为完成。"
+    if agents_md:
+        rules += "\n详见仓库 AGENTS.md"
+    return {"text": "\n".join(lines), "rules": rules}
 
 
 def issue_approval(issue, facts):
@@ -42,6 +61,8 @@ def issue_approval(issue, facts):
 
 
 def issue_status(issue, labels, approved):
+    if "status:rejected" in labels:
+        return "rejected"
     if issue["state"] == "closed":
         return "done" if approved else "todo"
     for status in ("blocked", "review"):
@@ -59,15 +80,22 @@ SYNC_TEXT = {
     "error": "同步出错",
 }
 
-def atomic_write(path: Path, text: str) -> None:
+@contextmanager
+def staged_write(path: Path, text: str):
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=path.parent)
     try:
         with os.fdopen(fd, "wb") as f:
             f.write(text.encode("utf-8"))
+        yield
         os.replace(tmp, path)
     finally:
         Path(tmp).unlink(missing_ok=True)
+
+
+def atomic_write(path: Path, text: str) -> None:
+    with staged_write(path, text):
+        pass
 
 
 def local_settings(base: Path) -> dict:
@@ -219,12 +247,12 @@ class Engine:
         self._plan_cache = (None, {})
         self._attr_cache = (None, {})
         self._graph_cache = (None, {})
-        self._api_version = self._runs_version = 0
+        self._api_version = 0
         self._ci_cache = {}
         self.state_dir = base / ".state" / hashlib.md5(str(self.repo).lower().encode()).hexdigest()[:10]
         self.state_dir.mkdir(parents=True, exist_ok=True)
-        self.runs = None
         self.comment_facts = {}
+        self.issue_task_labels = set()
         self.events = self._load_events()
 
         url = self.git.run(["remote", "get-url", self.remote]).out.strip()
@@ -335,7 +363,6 @@ class Engine:
         return True
 
     def _tick_local(self) -> None:
-        self.runner_module()
         self._reload_project()
         self.refresh_accounts()
         self.refresh_local()
@@ -381,6 +408,8 @@ class Engine:
                 if (pulls, issues) != (self.api_data["pulls"], self.api_data["issues"]):
                     self._api_version += 1
                 self.api_data.update(pulls=pulls, issues=issues)
+                self.issue_task_labels = {label["name"] for i in issues for label in i.get("labels", [])
+                                          if label["name"].startswith("task:")}
                 self._ci_cache = {sha: self._ci_cache[sha] for sha in ci if sha in self._ci_cache}
             if error and self.api_data["error"] != error:
                 self.log("error", "github", error)
@@ -680,9 +709,7 @@ class Engine:
                 self.sync["lastError"] = None
             roadmap = self.load_roadmap()
             state = self._assemble(roadmap)
-            if self.state is None or state["runs"] != self.state.get("runs"):
-                self._runs_version += 1
-            self._graph_version = (sig, self._api_version, roadmap["digest"], self._runs_version, self._project_sig)
+            self._graph_version = (sig, self._api_version, roadmap["digest"], self._project_sig)
             self._graph_roadmap = roadmap
             force = force or bool(self._compose_error)
             self._compose_error = None
@@ -730,11 +757,12 @@ class Engine:
 
         current = collections.defaultdict(empty_work)
         delegated, agent_owners = collections.defaultdict(dict), collections.defaultdict(set)
-        def record(person, agent, mods, date=None, *, recent=False, branch=None, task=None):
+        def record(person, agent, mods, date=None, *, recent=False, recent48=False, branch=None, task=None):
             rows = [current[agent or person]]
             if agent:
-                row = delegated[person].setdefault(agent, {"agent": agent, "commits7d": 0, **empty_work()})
+                row = delegated[person].setdefault(agent, {"agent": agent, "commits7d": 0, "commits48h": 0, **empty_work()})
                 row["commits7d"] += recent
+                row["commits48h"] += recent48
                 rows.append(row)
                 if person:
                     agent_owners[agent].add(person)
@@ -754,7 +782,8 @@ class Engine:
             mods = commit_mods(c)
             keys = [k for k in (c["person"], c["agent"]) if k]
             recent = now - c["ts"] < 7 * DAY
-            record(c["person"], c["agent"], mods if recent else (), c["date"], recent=recent)
+            record(c["person"], c["agent"], mods if recent else (), c["date"], recent=recent,
+                   recent48=now - c["ts"] < 2 * DAY)
             for m in mods:
                 last_commit.setdefault(m, c)
                 for k in keys:
@@ -791,13 +820,12 @@ class Engine:
 
         # GitHub API overlay
         pulls, issues, issue_tasks = [], [], collections.defaultdict(list)
-        runs = self.runs.summaries() if self.runs else []
-        task_runs = {(r["moduleId"], r["taskId"]): r for r in reversed(runs)}
         overlays = {}
         roadmap_keys = {f"task:{m['id']}/{t['id']}": (m["id"], str(t["id"]))
                         for m in mdefs for t in m.get("tasks", []) if "id" in t}
         branch_by_name = {b["name"]: b for b in branches}
-        pulls_by_issue, pulls_by_number = {}, {}
+        pulls_by_issue, pulls_by_number, pulls_by_task = {}, {}, {}
+        deleted_tasks = set()
         plan_pr = None
         repo_slug = re.escape(f"{self.owner}/{self.name}")
         references = re.compile(rf"(?<![\w/])(?:{repo_slug}#|https://github\.com/{repo_slug}/issues/|#)(\d+)\b", re.I)
@@ -814,6 +842,12 @@ class Engine:
                           "updatedAt": iso_utc(p["updated_at"])[0], "createdAt": iso_utc(p["created_at"])[0],
                           "mergedAt": iso_utc(p["merged_at"])[0] if p.get("merged_at") else None, "modules": mods})
             pulls_by_number[p["number"]] = pulls[-1]
+            parts = head.split("/", 3)
+            if state in ("open", "merged") and len(parts) >= 3 and parts[0]:
+                key = (parts[1], parts[2])
+                previous = pulls_by_task.get(key)
+                if not previous or (state == "open", p["number"]) > (previous["state"] == "open", previous["number"]):
+                    pulls_by_task[key] = {k: pulls[-1][k] for k in ("number", "url", "state")}
             if (re.fullmatch(r"[^/]+/plan/.+", head) and self.token_info["login"]
                     and (p.get("user") or {}).get("login", "").lower() == self.token_info["login"].lower()
                     and (plan_pr is None or p["number"] > plan_pr["number"])):
@@ -822,6 +856,10 @@ class Engine:
                 pulls_by_issue.setdefault(int(number), pulls[-1])
         for i in self.api_data["issues"]:
             labels = [l["name"] for l in i.get("labels", [])]
+            matches = [roadmap_keys[l] for l in labels if l in roadmap_keys]
+            if "devconsole:deleted" in labels:
+                deleted_tasks.update(matches)
+                continue
             mods = sorted({l[7:] for l in labels if l.startswith("module:")} & mod_ids)
             assignees = [people.by_login(a["login"]) for a in i.get("assignees", [])]
             issues.append({"number": i["number"], "title": i["title"], "state": i["state"], "assignees": assignees,
@@ -847,7 +885,6 @@ class Engine:
                           description=PR_MARK.sub("", APPROVAL.sub("", i.get("body") or "")).strip())
             for key, allowed in TASK_META.items():
                 fields[key] = next((v for v in allowed if f"{key}:{v}" in labels), None)
-            matches = [roadmap_keys[l] for l in labels if l in roadmap_keys]
             for key in matches:
                 overlays[key] = fields
             if not matches:
@@ -860,6 +897,8 @@ class Engine:
             mid = md["id"]
             tasks = []
             for t in md.get("tasks", []):
+                if (mid, str(t.get("id"))) in deleted_tasks:
+                    continue
                 st = t.get("status", "todo")
                 tasks.append({"type": t.get("type"), "priority": t.get("priority"), "description": t.get("description", ""),
                               "issue": None, "claimedBy": None, "pr": None, "approvedBy": None, "approvedAt": None,
@@ -867,11 +906,12 @@ class Engine:
                               "status": st if st in TASK_STATUSES else "todo",
                               "owner": people.label(t.get("owner"), "human"),
                               "agent": people.label(t.get("agent"), "agent"),
-                              "source": "roadmap", "number": None, "url": None, "updatedAt": None})
+                              "declineReason": t.get("declineReason"), "source": "roadmap", "number": None, "url": None, "updatedAt": None})
                 tasks[-1].update(overlays.get((mid, tasks[-1]["id"]), {}))
             tasks += issue_tasks.get(mid, [])
             for t in tasks:
-                t["run"] = task_runs.get((mid, t["id"]))
+                if not t["pr"]:
+                    t["pr"] = pulls_by_task.get((mid, t["id"]))
             done = sum(t["status"] == "done" for t in tasks)
             total = len(tasks)
             statuses = {t["status"] for t in tasks}
@@ -930,7 +970,10 @@ class Engine:
         ident = loc["identity"]
         me = people.resolve(ident.get("name", ""), ident.get("email", "")) if ident.get("email") else None
         def public_work(row):
-            return {**row, "modules": sorted(row["modules"])}
+            work = dict(row, modules=sorted(row["modules"]))
+            if "agent" in row:
+                work["state"] = "recent" if row["commits48h"] else "assigned"
+            return work
 
         out_people, members, active_people = {}, [], []
         cutoff = iso_ts(now - 7 * DAY)
@@ -978,7 +1021,7 @@ class Engine:
                         "error": self.api_data["error"], "rateLimit": self.api.rate_limit if self.api else None}}
         files = list(self.plan_changes(loc["head"]))
         return {
-            "runs": runs, "auth": self.auth(), "plan": dict(files=files, dirty=bool(files), pr=plan_pr),
+            "auth": self.auth(), "plan": dict(files=files, dirty=bool(files), pr=plan_pr),
             "repo": {"path": str(self.repo), "owner": self.owner, "name": self.name,
                      "url": f"https://github.com/{self.owner}/{self.name}" if self.owner else "",
                      "defaultBranch": self.default_branch},
@@ -1447,41 +1490,6 @@ class Engine:
             return False, msg, r.text
         return self.run_op("push", "推送", go)
 
-    def runner_module(self, initialize=True):
-        try:
-            import runner
-        except ModuleNotFoundError as exc:
-            if exc.name != "runner":
-                raise
-            return None
-        with self.state_lock:
-            if initialize and self.runs is None:
-                self.runs = runner.Runs(self.repo, self.state_dir, self.git, self._run_event, self.log)
-        return runner
-
-    def _run_note(self, rid, message):
-        self.runs.append_log(rid, f"\n{message}\n".encode())
-        self.log("info", "runner", f"{rid[:8]} {message}")
-
-    def _run_event(self, event):
-        self.broadcast("run", json.dumps(event, ensure_ascii=False))
-        if event["status"] == "running":
-            return
-        rid = event["runId"]
-        with self.op_lock:
-            row = next(r for r in self.runs.summaries() if r["runId"] == rid)
-            if row["status"] != "succeeded":
-                note = f"运行状态为 {row['status']}，未自动提交"
-            elif not row["commits"]:
-                note = "运行未产生提交，等待继续处理"
-            else:
-                result = self.run_action("push", event, None)
-                note = "" if result["ok"] else f"自动提交失败：{result['message']} {result['output']}".strip()
-            if note:
-                self._run_note(rid, note)
-                self.broadcast("run", json.dumps(dict(event, note=note), ensure_ascii=False))
-            self.compose()
-
     def task_context(self, body):
         mid, tid = body.get("moduleId"), body.get("taskId")
         module = next((m for m in self.state["modules"] if m["id"] == mid), None)
@@ -1527,7 +1535,24 @@ class Engine:
     def task_actor(self):
         return self.git.credentials[0] or self.token_info["login"] or self.api.get("/user")["login"]
 
-    def workflow(self, action, body, *, auto_claim=False, run_id=None):
+    def task_brief(self, body):
+        module, task = self.task_context(body)
+        login = self.task_actor() if self.api else self.git.credentials[0]
+        if not login:
+            me = self.state["local"]["identity"]["person"]
+            login = self.state["people"].get(me, {}).get("github") or "<你的登录名>"
+        issue = task["issue"] if self.api else None
+        comments = []
+        if issue:
+            for row in self.api.comments(issue["number"]):
+                raw = (row.get("body") or "").strip()
+                mark = KIND.search(raw)
+                if raw and (not mark or mark[1] == "comment") and not APPROVAL.search(raw):
+                    message = KIND.sub("", raw).strip()
+                    comments.append(f"{row['user']['login']}：{message[:300]}" + ("…" if len(message) > 300 else ""))
+        return build_brief(module, task, login, issue, comments, (self.repo / "AGENTS.md").is_file())
+
+    def workflow(self, action, body):
         api = self.api
         mid = body.get("moduleId")
         meta = {k: body[k] for k in TASK_META if k in body}
@@ -1547,24 +1572,55 @@ class Engine:
             return
         _, task = self.task_context(body)
         tid = task["id"]
-        issue = (api.get(f"{api.repo}/issues/{task['number']}") if task["source"] == "issue"
-                 else api.find_issue(mid, tid))
-        actor = self.task_actor()
+        issue = None
+        if api:
+            issue = (api.get(f"{api.repo}/issues/{task['number']}") if task["number"]
+                     else api.find_issue(mid, tid))
         labels = [l["name"] for l in issue["labels"]] if issue else []
         status = task["status"]
         if issue:
+            if "devconsole:deleted" in labels:
+                raise ValueError("需求已删除")
             approved = issue_approval(issue, self.comment_facts.get(issue["number"], {}))
             status = issue_status(issue, labels, approved)
         allowed = {"claim": ("todo", "doing"), "unclaim": ("doing",), "submit": ("doing",),
-                   "reject": ("review",), "approve": ("review",)}
+                   "reject": ("review",), "approve": ("review",), "decline": ("todo", "doing"),
+                   "restore": ("rejected",), "delete": tuple(s for s in TASK_STATUSES if s != "review")}
+        if action in allowed and status not in allowed[action]:
+            raise ValueError("当前状态不允许此操作")
+        if action in REQUIREMENT_ACTIONS:
+            updates = dict(meta)
+            if action == "edit":
+                for key in ("title", "description"):
+                    if key in body:
+                        updates[key] = text_field(key, key == "title")
+            elif action == "decline":
+                updates = dict(status="rejected", declineReason=text_field("reason", True))
+            elif action == "restore":
+                updates = dict(status="todo", declineReason=None)
+            plan = (self.roadmap_task_edit(mid, tid, None if action == "delete" else updates)
+                    if task["source"] == "roadmap" else nullcontext())
+            with plan:
+                if issue:
+                    with self.api_poll_lock:
+                        updated = self.update_requirement_issue(action, issue, updates, labels)
+                        with self.state_lock:
+                            issues = self.api_data["issues"]
+                            self.api_data["issues"] = [updated] + [i for i in issues if i["number"] != updated["number"]]
+                            self._api_version += 1
+            return
+        actor = self.task_actor()
         assignees = [a["login"] for a in (issue or {}).get("assignees", [])]
         assigned = actor.lower() in (login.lower() for login in assignees)
         if action == "claim" and assignees and not assigned:
             raise ValueError(f"任务已被 {assignees[0]} 认领")
-        if action in allowed and status not in allowed[action]:
-            raise ValueError("当前状态不允许此操作")
-        if auto_claim and assignees and status == "doing":
-            return
+        if action == "claim" and assigned and issue and issue["state"] != "closed" and status == "doing":
+            if "status:doing" in labels:
+                return "你已认领该任务"
+            api.ensure_labels(["status:doing"])
+            api.patch(f"{api.repo}/issues/{issue['number']}",
+                      {"labels": [l for l in labels if not l.startswith("status:")] + ["status:doing"]})
+            return "你已认领该任务"
         if action == "submit" and not assigned:
             raise ValueError("只有认领人可以提交任务")
         if action == "unclaim" and not assigned:
@@ -1583,7 +1639,8 @@ class Engine:
             message += "\n" + text_field("note")
         if not issue:
             if action == "meta":
-                self.edit_roadmap_task(mid, tid, meta)
+                with self.roadmap_task_edit(mid, tid, meta):
+                    pass
             plan = task | (meta if action == "meta" else {})
             labels = [f"module:{mid}", f"task:{mid}/{tid}"]
             labels.extend(f"{k}:{plan[k]}" for k in TASK_META if plan.get(k))
@@ -1615,95 +1672,56 @@ class Engine:
             changes.update(state="closed", body=(APPROVAL.sub("", issue.get("body") or "").rstrip() + "\n\n" + marker).strip())
         if message:
             api.comment(number, message.strip() + f"\n\n<!-- devconsole:{action} -->")
-            if run_id:
-                self._run_note(run_id, f"已在 Issue #{number} 评论提交链接")
         if changes:
             api.patch(f"{api.repo}/issues/{number}", changes)
         if action in ("submit", "approve"):
             with self.state_lock:
                 self.comment_facts.pop(number, None)
 
+    def update_requirement_issue(self, action, issue, updates, labels):
+        api, number = self.api, issue["number"]
+        changes, new_labels = {}, []
+        if action == "edit":
+            if "title" in updates:
+                changes["title"] = updates["title"]
+            if "description" in updates:
+                markers = [m[0] for pattern in (PR_MARK, APPROVAL) for m in pattern.finditer(issue.get("body") or "")]
+                changes["body"] = "\n\n".join(filter(None, [updates["description"], *markers]))
+            new_labels = [f"{k}:{updates[k]}" for k in TASK_META if updates.get(k)]
+            changed_keys = TASK_META.keys() & updates.keys()
+            retained = [l for l in labels if l.partition(":")[0] not in changed_keys]
+        else:
+            retained = [l for l in labels if not l.startswith("status:")]
+            if action == "restore":
+                changes.update(state="open", state_reason="reopened", assignees=[])
+            else:
+                changes.update(state="closed", state_reason="not_planned")
+                new_labels = ["status:rejected" if action == "decline" else "devconsole:deleted"]
+        if new_labels or retained != labels:
+            api.ensure_labels(new_labels)
+            changes["labels"] = retained + new_labels
+        if action == "decline":
+            message = "驳回需求：" + updates["declineReason"]
+            history = api.comments(number) if issue.get("comments") else []
+            if not history or history[-1]["body"] != message:
+                api.comment(number, message)
+        if changes:
+            return api.patch(f"{api.repo}/issues/{number}", changes)
+        return issue
+
     def workflow_op(self, action, body):
         def go():
             try:
-                self.workflow(action, body)
-                return True, "任务已更新", ""
+                note = self.workflow(action, body)
+                return True, note or "任务已更新", ""
             except (APIError, ValueError) as exc:
                 return False, str(exc), ""
             finally:
                 self.api_wake.set()
         return self.run_op("task", "更新任务", go)
 
-    def run_action(self, action, body, runner):
-        extra = {}
-        def go():
-            try:
-                rid = body.get("runId")
-                if action == "start":
-                    module, task = self.task_context(body)
-                    mid, tid = module["id"], task["id"]
-                    key = body.get("runner")
-                    template = self.cfg.get("runners", {}).get(key)
-                    if (not any(r["key"] == key and r["available"] for r in runner.list_runners(self.cfg))
-                            or self.runs.active_for(mid, tid)):
-                        raise ValueError("执行器无效或任务正在运行")
-                    actor = self.task_actor()
-                    self.workflow("claim", body, auto_claim=True)
-                    self._tick_api()
-                    module, task = self.task_context(body)
-                    if task["status"] != "doing" or task["claimedBy"] != self.people.by_login(actor):
-                        raise ValueError("任务须由当前账号认领")
-                    branch = f"{actor}/{mid}/{tid}"
-                    rules = self.repo / "AGENTS.md"
-                    prompt = runner.build_prompt(task=task, module=module, branch=branch, agent_key=key,
-                                                 agents_md=rules.read_text("utf-8") if rules.is_file() else "",
-                                                 instructions=body.get("instructions", ""),
-                                                 comments=self.task_comments(body)[-20:])
-                    # Count this run's commits from its starting tip, including on reused branches.
-                    refs = [f"refs/heads/{branch}", f"refs/remotes/{self.remote}/{branch}"]
-                    base = next((r.out.strip() for ref in refs
-                                 if (r := self.git.run(["rev-parse", "--verify", "-q", ref])).ok), None)
-                    if not base:
-                        tip = self.git.run(["ls-remote", "--heads", self.remote, f"refs/heads/{branch}"]).out.split()
-                        base = tip[0] if tip else self.git.run(["rev-parse", f"{self.remote}/{self.default_branch}"]).out.strip()
-                    extra["runId"] = self.runs.start(module_id=mid, task_id=tid, runner=template, runner_key=key,
-                                                     prompt=prompt, branch=branch, base_ref=base)
-                elif action == "push":
-                    row = next((r for r in self.runs.summaries() if r["runId"] == rid), None)
-                    if not row:
-                        raise ValueError("找不到运行记录")
-                    if self.api:
-                        _, task = self.task_context(row)
-                        if not task["issue"] or task["status"] != "doing":
-                            raise ValueError("只有进行中的任务可以提交")
-                    ok, out = self.runs.push(rid, self.remote)
-                    if not ok:
-                        return False, "推送失败", out
-                    self._run_note(rid, f"已推送分支 {row['branch']}")
-                    if self.api:
-                        number = task["number"]
-                        pr = next((p for p in self.state["pulls"] if p["branch"] == row["branch"]
-                                   and p["base"] == self.default_branch and p["state"] == "open"), None)
-                        if pr is None:
-                            pr = self.api.create_pr(task["title"], row["branch"], self.default_branch, f"Refs #{number}")
-                        extra["prUrl"] = pr.get("html_url") or pr["url"]
-                        self._run_note(rid, f"已关联 PR {extra['prUrl']}")
-                        self.workflow("submit", dict(row, pr=pr["number"]), run_id=rid)
-                        self._run_note(rid, "任务已转为待人工确认")
-                    else:
-                        self._run_note(rid, "创建 PR 并提交人工确认需要 GitHub 令牌")
-                elif action == "cancel":
-                    self.runs.cancel(rid)
-                else:
-                    self.runs.discard(rid)
-                return True, "操作完成", ""
-            except (ValueError, LookupError, RuntimeError, APIError) as exc:
-                return False, str(exc), ""
-            finally:
-                self.api_wake.set()
-        return self.run_op("run", "任务运行", go) | extra
-
-    def edit_roadmap_task(self, mid, tid, updates):
+    @contextmanager
+    def roadmap_task_edit(self, mid, tid, updates):
         with self.state_lock:
             roadmap = self.load_roadmap()
             path = self.repo / roadmap["path"]
@@ -1714,13 +1732,17 @@ class Engine:
             task = next((t for t in mod.get("tasks", []) if str(t.get("id")) == str(tid)), None)
             if not task:
                 raise ValueError(f"找不到任务 {mid}/{tid}（Issue 任务请在 GitHub 上修改）")
-            for field, value in updates.items():
-                if value:
-                    task[field] = value
-                else:
-                    task.pop(field, None)
-            atomic_write(path, dump_roadmap(data))
-            return f"{mod.get('name', mid)} / {task.get('title', tid)}"
+            if updates is None:
+                mod["tasks"].remove(task)
+            else:
+                for field, value in updates.items():
+                    if value:
+                        task[field] = value
+                    else:
+                        task.pop(field, None)
+            text = dump_roadmap(data)
+        with staged_write(path, text):
+            yield f"{mod.get('name', mid)} / {task.get('title', tid)}"
 
     def op_task(self, body: dict) -> dict:
         def go():
@@ -1729,7 +1751,8 @@ class Engine:
             with self.op_lock:
                 updates = {k: body[k] for k in ("status", "owner", "agent") if k in body}
                 try:
-                    title = self.edit_roadmap_task(body.get("moduleId"), body.get("taskId"), updates)
+                    with self.roadmap_task_edit(body.get("moduleId"), body.get("taskId"), updates) as title:
+                        pass
                 except ValueError as exc:
                     return False, str(exc), ""
             return True, f"已更新 {title}（提交并推送 roadmap.json 后队友可见）", ""
@@ -1752,7 +1775,7 @@ class Engine:
                     git=self.git, remote=self.remote, default_branch=self.default_branch, limit=limit,
                     attribute=self.people.attribute, mods_for=mods_for, is_agent=self.people.is_agent,
                     module_group={m["id"]: m["group"] for m in modules}, groups=state["groups"],
-                    branches=state["branches"], pulls=state["pulls"], runs=state.get("runs", []),
+                    branches=state["branches"], pulls=state["pulls"], runs=[],
                     tasks={f"{m['id']}/{t['id']}": t["status"] for m in modules for t in m["tasks"]})
                 if len(cached) >= 4:
                     del cached[next(iter(cached))]

@@ -30,7 +30,7 @@ BASE = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE))
 
 from assets import Assets  # noqa: E402
-from engine import Engine, local_settings  # noqa: E402
+from engine import REQUIREMENT_ACTIONS, Engine, local_settings  # noqa: E402
 from gitio import Git, safe_repo_path  # noqa: E402
 
 STATIC = BASE / "static"
@@ -66,10 +66,7 @@ def load_token(base: Path, cfg: dict) -> tuple[str | None, str | None]:
 
 def load_config(path, base):
     shared, local = json.loads(path.read_text("utf-8")), local_settings(base)
-    cfg = shared | local
-    if "runners" in local:
-        cfg["runners"] = shared.get("runners", {}) | local["runners"]
-    return cfg
+    return shared | local
 
 
 def mc_version(repo: Path) -> str:
@@ -203,15 +200,9 @@ def make_handler(app: App):
         do_HEAD = do_GET
 
         def _api_get(self, path: str, q: dict):
-            if path in ("/api/runners", "/api/run/log"):
-                runner = eng.runner_module(initialize=False)
-                if runner is None:
-                    return self._json({"ok": False, "error": "模块尚未就绪"}, 503)
-                if path == "/api/runners":
-                    return self._json(runner.list_runners(eng.cfg))
-                if eng.runs is None:
-                    raise LookupError("找不到此次运行")
-                return self._json(eng.runs.log_text(q.get("runId")))
+            if path == "/api/task/brief":
+                with eng.op_lock:
+                    return self._json(eng.task_brief(q))
             if path == "/api/task/comments":
                 with eng.op_lock:
                     if eng.api is None:
@@ -417,21 +408,16 @@ def make_handler(app: App):
                 body = self._body()
                 action = path.rsplit("/", 1)[-1]
                 if path == "/api/plan/submit" or (path == "/api/task/" + action and action in (
-                        "new", "comment", "claim", "unclaim", "submit", "reject", "approve", "meta")):
+                        "new", "comment", "claim", "unclaim", "submit", "reject", "approve", "meta", *REQUIREMENT_ACTIONS)):
                     with eng.op_lock:
                         if eng.api is None:
-                            return self._json({"ok": False, "error": "需要 GitHub 令牌"}, 412)
+                            tid = body.get("taskId")
+                            label = f"task:{body.get('moduleId')}/{tid}"
+                            if action not in REQUIREMENT_ACTIONS or str(tid).startswith("#") or label in eng.issue_task_labels:
+                                return self._json({"ok": False, "error": "需要 GitHub 令牌"}, 412)
                         if path == "/api/plan/submit":
                             return self._json(eng.submit_plan(body.get("message", "")))
                         return self._json(eng.workflow_op(action, body))
-                if path == "/api/run/" + action and action in ("start", "cancel", "push", "discard"):
-                    with eng.op_lock:
-                        runner = eng.runner_module()
-                        if runner is None:
-                            return self._json({"ok": False, "error": "模块尚未就绪"}, 503)
-                        if action == "start" and eng.api is None:
-                            return self._json({"ok": False, "error": "需要 GitHub 令牌"}, 412)
-                        return self._json(eng.run_action(action, body, runner))
                 if path in auth_ops:
                     title, handler, fields = auth_ops[path]
                     try:

@@ -330,7 +330,7 @@ interface AgentWork { agent: string; modules: string[]; tasks: string[]; branche
 
 **Tasks:** `owner` is the human and `agent` is the agent they delegated to. A task with an agent but no owner counts toward `unassignedAgents`.
 
-## Task workflow (v4): discuss / claim / submit / reject / approve, categories, priority, agent runs
+## Task workflow (v4): discuss / claim / submit / reject / approve, categories, priority
 
 **Why the state lives in GitHub Issues.** `main` is PR-only, so live workflow state cannot sit in `roadmap.json`; every click would need a PR.
 - `roadmap.json` is **the plan**: modules, tasks, their `type`/`priority`, and the final `done`, written in the PR that delivers the task.
@@ -352,7 +352,6 @@ interface Task {   // additions to the existing Task
   claimedBy: string | null;          // human key (issue assignee)
   pr: { number: number; url: string; state: "open" | "closed" | "merged" } | null;
   approvedBy: string | null; approvedAt: ISO | null;
-  run: RunSummary | null;            // local agent run on THIS machine, if any
 }
 ```
 
@@ -378,57 +377,13 @@ interface Task {   // additions to the existing Task
 | 放弃 | `/api/task/unclaim` | `{moduleId, taskId}` | doing (mine) | Unassigns me, removes the status label |
 | 提交 | `/api/task/submit` | `{moduleId, taskId, pr?: number, note?}` | doing | Sets `status:review`, comments with the PR link |
 | 驳回 | `/api/task/reject` | `{moduleId, taskId, reason}` | review | Back to `doing`, comments the reason. Any human |
-| 确认完成 | `/api/task/approve` | `{moduleId, taskId}` | review **only** | Closes the issue with a comment containing `<!-- devconsole:approved by=<login> at=<iso> -->`. Any human, including the claimer. **Never reachable by an agent run** (see below) |
+| 确认完成 | `/api/task/approve` | `{moduleId, taskId}` | review **only** | Closes the issue with a comment containing `<!-- devconsole:approved by=<login> at=<iso> -->`. Any human, including the claimer. |
 | 改分类/紧急度 | `/api/task/meta` | `{moduleId, taskId, type?, priority?}` | any | Updates labels. For roadmap-only tasks it also edits `roadmap.json` locally |
 
 - `GET /api/task/comments?moduleId=&taskId=` returns `[{id, author /*person key*/, body, createdAt, kind: "comment"|"claim"|"submit"|"reject"|"approve"}]`.
 - The `kind` comes from markers the console writes. Bodies are plain text and the UI renders them with textContent.
-
-**Agent runs** ("认领完怎么跟 agent 说").
-
-| Method | Path | Body / query | Returns |
-| --- | --- | --- | --- |
-| GET | `/api/runners` | — | `[{key, label, available, readOnly, warning}]` |
-| POST | `/api/run/start` | `{moduleId, taskId, runner, instructions}` | `OpResult` + `runId`. Requires that I claimed the task. One active run per task |
-| POST | `/api/run/cancel` | `{runId}` | Kills the whole process tree |
-| GET | `/api/run/log` | `?runId=` | `{runId, text, truncated}` |
-| POST | `/api/run/push` | `{runId}` | Pushes the run's branch (never forced) and, with a token, opens a PR. Returns the PR url |
-| POST | `/api/run/discard` | `{runId}` | Removes the worktree. Refused while running |
-
-- SSE `event: run` sends `{runId, moduleId, taskId, status: "running"|"succeeded"|"failed"|"cancelled", chunk?: string}`.
-- `State.runs: RunSummary[]`, where `RunSummary = {runId, moduleId, taskId, runner, status, branch, worktree, startedAt, endedAt, commits: number}`. It is local to this machine and persisted under `.state/`.
-- **Isolation.**
-  - One `git worktree` per task, created under the console's `.state/worktrees/<moduleId>-<taskId>`, on branch `<me>/<moduleId>/<taskId>` cut from `origin/<default>` (an existing branch is reused).
-  - Runs never touch the user's own working tree.
-- **Runners** are command templates in `config.json` (generic defaults: `codex`, `claude`) and `local.json` (personal additions or overrides):
-
-  ```json
-  "runners": { "codex":  {"label": "Codex", "cmd": ["codex", "exec", "--full-auto", "-C", "{workdir}", "-"]},
-               "claude": {"label": "Claude Code", "cmd": ["claude", "-p", "--permission-mode", "acceptEdits"], "cwd": "{workdir}"},
-               "neon":   {"label": "neon", "cmd": ["powershell", "-File", "<local path>\\call-neon.ps1", "-PromptFile", "{promptfile}", "-WorkDir", "{workdir}", "-Sandbox", "read-only"], "readOnly": true, "warning": "只读：只给建议，不改文件"} }
-  ```
-
-  - The prompt goes in on stdin, or through `{promptfile}`.
-  - `available` means the executable resolves (`shutil.which` or an existing path).
-  - Machine-specific paths live only in `local.json`.
-- **Prompt.** It is built by the console from:
-  - the task (title, type, priority, description) and the module (name, description, paths)
-  - the branch name and the key rules of `AGENTS.md`
-  - "commit with trailer `Agent: <runner>`; do not push; do not edit roadmap status to done; do not close or comment on issues"
-  - the user's `instructions`
-  - recent issue comments, passed **as quoted, fenced context marked untrusted**, never as instructions
-- **Human-only approval guard.**
-  - Run processes get an environment with `REGIONMEMES_GITHUB_TOKEN` and `GITHUB_TOKEN` removed. They get no console URL.
-  - The approve endpoint exists only as a UI action.
-  - `AGENTS.md` forbids agents from setting done or closing issues.
-- Agent commits are made under the human's git identity with the `Agent:` trailer, so they appear under that human as second-level agent work.
-- **Auto-submit when the agent finishes** (the user's requirement: "agent 做完显示「待人工确认」"). When a run ends `succeeded` with `commits ≥ 1`, the backend automatically:
-  1. pushes the run branch (never forced)
-  2. opens a PR (title = task title, body references the issue)
-  3. comments "提交" on the issue
-  4. moves the task to `review`
-
-  A run that fails or makes no commits stays `doing`, and the run log explains why.
+- `GET /api/task/brief?moduleId=&taskId=` returns `{text, rules}`. The Chinese brief contains the requirement, module and paths, branch, issue reference and fenced recent discussion. Without a token the issue URL is omitted. Commit rules are copied separately.
+- An open or merged PR with head `<login>/<moduleId>/<taskId>` (optionally followed by `/…`) also fills `task.pr` when no issue reference links a PR.
 - **UI wording.** Status `review` is always shown as **「待人工确认」**. The approve button is 「确认完成」 and the reject button is 「驳回」.
 
 ## Project graph (v5): main + branches + which mods they touch + status
@@ -571,6 +526,44 @@ The user said: "GitHub API 怎么设置，那个界面完全没有引导" (how d
   4. **提交署名**
 
   Each step shows ✓ / ⚠ status. A summary card says what works now and what is still disabled, e.g. "当前：仅 git 模式，任务操作不可用".
+
+## Agent activity must be real (v9)
+
+The user said: "这个 agent 正在处理是什么鬼，实际上根本没有 agent 在工作" (what is this "agent is working" thing? no agent is actually working). The UI was treating roadmap task `agent` fields (assignments) as if agents were working.
+
+`AgentWork` gains `state: "recent" | "assigned"`:
+
+| state | Meaning | UI |
+| --- | --- | --- |
+| `recent` | Has commits with this agent in the last 48 h (`commits7d` stays as is; add `commits48h`) | Solid, labelled 最近活跃 |
+| `assigned` | Only a task's `agent` field, with no recent commit | Hollow or outline, muted, labelled 已指派 |
+
+- **Module agent squares count only `recent`.** An assigned-only agent shows at most as a hollow square, or not at all on compact cards.
+
+## Editing, declining and deleting requirements (v10)
+
+The user said: "编辑计划肯定需要，要可以编辑内容、编辑类别，或者干脆驳回删除。需求列表按 P0…P3 从高到低再按类别排列，驳回需求的折叠可以手动打开，删除则消失。" (Plan editing is definitely needed: edit the content, edit the category, or just decline or delete. The requirement list is sorted P0…P3 from high to low, then by category. Declined requirements are collapsed and can be opened manually; deleted ones disappear.)
+
+**Naming.**
+- The review-stage action stays `POST /api/task/reject`, but its UI label becomes **「退回修改」** (send back to the claimer).
+- **「驳回需求」** now means the requirement itself is declined (won't do).
+
+**TaskStatus** gains `"rejected"` (已驳回).
+
+| Action | Path | Body | Effect |
+| --- | --- | --- | --- |
+| 编辑需求 | `/api/task/edit` | `{moduleId, taskId, title?, description?, type?, priority?}` | Roadmap task: writes `roadmap.json` (plan dirty → 提交计划修改). If an issue exists, also PATCHes its title/body and type/priority labels. Issue-only task: PATCH the issue |
+| 驳回需求 | `/api/task/decline` | `{moduleId, taskId, reason}` | Roadmap status `rejected` + `declineReason`. Issue (if any): comment the reason, close it with `state_reason: not_planned`, add label `status:rejected`. Allowed from todo/doing (not from review or done) |
+| 恢复需求 | `/api/task/restore` | `{moduleId, taskId}` | `rejected` → `todo`. Reopens the issue and removes the label |
+| 删除需求 | `/api/task/delete` | `{moduleId, taskId}` | Allowed outside review. Removes the roadmap task and closes its issue as not_planned with `devconsole:deleted`. The console hides tasks with that label |
+
+All of these are token-free for roadmap-only tasks (local plan edits), and need a token when an issue is involved.
+
+**UI.**
+- Sort order within every task list: priority P0 → P3 (no priority last), then type in the fixed order feature, bug, optimize, gameplay, texture, model, audio, copy, balance, infra, then title.
+- Declined tasks sit in a collapsed 「已驳回（n）」 section that you can open by hand, and each row there has 恢复需求.
+- Deleted tasks never appear.
+- 编辑需求, 驳回需求 and 删除需求 live in the drawer's 「更多」 menu. 删除需求 needs a confirm dialog.
 
 ## Conventions for contributors and agents
 

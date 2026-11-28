@@ -48,11 +48,14 @@ addRegion({
       <a class="sbi click remote" href="${esc(s.repo.url)}" target="_blank" rel="noopener" title="${esc(t("status.remoteTip", { repo: `${s.repo.owner}/${s.repo.name}`, url: s.repo.url }))}">${icon("repo")}<span>${esc(s.repo.name)}</span></a>
       ${app.mock ? `<span class="sbi demo" title="${esc(t("common.demo.tip"))}">${th("common.demo.badge")}</span>` : ""}
       <button class="sbi click" data-action="show-view" data-id="branches" title="${esc(t("status.branchTip", { branch, upstream: l.upstream || "—", sha: l.head }))}">${icon("branch")}<span>${esc(branch)}${l.conflicts ? " !" : ""}</span></button>
-      <button class="sbi click" data-action="sync-menu" data-fx="sync-ab" title="${esc(t("status.abTip", { ahead: l.ahead, behind: l.behind, upstream: l.upstream || "—" }))}">${icon(s.sync.status === "syncing" ? "sync" : "sync", s.sync.status === "syncing" ? "spin" : "")}<span>${l.behind}↓ ${l.ahead}↑</span></button>
+      <span class="sbi" data-fx="sync-ab" title="${esc(t("status.abTip2", { ahead: l.ahead, behind: l.behind }))}"><span>${l.behind}↓ ${l.ahead}↑</span></span>
+      ${l.behind ? `<button class="sbi click sbi-pull" data-action="git-pull" title="${esc(t("status.pullTip", { n: l.behind }))}">${icon("pull")}<span>${esc(t("status.pull"))}</span></button>` : ""}
       <button class="sbi click" data-action="show-problems" title="${esc(t("status.problemsTip", { errors: nErr, warnings: nWarn, total: probs.length }))}">${icon("error")}<span>${nErr}</span>${icon("warning")}<span>${nWarn}</span></button>
     </div><div class="sb-right">
       <button class="sbi click" data-action="sync-state-menu" title="${esc(si.tip)}">${icon(si.icon, si.spin ? "spin" : "")}<span>${esc(si.text)}</span></button>
       <button class="sbi click" data-action="open-commit" data-sha="${esc(s.sync.remoteHead || "")}" data-fx="remote" ${s.sync.remoteHead ? "" : "disabled"} title="${esc(s.sync.remoteHead ? t("status.remoteHeadTip", { branch: s.repo.defaultBranch, sha: s.sync.remoteHead }) : t("status.remoteHeadUnknown"))}">${icon("cloud")}<span class="mono">${esc(s.sync.remoteHead ? s.sync.remoteHead.slice(0, 7) : "—")}</span></button>
+      ${(() => { const n = app.pending.size; if (!n) return ""; const slow = [...app.pending.values()].some((x) => Date.now() - x.start > 30000);
+        return `<button class="sbi click ${slow ? "sbi-warn" : ""}" data-action="pending-menu" title="${esc(t("status.pendingTip"))}">${icon("sync", "spin")}<span>${esc(t("status.pending", { n }))}</span></button>`; })()}
       ${planStatusItem()}
       ${(() => { const ai = accountItem(); return ai ? `<button class="sbi click ${ai.level === "warn" ? "sbi-warn" : ""}" data-action="open-account" title="${esc(ai.tip)}">${icon(ai.level === "warn" ? "warning" : "person")}<span>${esc(ai.text)}</span></button>` : ""; })()}
       <button class="sbi click" data-action="show-view" data-id="github" title="${esc(apiTip)}">${icon("github")}<span>${esc(api)}</span></button>
@@ -62,6 +65,11 @@ addRegion({
 });
 
 registerActions({
+  "pending-menu": (el) => {
+    const r = el.getBoundingClientRect();
+    const items = [...app.pending.values()].map((x) => { const s = Math.floor((Date.now() - x.start) / 1000); return { label: t("status.pendingItem", { title: x.title, s }) + (s > 30 ? " · " + t("status.pendingSlow") : ""), icon: s > 30 ? "warning" : "sync", disabled: true, run() {} }; });
+    openMenu(r.left, r.top - 30 * Math.max(1, items.length) - 10, items.length ? items : [{ label: t("status.pendingNone"), disabled: true, run() {} }]);
+  },
   "sync-menu": (el) => {
     const r = el.getBoundingClientRect();
     const l = app.state.local;

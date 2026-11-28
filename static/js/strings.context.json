@@ -428,15 +428,6 @@
    "sha"
   ]
  },
- "status.abTip": {
-  "where": "ahead/behind tooltip",
-  "max": 50,
-  "vars": [
-   "upstream",
-   "ahead",
-   "behind"
-  ]
- },
  "status.problemsTip": {
   "where": "problems tooltip",
   "max": 30,
@@ -721,11 +712,6 @@
   "max": 4,
   "vars": []
  },
- "panel.prob.pushPreview": {
-  "where": "problem action button",
-  "max": 5,
-  "vars": []
- },
  "panel.prob.openScm": {
   "where": "problem action button",
   "max": 6,
@@ -936,11 +922,6 @@
   "max": 6,
   "vars": []
  },
- "explorer.openDashboard": {
-  "where": "view action tooltip",
-  "max": 6,
-  "vars": []
- },
  "explorer.dirtyTip": {
   "where": "dirty marker tooltip",
   "max": 14,
@@ -1022,25 +1003,6 @@
   "vars": [
    "n"
   ]
- },
- "dashboard.kpi.local": {
-  "where": "KPI tile label for local branch",
-  "max": 10,
-  "vars": [
-   "branch"
-  ]
- },
- "dashboard.kpi.changes": {
-  "where": "KPI foot text",
-  "max": 10,
-  "vars": [
-   "n"
-  ]
- },
- "dashboard.kpi.pushPreview": {
-  "where": "small button in KPI tile",
-  "max": 5,
-  "vars": []
  },
  "dashboard.who.title": {
   "where": "card heading",
@@ -1387,146 +1349,9 @@
   "max": 15,
   "vars": []
  },
- "scm.title": {
-  "where": "side bar title and activity tooltip",
-  "max": 6,
-  "vars": []
- },
  "scm.fetch": {
   "where": "view action tooltip",
   "max": 4,
-  "vars": []
- },
- "scm.pull": {
-  "where": "view action tooltip",
-  "max": 8,
-  "vars": []
- },
- "scm.pushPreview": {
-  "where": "view action tooltip",
-  "max": 6,
-  "vars": []
- },
- "scm.msgAria": {
-  "where": "aria label of commit message box",
-  "max": 6,
-  "vars": []
- },
- "scm.msgPlaceholder": {
-  "where": "commit message placeholder",
-  "max": 21,
-  "vars": [
-   "branch"
-  ]
- },
- "scm.agentLabel": {
-  "where": "label before agent picker",
-  "max": 8,
-  "vars": []
- },
- "scm.agentTip": {
-  "where": "agent picker tooltip",
-  "max": 42,
-  "vars": []
- },
- "scm.agentNone": {
-  "where": "agent picker empty option",
-  "max": 8,
-  "vars": []
- },
- "scm.commit": {
-  "where": "commit button",
-  "max": 4,
-  "vars": []
- },
- "scm.commitTip": {
-  "where": "commit button tooltip",
-  "max": 24,
-  "vars": [
-   "n",
-   "branch"
-  ]
- },
- "scm.commitNeedStaged": {
-  "where": "commit disabled reason / toast",
-  "max": 20,
-  "vars": []
- },
- "scm.commitNeedMsg": {
-  "where": "commit disabled reason / toast",
-  "max": 10,
-  "vars": []
- },
- "scm.commitBlockedConflicts": {
-  "where": "commit disabled reason",
-  "max": 14,
-  "vars": []
- },
- "scm.pullBtn": {
-  "where": "sync row button",
-  "max": 6,
-  "vars": [
-   "n"
-  ]
- },
- "scm.pullTip": {
-  "where": "pull button tooltip",
-  "max": 24,
-  "vars": [
-   "upstream",
-   "n"
-  ]
- },
- "scm.pushBtn": {
-  "where": "sync row button (opens push preview, never pushes directly)",
-  "max": 7,
-  "vars": [
-   "n"
-  ]
- },
- "scm.pushTip": {
-  "where": "push button tooltip",
-  "max": 40,
-  "vars": [
-   "upstream",
-   "n"
-  ]
- },
- "scm.roadmapDirty": {
-  "where": "hint under commit box",
-  "max": 30,
-  "vars": [
-   "file"
-  ]
- },
- "scm.staged": {
-  "where": "pane title",
-  "max": 6,
-  "vars": []
- },
- "scm.stagedEmpty": {
-  "where": "empty staged list",
-  "max": 10,
-  "vars": []
- },
- "scm.changes": {
-  "where": "pane title",
-  "max": 4,
-  "vars": []
- },
- "scm.changesEmpty": {
-  "where": "empty changes list",
-  "max": 10,
-  "vars": []
- },
- "scm.stageAll": {
-  "where": "pane action tooltip",
-  "max": 8,
-  "vars": []
- },
- "scm.unstageAll": {
-  "where": "pane action tooltip",
-  "max": 9,
   "vars": []
  },
  "scm.stage": {
@@ -1537,40 +1362,6 @@
  "scm.unstage": {
   "where": "row action tooltip",
   "max": 6,
-  "vars": []
- },
- "scm.openDiff": {
-  "where": "row action tooltip",
-  "max": 12,
-  "vars": []
- },
- "scm.partial": {
-  "where": "file tooltip suffix when partially staged",
-  "max": 6,
-  "vars": []
- },
- "scm.outgoing": {
-  "where": "pane title",
-  "max": 8,
-  "vars": [
-   "n"
-  ]
- },
- "scm.outgoingEmpty": {
-  "where": "empty outgoing list",
-  "max": 10,
-  "vars": []
- },
- "scm.incoming": {
-  "where": "pane title",
-  "max": 8,
-  "vars": [
-   "n"
-  ]
- },
- "scm.incomingEmpty": {
-  "where": "empty incoming list",
-  "max": 10,
   "vars": []
  },
  "scm.op.stage": {
@@ -1586,25 +1377,6 @@
   "vars": [
    "file"
   ]
- },
- "scm.op.stageAll": {
-  "where": "op title",
-  "max": 10,
-  "vars": [
-   "n"
-  ]
- },
- "scm.op.unstageAll": {
-  "where": "op title",
-  "max": 10,
-  "vars": [
-   "n"
-  ]
- },
- "scm.op.commit": {
-  "where": "op title",
-  "max": 10,
-  "vars": []
  },
  "team.title": {
   "where": "side bar title and activity tooltip",
@@ -1727,31 +1499,36 @@
   "max": 14,
   "vars": []
  },
+ "github.disabledBody": {
+  "where": "empty state body",
+  "max": 35,
+  "vars": []
+ },
  "account.cta.use": {
   "where": "primary button in API-off states",
-  "max": 12,
+  "max": 9,
   "vars": []
  },
  "account.cta.pick": {
   "where": "primary button when no account selected",
-  "max": 14,
+  "max": 12,
   "vars": []
  },
  "account.cta.manual": {
   "where": "secondary link opening account step 2",
-  "max": 8,
+  "max": 7,
   "vars": []
  },
  "account.cta.willUse": {
   "where": "line above button in GitHub side view",
-  "max": 26,
+  "max": 22,
   "vars": [
    "name"
   ]
  },
  "account.cta.noAccount": {
   "where": "line above button when no account",
-  "max": 16,
+  "max": 15,
   "vars": []
  },
  "tree.mode.tree": {
@@ -1996,11 +1773,6 @@
  "tree.empty": {
   "where": "tree empty state",
   "max": 14,
-  "vars": []
- },
- "github.disabledBody": {
-  "where": "empty state body",
-  "max": 40,
   "vars": []
  },
  "github.apiError": {
@@ -2447,101 +2219,6 @@
   "where": "empty commit diff",
   "max": 16,
   "vars": []
- },
- "push.tab": {
-  "where": "tab label and breadcrumb",
-  "max": 5,
-  "vars": []
- },
- "push.title": {
-  "where": "page heading",
-  "max": 6,
-  "vars": []
- },
- "push.refresh": {
-  "where": "button",
-  "max": 5,
-  "vars": []
- },
- "push.ab": {
-  "where": "route summary",
-  "max": 14,
-  "vars": [
-   "ahead",
-   "behind"
-  ]
- },
- "push.loading": {
-  "where": "loading line",
-  "max": 10,
-  "vars": []
- },
- "push.staleHead": {
-  "where": "banner when preview is stale",
-  "max": 30,
-  "vars": []
- },
- "push.blocked": {
-  "where": "warning banner title",
-  "max": 8,
-  "vars": []
- },
- "push.pullFirst": {
-  "where": "button in warning banner",
-  "max": 6,
-  "vars": [
-   "n"
-  ]
- },
- "push.fetch": {
-  "where": "button in warning banner",
-  "max": 4,
-  "vars": []
- },
- "push.problems": {
-  "where": "button in warning banner",
-  "max": 5,
-  "vars": []
- },
- "push.commits": {
-  "where": "list heading",
-  "max": 12,
-  "vars": [
-   "n"
-  ]
- },
- "push.nothing": {
-  "where": "empty list",
-  "max": 12,
-  "vars": []
- },
- "push.confirm": {
-  "where": "the big confirm button",
-  "max": 20,
-  "vars": [
-   "n",
-   "target"
-  ]
- },
- "push.pushing": {
-  "where": "confirm button while pushing",
-  "max": 6,
-  "vars": []
- },
- "push.note": {
-  "where": "note under confirm button",
-  "max": 40,
-  "vars": [
-   "head"
-  ]
- },
- "push.op": {
-  "where": "op title",
-  "max": 20,
-  "vars": [
-   "n",
-   "target"
-  ]
  },
  "assets.type.texture": {
   "where": "asset type badge / tab description",
@@ -3368,11 +3045,6 @@
    "n"
   ]
  },
- "tf.typeTip": {
-  "where": "tooltip on the type chip",
-  "max": 4,
-  "vars": []
- },
  "tf.type.feature": {
   "where": "task type",
   "max": 4,
@@ -3448,51 +3120,6 @@
   "max": 34,
   "vars": []
  },
- "tf.guard.done": {
-  "where": "disabled-action tooltip",
-  "max": 6,
-  "vars": []
- },
- "tf.guard.mine": {
-  "where": "disabled-action tooltip",
-  "max": 12,
-  "vars": []
- },
- "tf.guard.claimState": {
-  "where": "disabled-action tooltip",
-  "max": 14,
-  "vars": []
- },
- "tf.guard.unclaim": {
-  "where": "disabled-action tooltip",
-  "max": 16,
-  "vars": []
- },
- "tf.guard.running": {
-  "where": "disabled-action tooltip",
-  "max": 18,
-  "vars": []
- },
- "tf.guard.submit": {
-  "where": "disabled-action tooltip",
-  "max": 14,
-  "vars": []
- },
- "tf.guard.reviewOnly": {
-  "where": "disabled-action tooltip",
-  "max": 14,
-  "vars": []
- },
- "tf.guard.runMine": {
-  "where": "disabled-action tooltip",
-  "max": 18,
-  "vars": []
- },
- "tf.guard.runState": {
-  "where": "disabled-action tooltip",
-  "max": 18,
-  "vars": []
- },
  "tf.panel": {
   "where": "aria label of the task drawer",
   "max": 8,
@@ -3545,18 +3172,6 @@
    "name"
   ]
  },
- "tf.unclaimed": {
-  "where": "meta line",
-  "max": 4,
-  "vars": []
- },
- "tf.approvedBy": {
-  "where": "meta line",
-  "max": 8,
-  "vars": [
-   "name"
-  ]
- },
  "tf.readOnly": {
   "where": "read-only banner",
   "max": 33,
@@ -3567,16 +3182,6 @@
   "max": 5,
   "vars": []
  },
- "tf.reviewTitle": {
-  "where": "attention banner title",
-  "max": 5,
-  "vars": []
- },
- "tf.reviewHint": {
-  "where": "attention banner text",
-  "max": 37,
-  "vars": []
- },
  "tf.act.claim": {
   "where": "action button",
   "max": 4,
@@ -3584,16 +3189,6 @@
  },
  "tf.act.unclaim": {
   "where": "action button",
-  "max": 4,
-  "vars": []
- },
- "tf.act.run": {
-  "where": "action button",
-  "max": 8,
-  "vars": []
- },
- "tf.act.runOk": {
-  "where": "dispatch dialog confirm",
   "max": 4,
   "vars": []
  },
@@ -3610,21 +3205,6 @@
  "tf.act.approve": {
   "where": "action button",
   "max": 4,
-  "vars": []
- },
- "tf.act.meta": {
-  "where": "action button",
-  "max": 7,
-  "vars": []
- },
- "tf.act.plan": {
-  "where": "action button: roadmap owner/agent editor",
-  "max": 4,
-  "vars": []
- },
- "tf.act.planTip": {
-  "where": "tooltip",
-  "max": 36,
   "vars": []
  },
  "tf.act.new": {
@@ -3684,24 +3264,9 @@
   "max": 5,
   "vars": []
  },
- "tf.dlg.prPh": {
-  "where": "field placeholder",
-  "max": 8,
-  "vars": []
- },
  "tf.dlg.note": {
   "where": "field label",
   "max": 4,
-  "vars": []
- },
- "tf.dlg.notePh": {
-  "where": "field placeholder",
-  "max": 16,
-  "vars": []
- },
- "tf.dlg.submitNote": {
-  "where": "dialog note",
-  "max": 34,
   "vars": []
  },
  "tf.dlg.reject": {
@@ -3740,11 +3305,6 @@
    "name"
   ]
  },
- "tf.dlg.meta": {
-  "where": "dialog title",
-  "max": 8,
-  "vars": []
- },
  "tf.dlg.type": {
   "where": "field label",
   "max": 4,
@@ -3778,36 +3338,6 @@
  "tf.dlg.descPh": {
   "where": "field placeholder",
   "max": 16,
-  "vars": []
- },
- "tf.dlg.run": {
-  "where": "dispatch dialog title",
-  "max": 8,
-  "vars": []
- },
- "tf.dlg.instructions": {
-  "where": "field label",
-  "max": 4,
-  "vars": []
- },
- "tf.dlg.instructionsPh": {
-  "where": "field placeholder",
-  "max": 37,
-  "vars": []
- },
- "tf.dlg.runNote": {
-  "where": "dispatch note",
-  "max": 80,
-  "vars": []
- },
- "tf.dlg.discard": {
-  "where": "dialog title",
-  "max": 8,
-  "vars": []
- },
- "tf.dlg.discardBody": {
-  "where": "dialog body",
-  "max": 30,
   "vars": []
  },
  "tf.op.claim": {
@@ -3852,134 +3382,12 @@
    "task"
   ]
  },
- "tf.op.meta": {
-  "where": "op title",
-  "max": 30,
-  "vars": [
-   "task"
-  ]
- },
  "tf.op.new": {
   "where": "op title",
   "max": 20,
   "vars": [
    "module"
   ]
- },
- "tf.op.run": {
-  "where": "op title",
-  "max": 30,
-  "vars": [
-   "runner",
-   "task"
-  ]
- },
- "tf.op.cancel": {
-  "where": "op title",
-  "max": 11,
-  "vars": []
- },
- "tf.op.push": {
-  "where": "op title",
-  "max": 12,
-  "vars": []
- },
- "tf.op.discard": {
-  "where": "op title",
-  "max": 10,
-  "vars": []
- },
- "tf.run.status.running": {
-  "where": "run status",
-  "max": 4,
-  "vars": []
- },
- "tf.run.status.succeeded": {
-  "where": "run status",
-  "max": 4,
-  "vars": []
- },
- "tf.run.status.failed": {
-  "where": "run status",
-  "max": 4,
-  "vars": []
- },
- "tf.run.status.cancelled": {
-  "where": "run status",
-  "max": 4,
-  "vars": []
- },
- "tf.run.openLog": {
-  "where": "drawer button",
-  "max": 6,
-  "vars": []
- },
- "tf.run.noRunners": {
-  "where": "dispatch empty",
-  "max": 50,
-  "vars": []
- },
- "tf.run.readOnly": {
-  "where": "runner badge",
-  "max": 3,
-  "vars": []
- },
- "tf.run.unavailable": {
-  "where": "runner warning",
-  "max": 10,
-  "vars": []
- },
- "tf.run.crumb": {
-  "where": "breadcrumb",
-  "max": 8,
-  "vars": []
- },
- "tf.run.stop": {
-  "where": "run tab button",
-  "max": 4,
-  "vars": []
- },
- "tf.run.push": {
-  "where": "run tab button",
-  "max": 7,
-  "vars": []
- },
- "tf.run.discard": {
-  "where": "run tab button",
-  "max": 6,
-  "vars": []
- },
- "tf.run.commits": {
-  "where": "run meta",
-  "max": 6,
-  "vars": [
-   "n"
-  ]
- },
- "tf.run.started": {
-  "where": "run meta prefix",
-  "max": 4,
-  "vars": []
- },
- "tf.run.autoSubmitted": {
-  "where": "banner after a successful run",
-  "max": 18,
-  "vars": []
- },
- "tf.run.noSubmit": {
-  "where": "banner",
-  "max": 36,
-  "vars": []
- },
- "tf.run.truncated": {
-  "where": "log prefix when truncated",
-  "max": 12,
-  "vars": []
- },
- "tf.run.runningTitle": {
-  "where": "team view sub heading",
-  "max": 4,
-  "vars": []
  },
  "graph.title": {
   "where": "project graph view (title)",
@@ -5210,5 +4618,581 @@
   "where": "op title",
   "max": 19,
   "vars": []
+ },
+ "flow.claim": {
+  "where": "workflow step 1",
+  "max": 3,
+  "vars": []
+ },
+ "flow.doing": {
+  "where": "workflow step 2",
+  "max": 3,
+  "vars": []
+ },
+ "flow.review": {
+  "where": "workflow step 3",
+  "max": 5,
+  "vars": []
+ },
+ "flow.done": {
+  "where": "workflow step 4",
+  "max": 3,
+  "vars": []
+ },
+ "flow.planOnly": {
+  "where": "roadmap says in progress but nobody claimed it",
+  "max": 7,
+  "vars": []
+ },
+ "flow.reject": {
+  "where": "loop hint under the stepper",
+  "max": 10,
+  "vars": []
+ },
+ "flow.rejectTip": {
+  "where": "loop tooltip",
+  "max": 21,
+  "vars": []
+ },
+ "flow.mine": {
+  "where": "badge on cards I claimed",
+  "max": 4,
+  "vars": []
+ },
+ "tf.act.brief": {
+  "where": "step action (mine, in progress)",
+  "max": 6,
+  "vars": []
+ },
+ "tf.act.rules": {
+  "where": "small button beside 复制任务说明",
+  "max": 6,
+  "vars": []
+ },
+ "tf.act.submitPr": {
+  "where": "step action when the task already has a PR",
+  "max": 10,
+  "vars": [
+   "n"
+  ]
+ },
+ "tf.act.discuss": {
+  "where": "discussion section title",
+  "max": 4,
+  "vars": []
+ },
+ "tf.more": {
+  "where": "drawer menu button",
+  "max": 4,
+  "vars": []
+ },
+ "tf.ex.claim": {
+  "where": "explanation under 认领",
+  "max": 22,
+  "vars": []
+ },
+ "tf.ex.brief": {
+  "where": "explanation under 复制任务说明",
+  "max": 21,
+  "vars": []
+ },
+ "tf.ex.submit": {
+  "where": "explanation under 提交审核",
+  "max": 20,
+  "vars": []
+ },
+ "tf.ex.approve": {
+  "where": "explanation under 确认完成",
+  "max": 18,
+  "vars": []
+ },
+ "tf.ex.reject": {
+  "where": "explanation under 驳回",
+  "max": 14,
+  "vars": []
+ },
+ "tf.next.done": {
+  "where": "done state line",
+  "max": 4,
+  "vars": []
+ },
+ "tf.next.doneBy": {
+  "where": "done state line",
+  "max": 8,
+  "vars": [
+   "name"
+  ]
+ },
+ "tf.next.claimedByOther": {
+  "where": "prominent line when someone else claimed it",
+  "max": 6,
+  "vars": [
+   "name"
+  ]
+ },
+ "tf.next.otherGuide": {
+  "where": "guidance under it",
+  "max": 20,
+  "vars": []
+ },
+ "tf.my.title": {
+  "where": "panel title",
+  "max": 4,
+  "vars": []
+ },
+ "tf.my.sub": {
+  "where": "panel sub title",
+  "max": 6,
+  "vars": [
+   "name"
+  ]
+ },
+ "tf.my.doing": {
+  "where": "group title",
+  "max": 10,
+  "vars": []
+ },
+ "tf.my.toConfirm": {
+  "where": "group title: all tasks awaiting confirmation",
+  "max": 4,
+  "vars": []
+ },
+ "tf.my.empty": {
+  "where": "empty panel",
+  "max": 28,
+  "vars": []
+ },
+ "tf.toast.claimed": {
+  "where": "toast after claiming",
+  "max": 7,
+  "vars": [
+   "task",
+   "issue"
+  ]
+ },
+ "tf.toast.submitted": {
+  "where": "toast after submitting",
+  "max": 14,
+  "vars": []
+ },
+ "tf.brief.copied": {
+  "where": "toast",
+  "max": 8,
+  "vars": []
+ },
+ "tf.brief.copiedRules": {
+  "where": "toast",
+  "max": 8,
+  "vars": []
+ },
+ "tf.brief.failed": {
+  "where": "toast",
+  "max": 8,
+  "vars": []
+ },
+ "tf.brief.manual": {
+  "where": "fallback dialog",
+  "max": 24,
+  "vars": []
+ },
+ "tf.dlg.prOptional": {
+  "where": "submit dialog note",
+  "max": 34,
+  "vars": []
+ },
+ "tf.dlg.noPr": {
+  "where": "PR select empty option",
+  "max": 8,
+  "vars": []
+ },
+ "tf.dlg.notePh2": {
+  "where": "submit note placeholder",
+  "max": 12,
+  "vars": []
+ },
+ "members.state.recent": {
+  "where": "agent card state",
+  "max": 11,
+  "vars": [
+   "n"
+  ]
+ },
+ "members.state.assigned": {
+  "where": "agent card state (assignment only)",
+  "max": 4,
+  "vars": []
+ },
+ "members.assignedTip": {
+  "where": "tooltip on a hollow square",
+  "max": 12,
+  "vars": [
+   "agent"
+  ]
+ },
+ "tf.act.edit": {
+  "where": "更多 menu item",
+  "max": 4,
+  "vars": []
+ },
+ "tf.act.decline": {
+  "where": "更多 menu item / dialog confirm",
+  "max": 4,
+  "vars": []
+ },
+ "tf.act.delete": {
+  "where": "更多 menu item / dialog confirm",
+  "max": 4,
+  "vars": []
+ },
+ "tf.act.restore": {
+  "where": "declined row / drawer button",
+  "max": 4,
+  "vars": []
+ },
+ "tf.declined": {
+  "where": "collapsed section header",
+  "max": 5,
+  "vars": [
+   "n"
+  ]
+ },
+ "tf.declinedState": {
+  "where": "drawer line for a declined task",
+  "max": 12,
+  "vars": []
+ },
+ "tf.declinedReason": {
+  "where": "reason line",
+  "max": 3,
+  "vars": [
+   "reason"
+  ]
+ },
+ "tf.dlg.edit": {
+  "where": "dialog title",
+  "max": 4,
+  "vars": []
+ },
+ "tf.dlg.decline": {
+  "where": "dialog title",
+  "max": 8,
+  "vars": []
+ },
+ "tf.dlg.declinePh": {
+  "where": "dialog placeholder",
+  "max": 12,
+  "vars": []
+ },
+ "tf.dlg.delete": {
+  "where": "dialog title",
+  "max": 5,
+  "vars": []
+ },
+ "tf.dlg.deleteBody": {
+  "where": "dialog body",
+  "max": 40,
+  "vars": [
+   "module",
+   "task"
+  ]
+ },
+ "tf.toast.planEdited": {
+  "where": "toast after a local plan edit",
+  "max": 22,
+  "vars": []
+ },
+ "tf.op.edit": {
+  "where": "op title",
+  "max": 30,
+  "vars": [
+   "task"
+  ]
+ },
+ "tf.op.decline": {
+  "where": "op title",
+  "max": 30,
+  "vars": [
+   "task"
+  ]
+ },
+ "tf.op.delete": {
+  "where": "op title",
+  "max": 30,
+  "vars": [
+   "task"
+  ]
+ },
+ "tf.op.restore": {
+  "where": "op title",
+  "max": 30,
+  "vars": [
+   "task"
+  ]
+ },
+ "common.task.rejected": {
+  "where": "task status label for a declined requirement",
+  "max": 3,
+  "vars": []
+ },
+ "common.busy": {
+  "where": "busy button label",
+  "max": 4,
+  "vars": []
+ },
+ "common.busyElapsed": {
+  "where": "busy button label after 3 s",
+  "max": 4,
+  "vars": [
+   "s"
+  ]
+ },
+ "common.retry": {
+  "where": "retry button in failure toasts",
+  "max": 2,
+  "vars": []
+ },
+ "common.ghFailed": {
+  "where": "failure toast when the backend reports an error",
+  "max": 10,
+  "vars": [
+   "reason"
+  ]
+ },
+ "status.pending": {
+  "where": "status bar item while requests are in flight",
+  "max": 8,
+  "vars": [
+   "n"
+  ]
+ },
+ "status.pendingTip": {
+  "where": "tooltip",
+  "max": 12,
+  "vars": []
+ },
+ "status.pendingItem": {
+  "where": "pending menu row",
+  "max": 2,
+  "vars": [
+   "title",
+   "s"
+  ]
+ },
+ "status.pendingSlow": {
+  "where": "pending menu note after 30 s",
+  "max": 10,
+  "vars": []
+ },
+ "status.pendingNone": {
+  "where": "pending menu empty",
+  "max": 9,
+  "vars": []
+ },
+ "explorer.openTasks": {
+  "where": "open task count tooltip",
+  "max": 5,
+  "vars": [
+   "n"
+  ]
+ },
+ "explorer.doneN": {
+  "where": "collapsed sub-row",
+  "max": 5,
+  "vars": [
+   "n"
+  ]
+ },
+ "explorer.rejectedN": {
+  "where": "collapsed sub-row",
+  "max": 5,
+  "vars": [
+   "n"
+  ]
+ },
+ "explorer.openOnly": {
+  "where": "filter toggle tooltip",
+  "max": 5,
+  "vars": []
+ },
+ "tf.dlg.module": {
+  "where": "new task dialog field",
+  "max": 2,
+  "vars": []
+ },
+ "ctx.copied": {
+  "where": "toast after copy",
+  "max": 6,
+  "vars": [
+   "what"
+  ]
+ },
+ "ctx.openIssue": {
+  "where": "context menu",
+  "max": 17,
+  "vars": []
+ },
+ "ctx.copyTaskId": {
+  "where": "context menu",
+  "max": 7,
+  "vars": []
+ },
+ "ctx.taskId": {
+  "where": "copied-what label",
+  "max": 5,
+  "vars": []
+ },
+ "ctx.newTaskHere": {
+  "where": "context menu",
+  "max": 9,
+  "vars": []
+ },
+ "ctx.newTaskPick": {
+  "where": "context menu",
+  "max": 9,
+  "vars": []
+ },
+ "ctx.openModule": {
+  "where": "context menu",
+  "max": 4,
+  "vars": []
+ },
+ "ctx.toggle": {
+  "where": "context menu",
+  "max": 5,
+  "vars": []
+ },
+ "ctx.locate": {
+  "where": "context menu",
+  "max": 8,
+  "vars": []
+ },
+ "ctx.copyModuleId": {
+  "where": "context menu",
+  "max": 7,
+  "vars": []
+ },
+ "ctx.moduleId": {
+  "where": "copied-what label",
+  "max": 5,
+  "vars": []
+ },
+ "ctx.collapseOthers": {
+  "where": "context menu",
+  "max": 4,
+  "vars": []
+ },
+ "ctx.copyPath": {
+  "where": "context menu",
+  "max": 4,
+  "vars": []
+ },
+ "ctx.path": {
+  "where": "copied-what label",
+  "max": 2,
+  "vars": []
+ },
+ "ctx.viewCommit": {
+  "where": "context menu",
+  "max": 4,
+  "vars": []
+ },
+ "ctx.openPr": {
+  "where": "context menu",
+  "max": 5,
+  "vars": []
+ },
+ "ctx.openTask": {
+  "where": "context menu",
+  "max": 4,
+  "vars": []
+ },
+ "ctx.copyBranch": {
+  "where": "context menu",
+  "max": 5,
+  "vars": []
+ },
+ "ctx.branch": {
+  "where": "copied-what label",
+  "max": 3,
+  "vars": []
+ },
+ "ctx.copySha": {
+  "where": "context menu",
+  "max": 6,
+  "vars": []
+ },
+ "ctx.preview": {
+  "where": "context menu",
+  "max": 2,
+  "vars": []
+ },
+ "ctx.preview3d": {
+  "where": "context menu",
+  "max": 5,
+  "vars": []
+ },
+ "ctx.copyAssetId": {
+  "where": "context menu",
+  "max": 7,
+  "vars": []
+ },
+ "ctx.assetId": {
+  "where": "copied-what label",
+  "max": 5,
+  "vars": []
+ },
+ "ctx.theirTasks": {
+  "where": "context menu",
+  "max": 5,
+  "vars": []
+ },
+ "ctx.copyGithub": {
+  "where": "context menu",
+  "max": 12,
+  "vars": []
+ },
+ "ctx.refresh": {
+  "where": "context menu",
+  "max": 2,
+  "vars": []
+ },
+ "status.pull": {
+  "where": "status bar / dashboard pull button",
+  "max": 2,
+  "vars": []
+ },
+ "status.pullTip": {
+  "where": "pull button tooltip",
+  "max": 33,
+  "vars": [
+   "n"
+  ]
+ },
+ "status.abTip2": {
+  "where": "ahead/behind tooltip",
+  "max": 20,
+  "vars": [
+   "ahead",
+   "behind"
+  ]
+ },
+ "dashboard.local.ok": {
+  "where": "dashboard repo line",
+  "max": 9,
+  "vars": []
+ },
+ "dashboard.local.behind": {
+  "where": "dashboard repo line",
+  "max": 12,
+  "vars": [
+   "n"
+  ]
+ },
+ "tree.br.reviewHintTitle": {
+  "where": "structure tree branch card review hint with task title",
+  "max": 30,
+  "vars": [
+   "title"
+  ]
  }
 }

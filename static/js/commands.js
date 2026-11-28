@@ -18,7 +18,6 @@ export const openDashboard = () => openTab({ id: "dashboard", kind: "dashboard",
 registerActions({
   "git-fetch": () => runOp("fetch", "/api/fetch", {}, t("palette.cmd.fetch")),
   "git-pull": () => runOp("pull", "/api/pull", {}, t("palette.cmd.pull")),
-  "open-push": () => openPush(),
   "open-dashboard": () => openDashboard(),
   "open-module": (el, ev) => openModule(el.dataset.id, !(ev && ev.type === "dblclick")),
   "open-module-pinned": (el) => openModule(el.dataset.id, false),
@@ -38,9 +37,6 @@ function commandList() {
   const list = [
     C("fetch", () => actions["git-fetch"]()),
     C("pull", () => actions["git-pull"]()),
-    C("pushPreview", openPush),
-    C("stageAll", () => actions["scm-stage-all"] && actions["scm-stage-all"]()),
-    C("commit", () => { showView("scm"); setTimeout(() => document.getElementById("scm-msg")?.focus(), 30); }),
     C("dashboard", openDashboard),
     C("openModule", () => setTimeout(() => openPalette("@"), 0), "Ctrl+P"),
     C("openAsset", () => setTimeout(() => openPalette("#"), 0)),

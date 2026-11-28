@@ -42,10 +42,24 @@ export function tickRelTimes() {
 // ---------- delegated actions ----------
 export const actions = {};
 export function registerActions(map) { Object.assign(actions, map); }
+/** Busy state for a clicked button: disabled, spinner, 处理中… (+elapsed after 3 s), width kept, untouched by re-renders. */
+export function busyButton(el) {
+  if (!el || el.tagName !== "BUTTON" || el.classList.contains("is-busy")) return () => {};
+  const w = el.getBoundingClientRect().width, html = el.innerHTML, start = Date.now();
+  el.setAttribute("data-preserve", ""); el.disabled = true; el.classList.add("is-busy"); el.style.minWidth = w + "px";
+  const paint = () => { const sec = Math.floor((Date.now() - start) / 1000); el.innerHTML = icon("sync", "spin") + esc(sec >= 3 ? t("common.busyElapsed", { s: sec }) : t("common.busy")); };
+  paint();
+  const timer = setInterval(paint, 1000);
+  return () => { clearInterval(timer); el.innerHTML = html; el.disabled = false; el.classList.remove("is-busy"); el.style.minWidth = ""; el.removeAttribute("data-preserve"); };
+}
 function run(name, el, ev) {
   const fn = actions[name];
   if (!fn) { console.warn("no action", name); return; }
-  try { const r = fn(el, ev); if (r && r.catch) r.catch((e) => { console.error(e); toast("error", t("common.opFailed"), String(e.message || e)); }); }
+  if (el && el.classList && el.classList.contains("is-busy")) return;
+  try {
+    const r = fn(el, ev);
+    if (r && r.then) { const done = busyButton(el); r.then(done, done); }
+    if (r && r.catch) r.catch((e) => { console.error(e); toast("error", t("common.opFailed"), String(e.message || e), 0); }); }
   catch (e) { console.error(e); toast("error", t("common.opFailed"), String(e.message || e)); }
 }
 document.addEventListener("click", (ev) => {
@@ -68,26 +82,41 @@ document.addEventListener("keydown", (ev) => {
 });
 
 // ---------- toasts ----------
-export function toast(kind, msg, detail = "", ms) {
+export function toast(kind, msg, detail = "", ms, opts = {}) {
   const root = document.getElementById("toasts");
   const el = document.createElement("div");
   el.className = `toast ${kind}`;
   const ic = { ok: "pass", error: "error", info: "info", warn: "warning" }[kind] || "info";
   el.innerHTML = `${icon(ic, "lead")}<div class="tmsg">${esc(msg)}${detail ? `<small>${esc(detail)}</small>` : ""}</div><button class="icon-btn" aria-label="${esc(t("common.closeToast"))}">${icon("close")}</button>`;
   el.querySelector("button").onclick = () => el.remove();
+  if (opts.retry) {
+    const b = document.createElement("button"); b.className = "btn secondary sm"; b.textContent = t("common.retry");
+    b.onclick = () => { el.remove(); opts.retry(); };
+    el.querySelector(".tmsg").appendChild(document.createElement("div")).appendChild(b);
+  }
   root.appendChild(el);
-  while (root.children.length > 4) root.firstChild.remove();
-  setTimeout(() => el.remove(), ms || (kind === "error" ? 12000 : 5000));
+  while (root.children.length > 5) root.firstChild.remove();
+  if (ms !== 0) setTimeout(() => el.remove(), ms || 5000);
 }
 
 /** Run a POST op and surface the OpResult: toast + git ops panel entry (even if the SSE `op` event never arrives). */
-export async function runOp(kind, path, body, title) {
-  const res = await app.api.post(path, body);
+let pendingSeq = 0;
+export async function runOp(kind, path, body, title, opts = {}) {
+  const pid = ++pendingSeq;
+  app.pending.set(pid, { title: title || kind, start: Date.now() }); requestRender();
+  let res;
+  try { res = await app.api.post(path, body); }
+  catch (e) { res = { ok: false, opId: "", message: t("common.backendUnreachable"), output: String(e) }; }
+  finally { app.pending.delete(pid); requestRender(); }
   if (res && res.opId) upsertOp({ id: res.opId, kind, status: res.ok ? "ok" : "error", title: title || res.message, output: res.output || res.message });
   else if (res && !res.ok) upsertOp({ id: `local-${Date.now()}`, kind, status: "error", title: title || kind, output: res.message + (res.output ? "\n" + res.output : "") });
-  if (res && res.ok) toast("ok", res.message || t("common.done"));
-  else {
-    toast("error", (res && res.message) || t("common.opFailed"), (res && res.output || "").split("\n").slice(-2).join(" "));
+  if (res && res.ok) {
+    if (!opts.quiet) toast("ok", res.message || t("common.done"));
+    if (body && body.moduleId && body.taskId) app.pendingFlashes = new Set([...(app.pendingFlashes || []), `task:${body.moduleId}/${body.taskId}`]);
+  } else {
+    const msg = (res && res.message) || (res && res.error ? t("common.ghFailed", { reason: res.error }) : t("common.opFailed"));
+    const detail = (res && (res.hint || res.error)) || (res && res.output || "").split("\n").slice(-2).join(" ");
+    toast("error", msg, detail, 0, { retry: () => runOp(kind, path, body, title, opts) });
     log("error", "op", t("common.opFailedLog", { title: title || kind, message: res && res.message }));
   }
   requestRender();
@@ -112,7 +141,7 @@ export function openMenu(x, y, items) {
   openOverlay((wrap, close) => {
     wrap.className = "overlay";
     wrap.innerHTML = `<div class="menu" role="menu">${items.map((it, i) => it.sep ? "<hr>" :
-      `<button role="menuitem" data-i="${i}" ${it.disabled ? "disabled style='opacity:.5'" : ""}>${it.icon ? icon(it.icon) : '<span style="width:16px"></span>'}<span>${esc(it.label)}</span>${it.kbd ? `<span class="mk">${esc(it.kbd)}</span>` : ""}</button>`).join("")}</div>`;
+      `<button role="menuitem" data-i="${i}" class="${it.danger ? "danger" : ""}" ${it.disabled ? "disabled style='opacity:.5'" : ""}>${it.icon ? icon(it.icon) : '<span style="width:16px"></span>'}<span>${esc(it.label)}</span>${it.kbd ? `<span class="mk">${esc(it.kbd)}</span>` : ""}</button>`).join("")}</div>`;
     const menu = wrap.querySelector(".menu");
     const r = menu.getBoundingClientRect();
     menu.style.left = Math.min(x, innerWidth - r.width - 8) + "px";

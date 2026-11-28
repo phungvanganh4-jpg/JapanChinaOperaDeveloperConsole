@@ -7,10 +7,6 @@
   "fullFetchSeconds": 60,
   "localPollSeconds": 2,
   "apiBase": "https://api.github.com",
-  "runners": {
-    "codex": {"label": "Codex", "cmd": ["codex", "exec", "--full-auto", "-C", "{workdir}", "-"]},
-    "claude": {"label": "Claude Code", "cmd": ["claude", "-p", "--permission-mode", "acceptEdits"], "cwd": "{workdir}"}
-  },
   "apiPollSeconds": 30,
   "recentCommits": 60,
   "activeBranchDays": 14,

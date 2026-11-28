@@ -11,18 +11,19 @@ import { apiCta } from "./account.js";
 import { taskSegs } from "./dashboard.js";
 import { ensureAssets, thumb } from "./side-assets.js";
 import { pairAvatar, ownersOf, agentSquares, moduleAgents } from "./members.js";
-import { typeChip, prioBadge, prioRank, runPulse, canWrite } from "./taskflow.js";
+import { typeChip, prioBadge, prioRank, canWrite, stepper, flowOf, meKey, sortTasks } from "./taskflow.js";
 import { planBanner } from "./plan.js";
 
 function taskCard(m, tk) {
   const claimer = tk.claimedBy || tk.owner;
-  const agents = [...new Set([tk.agent, tk.run && tk.run.runner].filter((k) => k && app.state.people[k]))];
-  const squares = agents.length ? `<span class="agent-squares">${agents.map((a) => `<i style="--c:${esc(app.state.people[a].color)}" title="${esc(claimer ? t("members.squareTip", { agent: pname(a), person: pname(claimer) }) : t("members.squareTipUnassigned", { agent: pname(a) }))}"></i>`).join("")}</span>` : "";
-  return `<div class="tcard ${tk.status === "review" ? "attention" : ""}" data-key="t-${esc(tk.id)}" data-fx="task:${esc(m.id)}/${esc(tk.id)}" data-action="tf-open" data-mod="${esc(m.id)}" data-task="${esc(tk.id)}" tabindex="0" role="button"
+  const agents = [tk.agent].filter((k) => k && app.state.people[k]);
+  const squares = agents.length ? `<span class="agent-squares">${agents.map((a) => `<i class="hollow" style="--c:${esc(app.state.people[a].color)}" title="${esc(t("members.assignedTip", { agent: pname(a) }))}"></i>`).join("")}</span>` : "";
+  return `<div class="tcard ${tk.status === "review" ? "attention" : ""} p-${esc(tk.priority || "none")}" data-key="t-${esc(tk.id)}" data-fx="task:${esc(m.id)}/${esc(tk.id)}" data-action="tf-open" data-mod="${esc(m.id)}" data-task="${esc(tk.id)}" tabindex="0" role="button"
       title="${esc(t("tf.cardTip", { title: tk.title }))}">
-    <div class="tc-top">${prioBadge(tk.priority)}${typeChip(tk.type)}<span class="grow"></span>${runPulse(tk.run)}
+    <div class="tc-top">${prioBadge(tk.priority)}${typeChip(tk.type)}<span class="grow"></span>
       ${tk.issue ? `<span class="issue-ref" title="${esc(tk.issue.url)}">${icon("issue", "inline-ic")}#${tk.issue.number}${tk.issue.comments ? ` <span class="faint">${icon("comment", "inline-ic")}${tk.issue.comments}</span>` : ""}</span>` : tk.source === "issue" && tk.number ? `<span class="issue-ref">#${tk.number}</span>` : ""}</div>
     <div class="tt">${esc(tk.title)}</div>
+    ${stepper(tk)}${tk.claimedBy && tk.claimedBy === meKey() && tk.status !== "done" ? `<div class="mine">${avatar(tk.claimedBy)}<b>${esc(t("flow.mine"))}</b></div>` : flowOf(tk).planOnly ? `<div class="plan-only">${esc(t("flow.planOnly"))}</div>` : ""}
     <div class="tm">${claimer ? avatar(claimer) : ""}${squares}<span class="who">${claimer ? esc(pname(claimer)) : `<span class="faint">${esc(t("module.task.unclaimed"))}</span>`}</span>
       <span class="grow"></span>${tk.pr ? `<a class="pr-ref" href="${esc(tk.pr.url)}" target="_blank" rel="noopener" title="${esc(t("tf.prState." + tk.pr.state))}">${icon("pr", "inline-ic")}#${tk.pr.number}</a>` : ""}${tk.updatedAt ? relSpan(tk.updatedAt, "", "faint") : ""}</div></div>`;
 }
@@ -59,6 +60,14 @@ function contributorList(m) {
   }).join("")}</ul>`;
 }
 
+function declinedSection(m) {
+  const list = sortTasks(m.tasks.filter((x) => x.status === "rejected"));
+  if (!list.length) return "";
+  const open = !!app.ui.expanded["declined:" + m.id];
+  return `<div class="declined" data-key="declined"><button class="declined-head" data-action="toggle-declined" data-id="${esc(m.id)}" aria-expanded="${open}"><span class="twist ${open ? "open" : ""}">${icon("chevR")}</span>${esc(t("tf.declined", { n: list.length }))}</button>
+    ${open ? list.map((tk) => `<div class="declined-row" data-key="dr-${esc(tk.id)}">${prioBadge(tk.priority)}${typeChip(tk.type)}<a href="#" data-action="tf-open" data-mod="${esc(m.id)}" data-task="${esc(tk.id)}">${esc(tk.title)}</a>
+      <span class="faint grow ell">${esc(tk.declineReason ? t("tf.declinedReason", { reason: tk.declineReason }) : "")}</span><button class="btn secondary sm" data-action="tf-restore" data-mod="${esc(m.id)}" data-task="${esc(tk.id)}">${esc(t("tf.act.restore"))}</button></div>`).join("") : ""}</div>`;
+}
 function card(title, body, extra = "") { return `<section class="card"><div class="card-head"><h2>${esc(title)}</h2>${extra}</div>${body}</section>`; }
 
 function render(tab) {
@@ -68,7 +77,7 @@ function render(tab) {
   const g = app.group(m.group);
   const pct = pctOf(m.progress);
   const cols = TASK_ORDER.map((st) => {
-    const tasks = m.tasks.filter((x) => x.status === st).sort((a, b) => prioRank(a.priority) - prioRank(b.priority));
+    const tasks = sortTasks(m.tasks.filter((x) => x.status === st));
     return `<div class="kcol ${st === "review" ? "attention" : ""}" data-key="col-${st}"><div class="kcol-head"><span class="dot st-${st}"></span><b>${esc(taskLabel(st))}</b><span class="n">${tasks.length}</span></div>
       ${tasks.map((tk) => taskCard(m, tk)).join("") || `<div class="kcol-empty">—</div>`}</div>`;
   }).join("");
@@ -107,7 +116,7 @@ function render(tab) {
     </header>
     <section><div class="card-head"><h2>${th("module.tasks")}</h2><span class="faint" style="font-size:12px">${th("tf.boardHint")}</span>
       <button class="btn sm" data-action="tf-new" data-mod="${esc(m.id)}" ${canWrite() ? "" : `disabled title="${esc(t("tf.guard.token"))}"`}>${icon("plus")}${esc(t("tf.act.new"))}</button></div>
-      ${canWrite() ? "" : `<div class="banner warn" style="margin-bottom:8px">${icon("lock")}<div class="b-body">${esc(t("tf.readOnly"))} <a href="#" data-action="tf-open-account">${esc(t("tf.readOnlyLink"))}</a>${apiCta(true)}</div></div>`}<div class="kanban">${cols}</div></section>
+      ${canWrite() ? "" : `<div class="banner warn" style="margin-bottom:8px">${icon("lock")}<div class="b-body">${esc(t("tf.readOnly"))} <a href="#" data-action="tf-open-account">${esc(t("tf.readOnlyLink"))}</a>${apiCta(true)}</div></div>`}<div class="kanban">${cols}</div>${declinedSection(m)}</section>
     <div class="mod-grid">
       ${card(t("module.contributors"), contrib)}
       ${card(t("module.branches"), branches)}
@@ -162,7 +171,9 @@ function openTaskEditor(modId, taskId) {
   });
 }
 
+app.on("cmd-task-edit", (x) => openTaskEditor(x.mod, x.task));
 registerActions({
+  "toggle-declined": (el) => { app.ui.expanded["declined:" + el.dataset.id] = !app.ui.expanded["declined:" + el.dataset.id]; app.saveUi(); requestRender(); },
   "task-edit": (el) => openTaskEditor(el.dataset.mod, el.dataset.task),
   "mod-open-diff": (el) => openDiff(el.dataset.path, el.dataset.staged === "1", true),
 });
