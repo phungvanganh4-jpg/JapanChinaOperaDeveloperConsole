@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Running renderer benchmark</title>
+<style>
+  body { font: 16px system-ui; background: #222; color: #eee; }
+  #icons { display: grid; grid-template-columns: repeat(auto-fill, 64px); }
+  #viewer { width: 64px; height: 64px; }
+</style>
+<h1>Renderer benchmark</h1>
+<output>Loading fixtures…</output>
+<div id="viewer"></div>
+<div id="icons"></div>
+<script type="module">
+import {createIconRenderer, createViewer} from './js/mcrender.js';
+
+const contexts = new Set(), originals = new Map();
+const live = () => [...contexts].filter(gl => !gl.isContextLost()).length;
+let peak = 0;
+for (const Canvas of [HTMLCanvasElement, window.OffscreenCanvas].filter(Boolean)) {
+  const original = Canvas.prototype.getContext;
+  originals.set(Canvas, original);
+  Canvas.prototype.getContext = function(type, ...args) {
+    const ctx = original.call(this, type, ...args);
+    if (type === 'webgl' && ctx) {
+      contexts.add(ctx);
+      peak = Math.max(peak, live());
+    }
+    return ctx;
+  };
+}
+const icons = createIconRenderer();
+try {
+  const ids = ['block_copper_lantern', 'block_windmill', 'block_windmill_sail', 'item_jam_jar'];
+  const models = await Promise.all(ids.map(async id => {
+    const response = await fetch('./js/_fixtures/model-democore_' + id + '.json');
+    if (!response.ok) throw Error('Missing fixture ' + id);
+    const model = await response.json();
+    for (const ref of Object.values(model.textures)) {
+      ref.url = './js/_fixtures/tex/' + ref.id.replace(/[:/]/g, '_') + '.png';
+    }
+    return model;
+  }));
+  let first45;
+  const start = performance.now();
+  const jobs = Array.from({length: 200}, (_, i) => icons.render([models[i % models.length]]));
+  const first = Promise.all(jobs.slice(0, 45)).then(() => { first45 = performance.now() - start; });
+  const rendered = await Promise.all(jobs);
+  await first;
+  const elapsed = performance.now() - start;
+  if (contexts.size !== 1) throw Error('Icon context count ' + contexts.size);
+  const grid = document.querySelector('#icons');
+  for (const icon of rendered) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 64;
+    canvas.getContext('2d').drawImage(icon, 0, 0);
+    icon.close?.();
+    grid.append(canvas);
+  }
+  for (const canvas of Array.from(grid.children).slice(0, 4)) {
+    const pixels = canvas.getContext('2d').getImageData(0, 0, 64, 64).data;
+    if (!pixels.some((n, i) => i % 4 === 3 && n > 0) || pixels[3]) throw Error('Incorrect icon alpha');
+  }
+  const viewers = performance.now();
+  for (let i = 0; i < 20; i++) {
+    const canvas = document.createElement('canvas');
+    canvas.style.width = canvas.style.height = '64px';
+    document.querySelector('#viewer').append(canvas);
+    const viewer = createViewer(canvas);
+    try {
+      await viewer.showModels([models[i % models.length]]);
+    } finally {
+      viewer.dispose();
+      canvas.remove();
+    }
+    if (peak !== 2 || live() !== 1) throw Error('Leaked viewer context');
+  }
+  icons.dispose();
+  if (live()) throw Error('Leaked icon context');
+  document.title = '45 icons ' + Math.round(first45) + ' ms, 200 icons ' + Math.round(elapsed) +
+    ' ms, 20 viewers ' + Math.round(performance.now() - viewers) + ' ms, peak ' + peak + ', final ' + live();
+} catch (e) {
+  document.title = 'FAIL ' + e.message;
+} finally {
+  icons.dispose();
+  for (const [Canvas, original] of originals) Canvas.prototype.getContext = original;
+  document.querySelector('output').textContent = document.title;
+}
+</script>
+</html>

@@ -1,0 +1,1584 @@
+{
+ "defaultBranch": "main",
+ "groups": [
+  {
+   "id": "demo-core",
+   "name": "DemoCore",
+   "color": "#338ced"
+  },
+  {
+   "id": "demo-mobs",
+   "name": "DemoMobs",
+   "color": "#e76624"
+  },
+  {
+   "id": "infra",
+   "name": "工程与测试",
+   "color": "#00a888"
+  }
+ ],
+ "main": [
+  {
+   "sha": "e44223483cdbd2c4d5c9256cdc73ad50a010db3c",
+   "short": "e442234",
+   "subject": "[需求 REQ-002] 风车：风力等级与叶片转速",
+   "date": "2026-11-28T02:33:00Z",
+   "person": "bob-dev",
+   "agent": null,
+   "groups": [
+    "demo-core"
+   ],
+   "modules": [
+    "windmill"
+   ],
+   "parents": [
+    "4567b683067be2d9a238ffc6f6daf60f5ea790a9"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "4567b683067be2d9a238ffc6f6daf60f5ea790a9",
+   "short": "4567b68",
+   "subject": "邮差：送信逻辑初版",
+   "date": "2026-11-27T06:10:00Z",
+   "person": "alice-dev",
+   "agent": "claude",
+   "groups": [
+    "demo-mobs"
+   ],
+   "modules": [
+    "postman"
+   ],
+   "parents": [
+    "283b6cbd71bc64663e62e1c0c95a399b7f5bdffd"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "283b6cbd71bc64663e62e1c0c95a399b7f5bdffd",
+   "short": "283b6cb",
+   "subject": "稻草人：驱鸟 AI 调参",
+   "date": "2026-11-26T09:30:00Z",
+   "person": "carol-dev",
+   "agent": null,
+   "groups": [
+    "demo-mobs"
+   ],
+   "modules": [
+    "scarecrow"
+   ],
+   "parents": [
+    "5de0ab0af514d6e9e16dc06a69d2bf9b76940428"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "5de0ab0af514d6e9e16dc06a69d2bf9b76940428",
+   "short": "5de0ab0",
+   "subject": "工程：资源校验支持 mcmeta",
+   "date": "2026-11-26T02:45:00Z",
+   "person": "bob-dev",
+   "agent": "astra",
+   "groups": [
+    "infra"
+   ],
+   "modules": [
+    "ci"
+   ],
+   "parents": [
+    "5ae506a641e391f5e29201cae0bd7b48474f24c0"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "5ae506a641e391f5e29201cae0bd7b48474f24c0",
+   "short": "5ae506a",
+   "subject": "邮差：信件物品与贴图",
+   "date": "2026-11-25T04:00:00Z",
+   "person": "alice-dev",
+   "agent": null,
+   "groups": [
+    "demo-mobs"
+   ],
+   "modules": [
+    "postman"
+   ],
+   "parents": [
+    "508bbf89362050ed09e089b279c2e94d235c73de"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "508bbf89362050ed09e089b279c2e94d235c73de",
+   "short": "508bbf8",
+   "subject": "果酱罐：玻璃瓶返还",
+   "date": "2026-11-24T10:30:00Z",
+   "person": "carol-dev",
+   "agent": "neon",
+   "groups": [
+    "demo-core"
+   ],
+   "modules": [
+    "jam-jar"
+   ],
+   "parents": [
+    "bd204d95881af38cfd9dfa8d2a6b98ec20b99b34"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "bd204d95881af38cfd9dfa8d2a6b98ec20b99b34",
+   "short": "bd204d9",
+   "subject": "风车：方块实体同步",
+   "date": "2026-11-24T03:20:00Z",
+   "person": "bob-dev",
+   "agent": null,
+   "groups": [
+    "demo-core"
+   ],
+   "modules": [
+    "windmill"
+   ],
+   "parents": [
+    "4b939071052fdd696308a55dcebb217279bf2515"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "4b939071052fdd696308a55dcebb217279bf2515",
+   "short": "4b93907",
+   "subject": "邮差：送信任务数据结构",
+   "date": "2026-11-23T09:10:00Z",
+   "person": "alice-dev",
+   "agent": "claude",
+   "groups": [
+    "demo-mobs"
+   ],
+   "modules": [
+    "postman"
+   ],
+   "parents": [
+    "21d843d78d0ff7add92afd445f1bc987ddedf705"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "21d843d78d0ff7add92afd445f1bc987ddedf705",
+   "short": "21d843d",
+   "subject": "稻草人：AI 目标选择优化",
+   "date": "2026-11-23T02:30:00Z",
+   "person": "carol-dev",
+   "agent": null,
+   "groups": [
+    "demo-mobs"
+   ],
+   "modules": [
+    "scarecrow"
+   ],
+   "parents": [
+    "c45c9c68c4623cb736d9435f8262d3216b2fdc98"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "c45c9c68c4623cb736d9435f8262d3216b2fdc98",
+   "short": "c45c9c6",
+   "subject": "工程：数据生成任务",
+   "date": "2026-11-22T08:40:00Z",
+   "person": "bob-dev",
+   "agent": "astra",
+   "groups": [
+    "infra"
+   ],
+   "modules": [
+    "ci"
+   ],
+   "parents": [
+    "cb3f92cf24ac0a0ca58edb754db6c54dcf5decf4"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "cb3f92cf24ac0a0ca58edb754db6c54dcf5decf4",
+   "short": "cb3f92c",
+   "subject": "邮差实体注册",
+   "date": "2026-11-22T03:00:00Z",
+   "person": "alice-dev",
+   "agent": null,
+   "groups": [
+    "demo-mobs"
+   ],
+   "modules": [
+    "postman"
+   ],
+   "parents": [
+    "c3f6e782e83284ab54e723b6b111e5f9f75d21bf"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "c3f6e782e83284ab54e723b6b111e5f9f75d21bf",
+   "short": "c3f6e78",
+   "subject": "稻草人人形皮肤 64×64 (#7)",
+   "date": "2026-11-21T13:20:00Z",
+   "person": "carol-dev",
+   "agent": "neon",
+   "groups": [
+    "demo-mobs"
+   ],
+   "modules": [
+    "scarecrow"
+   ],
+   "parents": [
+    "6237a4d464954f7260d63421eb786d457bb984e7"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": 7
+  },
+  {
+   "sha": "6237a4d464954f7260d63421eb786d457bb984e7",
+   "short": "6237a4d",
+   "subject": "果酱罐：食用音效",
+   "date": "2026-11-21T06:50:00Z",
+   "person": "carol-dev",
+   "agent": "neon",
+   "groups": [
+    "demo-core"
+   ],
+   "modules": [
+    "jam-jar"
+   ],
+   "parents": [
+    "8f99f3d8a8ca59c12a5eb2893fe0264ab1eea530"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "8f99f3d8a8ca59c12a5eb2893fe0264ab1eea530",
+   "short": "8f99f3d",
+   "subject": "[需求 REQ-002] 风车动力输出接口",
+   "date": "2026-11-21T02:15:00Z",
+   "person": "bob-dev",
+   "agent": null,
+   "groups": [
+    "demo-core"
+   ],
+   "modules": [
+    "windmill"
+   ],
+   "parents": [
+    "c7916213e773f0867b85051bc1c7951996aa0487"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "c7916213e773f0867b85051bc1c7951996aa0487",
+   "short": "c791621",
+   "subject": "稻草人：驱鸟范围配置",
+   "date": "2026-11-20T09:45:00Z",
+   "person": "carol-dev",
+   "agent": null,
+   "groups": [
+    "demo-mobs"
+   ],
+   "modules": [
+    "scarecrow"
+   ],
+   "parents": [
+    "c3e84d4484daee9f79f18dd4db26f9387117563a"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "c3e84d4484daee9f79f18dd4db26f9387117563a",
+   "short": "c3e84d4",
+   "subject": "铜灯笼：粒子效果",
+   "date": "2026-11-20T03:30:00Z",
+   "person": "alice-dev",
+   "agent": "claude",
+   "groups": [
+    "demo-core"
+   ],
+   "modules": [
+    "copper-lantern"
+   ],
+   "parents": [
+    "26c14eeaa3a4ef2924eb0f952a56311625881eb2"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "26c14eeaa3a4ef2924eb0f952a56311625881eb2",
+   "short": "26c14ee",
+   "subject": "Merge pull request #5 from example-org/bob-dev/ci/build",
+   "date": "2026-11-19T08:15:00Z",
+   "person": "bob-dev",
+   "agent": null,
+   "groups": [
+    "infra"
+   ],
+   "modules": [
+    "ci"
+   ],
+   "parents": [
+    "bc5e0f0e04eed30afa72739c50896909be2a33c7",
+    "3dec1b64fd10677beca2377f3695b7d45ffc3962"
+   ],
+   "isMerge": true,
+   "mergedBranch": "bob-dev/ci/build",
+   "mergedPr": 5
+  },
+  {
+   "sha": "bc5e0f0e04eed30afa72739c50896909be2a33c7",
+   "short": "bc5e0f0",
+   "subject": "工程：版本号与发布脚本",
+   "date": "2026-11-19T02:40:00Z",
+   "person": "bob-dev",
+   "agent": "astra",
+   "groups": [
+    "infra"
+   ],
+   "modules": [
+    "ci"
+   ],
+   "parents": [
+    "48a7de2526367dc1c61ca7821c6d0120f105fc00"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "48a7de2526367dc1c61ca7821c6d0120f105fc00",
+   "short": "48a7de2",
+   "subject": "果酱罐贴图微调",
+   "date": "2026-11-18T12:00:00Z",
+   "person": "carol-dev",
+   "agent": "neon",
+   "groups": [
+    "demo-core"
+   ],
+   "modules": [
+    "jam-jar"
+   ],
+   "parents": [
+    "ef589b61591889fa919bf9b1310f92dc6ca8a019"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "ef589b61591889fa919bf9b1310f92dc6ca8a019",
+   "short": "ef589b6",
+   "subject": "风车：叶片挂点",
+   "date": "2026-11-18T07:20:00Z",
+   "person": "bob-dev",
+   "agent": null,
+   "groups": [
+    "demo-core"
+   ],
+   "modules": [
+    "windmill"
+   ],
+   "parents": [
+    "bf53fa4eb2370b0ee8df2a74888116cf45ea703b"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "bf53fa4eb2370b0ee8df2a74888116cf45ea703b",
+   "short": "bf53fa4",
+   "subject": "铜灯笼：红石控制开关",
+   "date": "2026-11-18T03:00:00Z",
+   "person": "alice-dev",
+   "agent": null,
+   "groups": [
+    "demo-core"
+   ],
+   "modules": [
+    "copper-lantern"
+   ],
+   "parents": [
+    "014276e6674baf926b7b1e7769e64c752ba124e0"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "014276e6674baf926b7b1e7769e64c752ba124e0",
+   "short": "014276e",
+   "subject": "Merge pull request #4 from example-org/carol-dev/jam-jar/item",
+   "date": "2026-11-17T11:10:00Z",
+   "person": "carol-dev",
+   "agent": null,
+   "groups": [
+    "demo-core"
+   ],
+   "modules": [
+    "jam-jar"
+   ],
+   "parents": [
+    "2ca16606b79ca900a4254cde2342ba45bcf0a4d6",
+    "9fe08ece968eab5a638a3cac5331065b4bb299f2"
+   ],
+   "isMerge": true,
+   "mergedBranch": "carol-dev/jam-jar/item",
+   "mergedPr": 4
+  },
+  {
+   "sha": "2ca16606b79ca900a4254cde2342ba45bcf0a4d6",
+   "short": "2ca1660",
+   "subject": "稻草人：受击音效占位",
+   "date": "2026-11-17T06:35:00Z",
+   "person": "carol-dev",
+   "agent": "neon",
+   "groups": [
+    "demo-mobs"
+   ],
+   "modules": [
+    "scarecrow"
+   ],
+   "parents": [
+    "6cf82a44a9c59b4c9498121eb13cb5340c7fe68e"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "6cf82a44a9c59b4c9498121eb13cb5340c7fe68e",
+   "short": "6cf82a4",
+   "subject": "CI：Java 17 工具链",
+   "date": "2026-11-17T02:00:00Z",
+   "person": "bob-dev",
+   "agent": "astra",
+   "groups": [
+    "infra"
+   ],
+   "modules": [
+    "ci"
+   ],
+   "parents": [
+    "c9a2faf51ab3a13bd9fd940562606fe6b5b1d1f6"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "c9a2faf51ab3a13bd9fd940562606fe6b5b1d1f6",
+   "short": "c9a2faf",
+   "subject": "铜灯笼悬挂变体",
+   "date": "2026-11-16T10:50:00Z",
+   "person": "alice-dev",
+   "agent": "claude",
+   "groups": [
+    "demo-core"
+   ],
+   "modules": [
+    "copper-lantern"
+   ],
+   "parents": [
+    "94b680f7c10a4942ed11253c28b242ee460e4e2f"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "94b680f7c10a4942ed11253c28b242ee460e4e2f",
+   "short": "94b680f",
+   "subject": "[需求 REQ-003] 果酱罐食用效果设计稿",
+   "date": "2026-11-16T07:30:00Z",
+   "person": "carol-dev",
+   "agent": null,
+   "groups": [
+    "demo-core"
+   ],
+   "modules": [
+    "jam-jar"
+   ],
+   "parents": [
+    "43320a5d268391a8667ee38c355e202139756263"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "43320a5d268391a8667ee38c355e202139756263",
+   "short": "43320a5",
+   "subject": "风车方块状态与朝向",
+   "date": "2026-11-16T03:10:00Z",
+   "person": "bob-dev",
+   "agent": null,
+   "groups": [
+    "demo-core"
+   ],
+   "modules": [
+    "windmill"
+   ],
+   "parents": [
+    "79d39e12903de8c7af2fc7eb50c61bdcce050c24"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "79d39e12903de8c7af2fc7eb50c61bdcce050c24",
+   "short": "79d39e1",
+   "subject": "Merge pull request #3 from example-org/alice-dev/copper-lantern/recipe",
+   "date": "2026-11-15T12:40:00Z",
+   "person": "alice-dev",
+   "agent": null,
+   "groups": [
+    "demo-core"
+   ],
+   "modules": [
+    "copper-lantern"
+   ],
+   "parents": [
+    "acf56e904f6a57324841d1375527209dcf00d527",
+    "47ff084f8a1c17991e1f2f8f290f4355bf0369f1"
+   ],
+   "isMerge": true,
+   "mergedBranch": "alice-dev/copper-lantern/recipe",
+   "mergedPr": 3
+  },
+  {
+   "sha": "acf56e904f6a57324841d1375527209dcf00d527",
+   "short": "acf56e9",
+   "subject": "稻草人驱鸟 AI 草稿",
+   "date": "2026-11-15T06:00:00Z",
+   "person": "carol-dev",
+   "agent": "neon",
+   "groups": [
+    "demo-mobs"
+   ],
+   "modules": [
+    "scarecrow"
+   ],
+   "parents": [
+    "75329e57d67a175ed638e95cf10a27ba27518ed0"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "75329e57d67a175ed638e95cf10a27ba27518ed0",
+   "short": "75329e5",
+   "subject": "chore: 格式化 JSON 资源",
+   "date": "2026-11-15T02:20:00Z",
+   "person": null,
+   "agent": "codex",
+   "groups": [
+    "demo-core"
+   ],
+   "modules": [
+    "copper-lantern",
+    "jam-jar"
+   ],
+   "parents": [
+    "8e93dff6c852b7af7fa84a94f410906e593c2c3d"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "8e93dff6c852b7af7fa84a94f410906e593c2c3d",
+   "short": "8e93dff",
+   "subject": "更新 README 与贡献约定",
+   "date": "2026-11-14T09:10:00Z",
+   "person": "alice-dev",
+   "agent": null,
+   "groups": [
+    "infra"
+   ],
+   "modules": [],
+   "parents": [
+    "eb4865b1a58bb073304b0ff077b30496fbdb4293"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "eb4865b1a58bb073304b0ff077b30496fbdb4293",
+   "short": "eb4865b",
+   "subject": "工程：资源校验脚本",
+   "date": "2026-11-14T05:30:00Z",
+   "person": "bob-dev",
+   "agent": "astra",
+   "groups": [
+    "infra"
+   ],
+   "modules": [
+    "ci"
+   ],
+   "parents": [
+    "8ce8fb72cc21a81867741ab65dd7cdb77f76297a"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "8ce8fb72cc21a81867741ab65dd7cdb77f76297a",
+   "short": "8ce8fb7",
+   "subject": "稻草人实体与刷怪蛋",
+   "date": "2026-11-14T01:45:00Z",
+   "person": "carol-dev",
+   "agent": null,
+   "groups": [
+    "demo-mobs"
+   ],
+   "modules": [
+    "scarecrow"
+   ],
+   "parents": [
+    "9cedc5addaaca86cc4dc0d9f418fe35315cbdf6b"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "9cedc5addaaca86cc4dc0d9f418fe35315cbdf6b",
+   "short": "9cedc5a",
+   "subject": "[需求 REQ-001] 风车方块与多部件模型",
+   "date": "2026-11-13T11:20:00Z",
+   "person": "bob-dev",
+   "agent": null,
+   "groups": [
+    "demo-core"
+   ],
+   "modules": [
+    "windmill"
+   ],
+   "parents": [
+    "c4b7d6f0f8a48da2e946a2c4e040ff5cec32e4d8"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "c4b7d6f0f8a48da2e946a2c4e040ff5cec32e4d8",
+   "short": "c4b7d6f",
+   "subject": "铜灯笼贴图与发光等级",
+   "date": "2026-11-13T06:50:00Z",
+   "person": "alice-dev",
+   "agent": null,
+   "groups": [
+    "demo-core"
+   ],
+   "modules": [
+    "copper-lantern"
+   ],
+   "parents": [
+    "4addaa7e008a87df427ee4bc771569240cba52d5"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "4addaa7e008a87df427ee4bc771569240cba52d5",
+   "short": "4addaa7",
+   "subject": "加入铜灯笼方块与模型",
+   "date": "2026-11-13T02:30:00Z",
+   "person": "alice-dev",
+   "agent": "claude",
+   "groups": [
+    "demo-core"
+   ],
+   "modules": [
+    "copper-lantern"
+   ],
+   "parents": [
+    "08cc9861b2df506700101a00ab32d27dc3aab3e1"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "08cc9861b2df506700101a00ab32d27dc3aab3e1",
+   "short": "08cc986",
+   "subject": "建立 DemoMobs 模组入口",
+   "date": "2026-11-12T10:05:00Z",
+   "person": "carol-dev",
+   "agent": null,
+   "groups": [
+    "demo-mobs"
+   ],
+   "modules": [],
+   "parents": [
+    "46857bacfb4b2144efc833fafa73c720eeb57ea9"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "46857bacfb4b2144efc833fafa73c720eeb57ea9",
+   "short": "46857ba",
+   "subject": "建立 DemoCore 模组入口",
+   "date": "2026-11-12T07:15:00Z",
+   "person": "alice-dev",
+   "agent": null,
+   "groups": [
+    "demo-core"
+   ],
+   "modules": [],
+   "parents": [
+    "742fd2b8052966a2c3e0f2054c8c13a28e549e9b"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "742fd2b8052966a2c3e0f2054c8c13a28e549e9b",
+   "short": "742fd2b",
+   "subject": "加入 Gradle 多模块构建",
+   "date": "2026-11-12T03:40:00Z",
+   "person": "bob-dev",
+   "agent": "astra",
+   "groups": [
+    "infra"
+   ],
+   "modules": [
+    "ci"
+   ],
+   "parents": [
+    "9f17561b1b72a3f3c6f5fe2c6f48c05e195b4093"
+   ],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  },
+  {
+   "sha": "9f17561b1b72a3f3c6f5fe2c6f48c05e195b4093",
+   "short": "9f17561",
+   "subject": "初始化 DemoPack 工程骨架",
+   "date": "2026-11-12T02:10:00Z",
+   "person": "bob-dev",
+   "agent": null,
+   "groups": [
+    "infra"
+   ],
+   "modules": [],
+   "parents": [],
+   "isMerge": false,
+   "mergedBranch": null,
+   "mergedPr": null
+  }
+ ],
+ "branches": [
+  {
+   "name": "bob-dev/windmill/sails",
+   "sha": "88efb1345b76dc39fdae091bedf078fb0a912a66",
+   "base": "bd204d95881af38cfd9dfa8d2a6b98ec20b99b34",
+   "baseDate": "2026-11-24T03:20:00Z",
+   "mergedAt": null,
+   "mergeSha": null,
+   "ahead": 6,
+   "behind": 6,
+   "state": "active",
+   "person": "bob-dev",
+   "agent": "codex",
+   "agents": [
+    "codex"
+   ],
+   "groups": [
+    "demo-core",
+    "infra"
+   ],
+   "modules": [
+    "windmill",
+    "ci"
+   ],
+   "commits": [
+    {
+     "sha": "88efb1345b76dc39fdae091bedf078fb0a912a66",
+     "short": "88efb13",
+     "subject": "[需求 REQ-002] 风车叶片动画：关键帧",
+     "date": "2026-11-28T01:50:00Z",
+     "person": "bob-dev",
+     "agent": "codex",
+     "groups": [
+      "demo-core"
+     ],
+     "modules": [
+      "windmill"
+     ],
+     "parents": [
+      "ece06395db260ce23cb782785c0789e8a2eadea9"
+     ],
+     "isMerge": false,
+     "mergedBranch": null,
+     "mergedPr": null
+    },
+    {
+     "sha": "ece06395db260ce23cb782785c0789e8a2eadea9",
+     "short": "ece0639",
+     "subject": "CI：叶片动画截图测试",
+     "date": "2026-11-27T03:40:00Z",
+     "person": "bob-dev",
+     "agent": "codex",
+     "groups": [
+      "infra"
+     ],
+     "modules": [
+      "ci"
+     ],
+     "parents": [
+      "9335914a82c55fc92fd111b17f7c21c32a548648"
+     ],
+     "isMerge": false,
+     "mergedBranch": null,
+     "mergedPr": null
+    },
+    {
+     "sha": "9335914a82c55fc92fd111b17f7c21c32a548648",
+     "short": "9335914",
+     "subject": "叶片贴图动画 mcmeta",
+     "date": "2026-11-26T05:20:00Z",
+     "person": "bob-dev",
+     "agent": "codex",
+     "groups": [
+      "demo-core"
+     ],
+     "modules": [
+      "windmill"
+     ],
+     "parents": [
+      "7676cacca9a7c96535001a6eb6aaf78d21ffe7d0"
+     ],
+     "isMerge": false,
+     "mergedBranch": null,
+     "mergedPr": null
+    },
+    {
+     "sha": "7676cacca9a7c96535001a6eb6aaf78d21ffe7d0",
+     "short": "7676cac",
+     "subject": "修正叶片旋转中心",
+     "date": "2026-11-25T08:30:00Z",
+     "person": "bob-dev",
+     "agent": null,
+     "groups": [
+      "demo-core"
+     ],
+     "modules": [
+      "windmill"
+     ],
+     "parents": [
+      "bee5bd896e431abd4548738cc4d0877fc4dbf34d"
+     ],
+     "isMerge": false,
+     "mergedBranch": null,
+     "mergedPr": null
+    },
+    {
+     "sha": "bee5bd896e431abd4548738cc4d0877fc4dbf34d",
+     "short": "bee5bd8",
+     "subject": "叶片模型拆分为四片",
+     "date": "2026-11-25T03:10:00Z",
+     "person": "bob-dev",
+     "agent": "codex",
+     "groups": [
+      "demo-core"
+     ],
+     "modules": [
+      "windmill"
+     ],
+     "parents": [
+      "1800f64b1e177a8efe9d66415347379047990e7f"
+     ],
+     "isMerge": false,
+     "mergedBranch": null,
+     "mergedPr": null
+    },
+    {
+     "sha": "1800f64b1e177a8efe9d66415347379047990e7f",
+     "short": "1800f64",
+     "subject": "风车叶片初版",
+     "date": "2026-11-24T06:00:00Z",
+     "person": "bob-dev",
+     "agent": "codex",
+     "groups": [
+      "demo-core"
+     ],
+     "modules": [
+      "windmill"
+     ],
+     "parents": [
+      "bd204d95881af38cfd9dfa8d2a6b98ec20b99b34"
+     ],
+     "isMerge": false,
+     "mergedBranch": null,
+     "mergedPr": null
+    }
+   ],
+   "pr": {
+    "number": 12,
+    "url": "https://github.com/example-org/DemoPack/pull/12",
+    "state": "open",
+    "ci": "pending"
+   },
+   "task": {
+    "moduleId": "windmill",
+    "taskId": "sails",
+    "status": "review"
+   },
+   "run": {
+    "runId": "run-7f2a",
+    "moduleId": "windmill",
+    "taskId": "sails",
+    "runner": "codex",
+    "status": "succeeded",
+    "worktree": ".state/worktrees/windmill-sails",
+    "startedAt": "2026-11-28T01:05:00Z",
+    "endedAt": "2026-11-28T01:52:00Z",
+    "commits": 2,
+    "branch": "bob-dev/windmill/sails"
+   }
+  },
+  {
+   "name": "alice-dev/postman/model",
+   "sha": "811a6e5b56ed4a5a7e946f3f5aebb4d16484d38a",
+   "base": "5de0ab0af514d6e9e16dc06a69d2bf9b76940428",
+   "baseDate": "2026-11-26T02:45:00Z",
+   "mergedAt": null,
+   "mergeSha": null,
+   "ahead": 4,
+   "behind": 3,
+   "state": "active",
+   "person": "alice-dev",
+   "agent": "opus",
+   "agents": [
+    "opus"
+   ],
+   "groups": [
+    "demo-mobs"
+   ],
+   "modules": [
+    "postman"
+   ],
+   "commits": [
+    {
+     "sha": "811a6e5b56ed4a5a7e946f3f5aebb4d16484d38a",
+     "short": "811a6e5",
+     "subject": "邮差模型：手臂摆动枢轴",
+     "date": "2026-11-28T03:40:00Z",
+     "person": "alice-dev",
+     "agent": "opus",
+     "groups": [
+      "demo-mobs"
+     ],
+     "modules": [
+      "postman"
+     ],
+     "parents": [
+      "979052e8424705ae0a6252d2fc26e71b8e6dfe29"
+     ],
+     "isMerge": false,
+     "mergedBranch": null,
+     "mergedPr": null
+    },
+    {
+     "sha": "979052e8424705ae0a6252d2fc26e71b8e6dfe29",
+     "short": "979052e",
+     "subject": "邮差：UV 布局调整",
+     "date": "2026-11-27T09:30:00Z",
+     "person": "alice-dev",
+     "agent": null,
+     "groups": [
+      "demo-mobs"
+     ],
+     "modules": [
+      "postman"
+     ],
+     "parents": [
+      "63efc40af5efeece0936220e72b6bc95c0194c7f"
+     ],
+     "isMerge": false,
+     "mergedBranch": null,
+     "mergedPr": null
+    },
+    {
+     "sha": "63efc40af5efeece0936220e72b6bc95c0194c7f",
+     "short": "63efc40",
+     "subject": "邮差：帽子与邮包部件",
+     "date": "2026-11-27T02:10:00Z",
+     "person": "alice-dev",
+     "agent": "opus",
+     "groups": [
+      "demo-mobs"
+     ],
+     "modules": [
+      "postman"
+     ],
+     "parents": [
+      "d8c1195287585a8760c81e7289adfcfc2145190c"
+     ],
+     "isMerge": false,
+     "mergedBranch": null,
+     "mergedPr": null
+    },
+    {
+     "sha": "d8c1195287585a8760c81e7289adfcfc2145190c",
+     "short": "d8c1195",
+     "subject": "邮差：自定义 Java 模型骨架",
+     "date": "2026-11-26T07:00:00Z",
+     "person": "alice-dev",
+     "agent": "opus",
+     "groups": [
+      "demo-mobs"
+     ],
+     "modules": [
+      "postman"
+     ],
+     "parents": [
+      "5de0ab0af514d6e9e16dc06a69d2bf9b76940428"
+     ],
+     "isMerge": false,
+     "mergedBranch": null,
+     "mergedPr": null
+    }
+   ],
+   "pr": null,
+   "task": {
+    "moduleId": "postman",
+    "taskId": "model",
+    "status": "doing"
+   },
+   "run": {
+    "runId": "run-9c41",
+    "moduleId": "postman",
+    "taskId": "model",
+    "runner": "opus",
+    "status": "running",
+    "worktree": ".state/worktrees/postman-model",
+    "startedAt": "2026-11-28T03:55:00Z",
+    "endedAt": null,
+    "commits": 1,
+    "branch": "alice-dev/postman/model"
+   }
+  },
+  {
+   "name": "carol-dev/seed-pouch/gui",
+   "sha": "3bc56a1183aca88262a5de24c3f8c3c195fcba09",
+   "base": "08cc9861b2df506700101a00ab32d27dc3aab3e1",
+   "baseDate": "2026-11-12T10:05:00Z",
+   "mergedAt": null,
+   "mergeSha": null,
+   "ahead": 2,
+   "behind": 36,
+   "state": "stale",
+   "person": "carol-dev",
+   "agent": "neon",
+   "agents": [
+    "neon"
+   ],
+   "groups": [
+    "demo-core"
+   ],
+   "modules": [
+    "seed-pouch"
+   ],
+   "commits": [
+    {
+     "sha": "3bc56a1183aca88262a5de24c3f8c3c195fcba09",
+     "short": "3bc56a1",
+     "subject": "种子袋：18px 槽位网格贴图",
+     "date": "2026-11-13T04:20:00Z",
+     "person": "carol-dev",
+     "agent": null,
+     "groups": [
+      "demo-core"
+     ],
+     "modules": [
+      "seed-pouch"
+     ],
+     "parents": [
+      "d5aa10c5bb58af0a898e1d1f514b5a9e123e5510"
+     ],
+     "isMerge": false,
+     "mergedBranch": null,
+     "mergedPr": null
+    },
+    {
+     "sha": "d5aa10c5bb58af0a898e1d1f514b5a9e123e5510",
+     "short": "d5aa10c",
+     "subject": "种子袋：界面草图",
+     "date": "2026-11-12T13:30:00Z",
+     "person": "carol-dev",
+     "agent": "neon",
+     "groups": [
+      "demo-core"
+     ],
+     "modules": [
+      "seed-pouch"
+     ],
+     "parents": [
+      "08cc9861b2df506700101a00ab32d27dc3aab3e1"
+     ],
+     "isMerge": false,
+     "mergedBranch": null,
+     "mergedPr": null
+    }
+   ],
+   "pr": null,
+   "task": {
+    "moduleId": "seed-pouch",
+    "taskId": "gui",
+    "status": "todo"
+   },
+   "run": null
+  },
+  {
+   "name": "carol-dev/scarecrow/skin",
+   "sha": "087974cf761fcc9164ef5c6838a5f6307b0a6ab4",
+   "base": "c7916213e773f0867b85051bc1c7951996aa0487",
+   "baseDate": "2026-11-20T09:45:00Z",
+   "mergedAt": "2026-11-21T13:20:00Z",
+   "mergeSha": "c3f6e782e83284ab54e723b6b111e5f9f75d21bf",
+   "ahead": 3,
+   "behind": 0,
+   "state": "merged",
+   "person": "carol-dev",
+   "agent": "neon",
+   "agents": [
+    "neon"
+   ],
+   "groups": [
+    "demo-mobs"
+   ],
+   "modules": [
+    "scarecrow"
+   ],
+   "commits": [
+    {
+     "sha": "087974cf761fcc9164ef5c6838a5f6307b0a6ab4",
+     "short": "087974c",
+     "subject": "刷怪蛋配色",
+     "date": "2026-11-21T08:00:00Z",
+     "person": "carol-dev",
+     "agent": null,
+     "groups": [
+      "demo-mobs"
+     ],
+     "modules": [
+      "scarecrow"
+     ],
+     "parents": [
+      "07aac03ea97ce911d9ff0d35cfe950d7064e58b8"
+     ],
+     "isMerge": false,
+     "mergedBranch": null,
+     "mergedPr": null
+    },
+    {
+     "sha": "07aac03ea97ce911d9ff0d35cfe950d7064e58b8",
+     "short": "07aac03",
+     "subject": "皮肤：补丁衣服与草帽",
+     "date": "2026-11-21T02:00:00Z",
+     "person": "carol-dev",
+     "agent": "neon",
+     "groups": [
+      "demo-mobs"
+     ],
+     "modules": [
+      "scarecrow"
+     ],
+     "parents": [
+      "f1c5023bb99e33d19fded10074091fb4eaaa0c86"
+     ],
+     "isMerge": false,
+     "mergedBranch": null,
+     "mergedPr": null
+    },
+    {
+     "sha": "f1c5023bb99e33d19fded10074091fb4eaaa0c86",
+     "short": "f1c5023",
+     "subject": "稻草人皮肤 64×64 初稿",
+     "date": "2026-11-20T12:00:00Z",
+     "person": "carol-dev",
+     "agent": "neon",
+     "groups": [
+      "demo-mobs"
+     ],
+     "modules": [
+      "scarecrow"
+     ],
+     "parents": [
+      "c7916213e773f0867b85051bc1c7951996aa0487"
+     ],
+     "isMerge": false,
+     "mergedBranch": null,
+     "mergedPr": null
+    }
+   ],
+   "pr": {
+    "number": 7,
+    "url": "https://github.com/example-org/DemoPack/pull/7",
+    "state": "merged",
+    "ci": "success"
+   },
+   "task": {
+    "moduleId": "scarecrow",
+    "taskId": "skin",
+    "status": "done"
+   },
+   "run": null
+  },
+  {
+   "name": "bob-dev/ci/build",
+   "sha": null,
+   "base": "6cf82a44a9c59b4c9498121eb13cb5340c7fe68e",
+   "baseDate": "2026-11-17T02:00:00Z",
+   "mergedAt": "2026-11-19T08:15:00Z",
+   "mergeSha": "26c14eeaa3a4ef2924eb0f952a56311625881eb2",
+   "ahead": 0,
+   "behind": 0,
+   "state": "merged",
+   "person": "bob-dev",
+   "agent": "astra",
+   "agents": [
+    "astra"
+   ],
+   "groups": [
+    "infra"
+   ],
+   "modules": [
+    "ci"
+   ],
+   "commits": [
+    {
+     "sha": "3dec1b64fd10677beca2377f3695b7d45ffc3962",
+     "short": "3dec1b6",
+     "subject": "修复 Windows 路径分隔符",
+     "date": "2026-11-18T10:00:00Z",
+     "person": "bob-dev",
+     "agent": "astra",
+     "groups": [
+      "infra"
+     ],
+     "modules": [
+      "ci"
+     ],
+     "parents": [
+      "4f826b792b1df62ab4798aa58cbad68d89a202fa"
+     ],
+     "isMerge": false,
+     "mergedBranch": null,
+     "mergedPr": null
+    },
+    {
+     "sha": "4f826b792b1df62ab4798aa58cbad68d89a202fa",
+     "short": "4f826b7",
+     "subject": "自动测试任务",
+     "date": "2026-11-18T04:00:00Z",
+     "person": "bob-dev",
+     "agent": null,
+     "groups": [
+      "infra"
+     ],
+     "modules": [
+      "ci"
+     ],
+     "parents": [
+      "52486ca78d50457015f198c47289e52d5c4947f6"
+     ],
+     "isMerge": false,
+     "mergedBranch": null,
+     "mergedPr": null
+    },
+    {
+     "sha": "52486ca78d50457015f198c47289e52d5c4947f6",
+     "short": "52486ca",
+     "subject": "CI：缓存 Gradle 依赖",
+     "date": "2026-11-17T09:00:00Z",
+     "person": "bob-dev",
+     "agent": "astra",
+     "groups": [
+      "infra"
+     ],
+     "modules": [
+      "ci"
+     ],
+     "parents": [
+      "c6f9c02eacdf2880624d28571d10e395f0c6501b"
+     ],
+     "isMerge": false,
+     "mergedBranch": null,
+     "mergedPr": null
+    },
+    {
+     "sha": "c6f9c02eacdf2880624d28571d10e395f0c6501b",
+     "short": "c6f9c02",
+     "subject": "CI：构建脚本",
+     "date": "2026-11-17T05:00:00Z",
+     "person": "bob-dev",
+     "agent": "astra",
+     "groups": [
+      "infra"
+     ],
+     "modules": [
+      "ci"
+     ],
+     "parents": [
+      "6cf82a44a9c59b4c9498121eb13cb5340c7fe68e"
+     ],
+     "isMerge": false,
+     "mergedBranch": null,
+     "mergedPr": null
+    }
+   ],
+   "pr": {
+    "number": 5,
+    "url": "https://github.com/example-org/DemoPack/pull/5",
+    "state": "merged",
+    "ci": "success"
+   },
+   "task": {
+    "moduleId": "ci",
+    "taskId": "build",
+    "status": "done"
+   },
+   "run": null
+  },
+  {
+   "name": "carol-dev/jam-jar/item",
+   "sha": null,
+   "base": "94b680f7c10a4942ed11253c28b242ee460e4e2f",
+   "baseDate": "2026-11-16T07:30:00Z",
+   "mergedAt": "2026-11-17T11:10:00Z",
+   "mergeSha": "014276e6674baf926b7b1e7769e64c752ba124e0",
+   "ahead": 0,
+   "behind": 0,
+   "state": "merged",
+   "person": "carol-dev",
+   "agent": "neon",
+   "agents": [
+    "neon"
+   ],
+   "groups": [
+    "demo-core"
+   ],
+   "modules": [
+    "jam-jar"
+   ],
+   "commits": [
+    {
+     "sha": "9fe08ece968eab5a638a3cac5331065b4bb299f2",
+     "short": "9fe08ec",
+     "subject": "无序合成：玻璃瓶 + 甜浆果 + 糖",
+     "date": "2026-11-17T03:30:00Z",
+     "person": "carol-dev",
+     "agent": null,
+     "groups": [
+      "demo-core"
+     ],
+     "modules": [
+      "jam-jar"
+     ],
+     "parents": [
+      "8c6b9636b7c44fc0edbc69d7278d04da939c1427"
+     ],
+     "isMerge": false,
+     "mergedBranch": null,
+     "mergedPr": null
+    },
+    {
+     "sha": "8c6b9636b7c44fc0edbc69d7278d04da939c1427",
+     "short": "8c6b963",
+     "subject": "果酱罐贴图（程序生成）",
+     "date": "2026-11-16T13:00:00Z",
+     "person": "carol-dev",
+     "agent": "neon",
+     "groups": [
+      "demo-core"
+     ],
+     "modules": [
+      "jam-jar"
+     ],
+     "parents": [
+      "b7e1079940cffb400a2684b3578eb74f818b1f2e"
+     ],
+     "isMerge": false,
+     "mergedBranch": null,
+     "mergedPr": null
+    },
+    {
+     "sha": "b7e1079940cffb400a2684b3578eb74f818b1f2e",
+     "short": "b7e1079",
+     "subject": "果酱罐物品注册",
+     "date": "2026-11-16T09:00:00Z",
+     "person": "carol-dev",
+     "agent": null,
+     "groups": [
+      "demo-core"
+     ],
+     "modules": [
+      "jam-jar"
+     ],
+     "parents": [
+      "94b680f7c10a4942ed11253c28b242ee460e4e2f"
+     ],
+     "isMerge": false,
+     "mergedBranch": null,
+     "mergedPr": null
+    }
+   ],
+   "pr": {
+    "number": 4,
+    "url": "https://github.com/example-org/DemoPack/pull/4",
+    "state": "merged",
+    "ci": "success"
+   },
+   "task": {
+    "moduleId": "jam-jar",
+    "taskId": "item",
+    "status": "done"
+   },
+   "run": null
+  },
+  {
+   "name": "alice-dev/copper-lantern/recipe",
+   "sha": null,
+   "base": "8ce8fb72cc21a81867741ab65dd7cdb77f76297a",
+   "baseDate": "2026-11-14T01:45:00Z",
+   "mergedAt": "2026-11-15T12:40:00Z",
+   "mergeSha": "79d39e12903de8c7af2fc7eb50c61bdcce050c24",
+   "ahead": 0,
+   "behind": 0,
+   "state": "merged",
+   "person": "alice-dev",
+   "agent": "claude",
+   "agents": [
+    "claude"
+   ],
+   "groups": [
+    "demo-core"
+   ],
+   "modules": [
+    "copper-lantern"
+   ],
+   "commits": [
+    {
+     "sha": "47ff084f8a1c17991e1f2f8f290f4355bf0369f1",
+     "short": "47ff084",
+     "subject": "修正配方 JSON 键名",
+     "date": "2026-11-15T01:00:00Z",
+     "person": "alice-dev",
+     "agent": null,
+     "groups": [
+      "demo-core"
+     ],
+     "modules": [
+      "copper-lantern"
+     ],
+     "parents": [
+      "93a11672a122c0ba783598012aa0b262597ef181"
+     ],
+     "isMerge": false,
+     "mergedBranch": null,
+     "mergedPr": null
+    },
+    {
+     "sha": "93a11672a122c0ba783598012aa0b262597ef181",
+     "short": "93a1167",
+     "subject": "配方：铁粒 / 火把 / 铜锭",
+     "date": "2026-11-14T07:40:00Z",
+     "person": "alice-dev",
+     "agent": "claude",
+     "groups": [
+      "demo-core"
+     ],
+     "modules": [
+      "copper-lantern"
+     ],
+     "parents": [
+      "ef0a84d04551c2355af8f5e37a3041849fe81a3a"
+     ],
+     "isMerge": false,
+     "mergedBranch": null,
+     "mergedPr": null
+    },
+    {
+     "sha": "ef0a84d04551c2355af8f5e37a3041849fe81a3a",
+     "short": "ef0a84d",
+     "subject": "铜灯笼合成配方",
+     "date": "2026-11-14T03:00:00Z",
+     "person": "alice-dev",
+     "agent": "claude",
+     "groups": [
+      "demo-core"
+     ],
+     "modules": [
+      "copper-lantern"
+     ],
+     "parents": [
+      "8ce8fb72cc21a81867741ab65dd7cdb77f76297a"
+     ],
+     "isMerge": false,
+     "mergedBranch": null,
+     "mergedPr": null
+    }
+   ],
+   "pr": {
+    "number": 3,
+    "url": "https://github.com/example-org/DemoPack/pull/3",
+    "state": "merged",
+    "ci": "success"
+   },
+   "task": {
+    "moduleId": "copper-lantern",
+    "taskId": "recipe",
+    "status": "done"
+   },
+   "run": null
+  }
+ ]
+}

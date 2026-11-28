@@ -1,0 +1,1994 @@
+{
+ "version": 128,
+ "generatedAt": "2026-11-28T04:45:00Z",
+ "repo": {
+  "path": "D:/dev/DemoPack",
+  "owner": "example-org",
+  "name": "DemoPack",
+  "url": "https://github.com/example-org/DemoPack",
+  "defaultBranch": "main"
+ },
+ "sync": {
+  "status": "live",
+  "lastRemoteCheckAt": "2026-11-28T04:44:57Z",
+  "lastFetchAt": "2026-11-28T04:44:10Z",
+  "lastError": null,
+  "pollSeconds": 10,
+  "remoteHead": "493869383deffd81ff2c704452fd5130abd503b2",
+  "localTrackingHead": "493869383deffd81ff2c704452fd5130abd503b2",
+  "api": {
+   "mode": "token",
+   "ok": true,
+   "error": null,
+   "rateLimit": {
+    "limit": 5000,
+    "remaining": 4870,
+    "resetAt": "2026-11-28T05:20:00Z"
+   }
+  }
+ },
+ "local": {
+  "branch": "main",
+  "head": "0f927dce74ec3475c7a39299e5bffab222ca665d",
+  "upstream": "origin/main",
+  "ahead": 2,
+  "behind": 1,
+  "detached": false,
+  "conflicts": false,
+  "identity": {
+   "name": "Alice",
+   "email": "alice-dev@example.com",
+   "person": "alice-dev"
+  },
+  "changes": [
+   {
+    "path": "roadmap.json",
+    "origPath": null,
+    "x": "M",
+    "y": " ",
+    "staged": true,
+    "unstaged": false,
+    "kind": "modified",
+    "modules": []
+   },
+   {
+    "path": "demo-core/src/main/java/com/example/democore/pouch/SeedPouchItem.java",
+    "origPath": null,
+    "x": "A",
+    "y": " ",
+    "staged": true,
+    "unstaged": false,
+    "kind": "added",
+    "modules": [
+     "seed-pouch"
+    ]
+   },
+   {
+    "path": "tools/ci/build_all.sh",
+    "origPath": "tools/ci/build.sh",
+    "x": "R",
+    "y": " ",
+    "staged": true,
+    "unstaged": false,
+    "kind": "renamed",
+    "modules": [
+     "ci"
+    ]
+   },
+   {
+    "path": "README.md",
+    "origPath": null,
+    "x": "M",
+    "y": "M",
+    "staged": true,
+    "unstaged": true,
+    "kind": "modified",
+    "modules": []
+   },
+   {
+    "path": "demo-mobs/src/main/java/com/example/demomobs/entity/Postman.java",
+    "origPath": null,
+    "x": " ",
+    "y": "M",
+    "staged": false,
+    "unstaged": true,
+    "kind": "modified",
+    "modules": [
+     "postman"
+    ]
+   },
+   {
+    "path": "demo-core/src/main/resources/assets/democore/textures/item/jam_jar.png",
+    "origPath": null,
+    "x": " ",
+    "y": "M",
+    "staged": false,
+    "unstaged": true,
+    "kind": "modified",
+    "modules": [
+     "jam-jar"
+    ]
+   },
+   {
+    "path": "tools/ci/old_release.py",
+    "origPath": null,
+    "x": " ",
+    "y": "D",
+    "staged": false,
+    "unstaged": true,
+    "kind": "deleted",
+    "modules": [
+     "ci"
+    ]
+   },
+   {
+    "path": "demo-core/src/main/java/com/example/democore/windmill/WindmillRenderer.java",
+    "origPath": null,
+    "x": "?",
+    "y": "?",
+    "staged": false,
+    "unstaged": true,
+    "kind": "untracked",
+    "modules": [
+     "windmill"
+    ]
+   },
+   {
+    "path": "demo-core/src/main/resources/assets/democore/textures/gui/container/seed_pouch.png",
+    "origPath": null,
+    "x": "?",
+    "y": "?",
+    "staged": false,
+    "unstaged": true,
+    "kind": "untracked",
+    "modules": [
+     "seed-pouch"
+    ]
+   },
+   {
+    "path": "demo-core/src/main/resources/assets/democore/textures/block/windmill_sail.png",
+    "origPath": null,
+    "x": "?",
+    "y": "?",
+    "staged": false,
+    "unstaged": true,
+    "kind": "untracked",
+    "modules": [
+     "windmill"
+    ]
+   },
+   {
+    "path": "demo-core/src/main/resources/assets/democore/textures/block/windmill_sail.png.mcmeta",
+    "origPath": null,
+    "x": "?",
+    "y": "?",
+    "staged": false,
+    "unstaged": true,
+    "kind": "untracked",
+    "modules": [
+     "windmill"
+    ]
+   }
+  ],
+  "outgoing": [
+   {
+    "sha": "0f927dce74ec3475c7a39299e5bffab222ca665d",
+    "short": "0f927dc",
+    "subject": "邮差：模型改为自定义 Java 模型",
+    "date": "2026-11-28T04:09:00Z",
+    "authorName": "Alice",
+    "authorEmail": "alice-dev@example.com",
+    "person": "alice-dev",
+    "agent": "opus",
+    "modules": [
+     "postman"
+    ],
+    "refs": [
+     "HEAD -> main"
+    ]
+   },
+   {
+    "sha": "a473a8c1ab29e55e40e14f2c8d0fe078ad9920ad",
+    "short": "a473a8c",
+    "subject": "开发控制台：README 补充演示截图",
+    "date": "2026-11-28T03:21:00Z",
+    "authorName": "Alice",
+    "authorEmail": "alice-dev@example.com",
+    "person": "alice-dev",
+    "agent": "claude",
+    "modules": [],
+    "refs": []
+   }
+  ],
+  "incoming": [
+   {
+    "sha": "493869383deffd81ff2c704452fd5130abd503b2",
+    "short": "4938693",
+    "subject": "[需求 REQ-002] 风车：风力等级与叶片转速",
+    "date": "2026-11-28T02:33:00Z",
+    "authorName": "Bob",
+    "authorEmail": "bob-dev@example.com",
+    "person": "bob-dev",
+    "agent": "astra",
+    "modules": [
+     "windmill"
+    ],
+    "refs": [
+     "origin/main",
+     "origin/HEAD"
+    ]
+   }
+  ]
+ },
+ "summary": {
+  "modules": 0,
+  "modulesDone": 0,
+  "tasks": 0,
+  "tasksDone": 0,
+  "pct": 0,
+  "activePeople": [
+   "alice-dev",
+   "bob-dev",
+   "carol-dev",
+   "codex",
+   "claude",
+   "astra",
+   "neon",
+   "opus"
+  ]
+ },
+ "regions": {
+  "north": {
+   "name": "北境",
+   "color": "#61afef"
+  },
+  "south": {
+   "name": "南岭",
+   "color": "#e06c75"
+  },
+  "coast": {
+   "name": "海岸",
+   "color": "#56b6c2"
+  }
+ },
+ "groups": [
+  {
+   "id": "demo-core",
+   "name": "DemoCore",
+   "path": "demo-core/",
+   "description": "核心玩法：灯具、食物与农具",
+   "moduleIds": [
+    "copper-lantern",
+    "jam-jar",
+    "windmill",
+    "seed-pouch"
+   ],
+   "progress": {
+    "done": 0,
+    "total": 0,
+    "pct": 0
+   }
+  },
+  {
+   "id": "demo-mobs",
+   "name": "DemoMobs",
+   "path": "demo-mobs/",
+   "description": "村庄里的新生物",
+   "moduleIds": [
+    "scarecrow",
+    "postman"
+   ],
+   "progress": {
+    "done": 0,
+    "total": 0,
+    "pct": 0
+   }
+  },
+  {
+   "id": "infra",
+   "name": "工程与测试",
+   "path": "tools/",
+   "description": "构建脚本与持续集成",
+   "moduleIds": [
+    "ci"
+   ],
+   "progress": {
+    "done": 0,
+    "total": 0,
+    "pct": 0
+   }
+  }
+ ],
+ "modules": [
+  {
+   "id": "copper-lantern",
+   "group": "demo-core",
+   "name": "铜灯笼",
+   "description": "可悬挂的铜制灯笼，夜里发出暖光",
+   "regions": [
+    "north"
+   ],
+   "paths": [
+    "demo-core/**/copper_lantern*",
+    "demo-core/**/lantern/**"
+   ],
+   "status": "planned",
+   "progress": {
+    "done": 0,
+    "total": 3,
+    "pct": 0
+   },
+   "tasks": [
+    {
+     "id": "block",
+     "title": "方块与发光",
+     "status": "done",
+     "owner": "alice-dev",
+     "agent": "claude",
+     "source": "roadmap",
+     "number": null,
+     "url": null,
+     "updatedAt": null
+    },
+    {
+     "id": "model",
+     "title": "元素模型与贴图",
+     "status": "done",
+     "owner": "alice-dev",
+     "agent": null,
+     "source": "roadmap",
+     "number": null,
+     "url": null,
+     "updatedAt": null
+    },
+    {
+     "id": "recipe",
+     "title": "合成配方",
+     "status": "done",
+     "owner": "alice-dev",
+     "agent": "claude",
+     "source": "roadmap",
+     "number": null,
+     "url": null,
+     "updatedAt": null
+    }
+   ],
+   "owners": [],
+   "contributors": [
+    {
+     "person": "alice-dev",
+     "commits": 3,
+     "lastAt": "2026-11-25T01:45:00Z"
+    },
+    {
+     "person": "claude",
+     "commits": 3,
+     "lastAt": "2026-11-25T01:45:00Z"
+    },
+    {
+     "person": "codex",
+     "commits": 1,
+     "lastAt": "2026-11-22T08:45:00Z"
+    }
+   ],
+   "activeBranches": [],
+   "localChanges": 0,
+   "lastCommit": {
+    "sha": "9da459f266e0ca89b5f8186f7ca5074e76536fad",
+    "short": "9da459f",
+    "subject": "[需求 REQ-001] 铜灯笼悬挂状态",
+    "date": "2026-11-25T01:45:00Z",
+    "authorName": "Alice",
+    "authorEmail": "alice-dev@example.com",
+    "person": "alice-dev",
+    "agent": "claude",
+    "modules": [
+     "copper-lantern"
+    ],
+    "refs": []
+   },
+   "lastActivityAt": "2026-11-25T01:45:00Z",
+   "pulls": []
+  },
+  {
+   "id": "jam-jar",
+   "group": "demo-core",
+   "name": "果酱罐",
+   "description": "用甜浆果熬制的果酱，吃下恢复饱和度",
+   "regions": [
+    "south"
+   ],
+   "paths": [
+    "demo-core/**/jam_jar*",
+    "demo-core/**/JamJarItem.java"
+   ],
+   "status": "planned",
+   "progress": {
+    "done": 0,
+    "total": 3,
+    "pct": 0
+   },
+   "tasks": [
+    {
+     "id": "item",
+     "title": "物品与贴图",
+     "status": "done",
+     "owner": "carol-dev",
+     "agent": "neon",
+     "source": "roadmap",
+     "number": null,
+     "url": null,
+     "updatedAt": null
+    },
+    {
+     "id": "recipe",
+     "title": "无序合成配方",
+     "status": "done",
+     "owner": "carol-dev",
+     "agent": null,
+     "source": "roadmap",
+     "number": null,
+     "url": null,
+     "updatedAt": null
+    },
+    {
+     "id": "effect",
+     "title": "食用效果与音效",
+     "status": "review",
+     "owner": "carol-dev",
+     "agent": "neon",
+     "source": "roadmap",
+     "number": null,
+     "url": null,
+     "updatedAt": "2026-11-26T22:45:00Z"
+    }
+   ],
+   "owners": [],
+   "contributors": [
+    {
+     "person": "carol-dev",
+     "commits": 3,
+     "lastAt": "2026-11-26T22:45:00Z"
+    },
+    {
+     "person": "neon",
+     "commits": 2,
+     "lastAt": "2026-11-26T22:45:00Z"
+    }
+   ],
+   "activeBranches": [],
+   "localChanges": 0,
+   "lastCommit": {
+    "sha": "5ab3c90753596b6ee04fe40a508fbbedfeffb9f8",
+    "short": "5ab3c90",
+    "subject": "果酱罐：食用音效与粒子",
+    "date": "2026-11-26T22:45:00Z",
+    "authorName": "Carol",
+    "authorEmail": "carol-dev@example.com",
+    "person": "carol-dev",
+    "agent": "neon",
+    "modules": [
+     "jam-jar"
+    ],
+    "refs": []
+   },
+   "lastActivityAt": "2026-11-26T22:45:00Z",
+   "pulls": []
+  },
+  {
+   "id": "windmill",
+   "group": "demo-core",
+   "name": "风车",
+   "description": "风车方块，叶片随风力转动并输出动力",
+   "regions": [
+    "north",
+    "coast"
+   ],
+   "paths": [
+    "demo-core/**/windmill*",
+    "demo-core/**/windmill/**"
+   ],
+   "status": "planned",
+   "progress": {
+    "done": 0,
+    "total": 4,
+    "pct": 0
+   },
+   "tasks": [
+    {
+     "id": "block",
+     "title": "方块与多部件模型",
+     "status": "done",
+     "owner": "bob-dev",
+     "agent": null,
+     "source": "roadmap",
+     "number": null,
+     "url": null,
+     "updatedAt": null
+    },
+    {
+     "id": "sails",
+     "title": "风车叶片动画",
+     "status": "doing",
+     "owner": "bob-dev",
+     "agent": "codex",
+     "source": "roadmap",
+     "number": null,
+     "url": null,
+     "updatedAt": "2026-11-28T03:45:00Z"
+    },
+    {
+     "id": "power",
+     "title": "动力输出",
+     "status": "doing",
+     "owner": "bob-dev",
+     "agent": "astra",
+     "source": "roadmap",
+     "number": null,
+     "url": null,
+     "updatedAt": "2026-11-28T02:33:00Z"
+    },
+    {
+     "id": "sound",
+     "title": "风声音效",
+     "status": "todo",
+     "owner": null,
+     "agent": null,
+     "source": "roadmap",
+     "number": null,
+     "url": null,
+     "updatedAt": null
+    }
+   ],
+   "owners": [],
+   "contributors": [
+    {
+     "person": "bob-dev",
+     "commits": 6,
+     "lastAt": "2026-11-28T03:45:00Z"
+    },
+    {
+     "person": "codex",
+     "commits": 3,
+     "lastAt": "2026-11-28T03:45:00Z"
+    },
+    {
+     "person": "astra",
+     "commits": 1,
+     "lastAt": "2026-11-28T02:33:00Z"
+    }
+   ],
+   "activeBranches": [],
+   "localChanges": 0,
+   "lastCommit": {
+    "sha": "493869383deffd81ff2c704452fd5130abd503b2",
+    "short": "4938693",
+    "subject": "[需求 REQ-002] 风车：风力等级与叶片转速",
+    "date": "2026-11-28T02:33:00Z",
+    "authorName": "Bob",
+    "authorEmail": "bob-dev@example.com",
+    "person": "bob-dev",
+    "agent": "astra",
+    "modules": [
+     "windmill"
+    ],
+    "refs": [
+     "origin/main",
+     "origin/HEAD"
+    ]
+   },
+   "lastActivityAt": "2026-11-28T03:45:00Z",
+   "pulls": [
+    7
+   ]
+  },
+  {
+   "id": "seed-pouch",
+   "group": "demo-core",
+   "name": "种子袋",
+   "description": "能装下多种种子的小袋子，带自己的界面",
+   "regions": [
+    "south"
+   ],
+   "paths": [
+    "demo-core/**/seed_pouch*",
+    "demo-core/**/pouch/**"
+   ],
+   "status": "planned",
+   "progress": {
+    "done": 0,
+    "total": 3,
+    "pct": 0
+   },
+   "tasks": [
+    {
+     "id": "item",
+     "title": "物品与贴图",
+     "status": "todo",
+     "owner": null,
+     "agent": null,
+     "source": "roadmap",
+     "number": null,
+     "url": null,
+     "updatedAt": null
+    },
+    {
+     "id": "gui",
+     "title": "背包界面",
+     "status": "todo",
+     "owner": null,
+     "agent": null,
+     "source": "roadmap",
+     "number": null,
+     "url": null,
+     "updatedAt": null
+    },
+    {
+     "id": "issue-9",
+     "title": "种子袋界面布局待定",
+     "status": "blocked",
+     "owner": "carol-dev",
+     "agent": null,
+     "source": "issue",
+     "number": 9,
+     "url": "https://github.com/example-org/DemoPack/issues/9",
+     "updatedAt": "2026-11-27T16:45:00Z"
+    }
+   ],
+   "owners": [],
+   "contributors": [],
+   "activeBranches": [],
+   "localChanges": 0,
+   "lastCommit": null,
+   "lastActivityAt": "2026-11-27T16:45:00Z",
+   "pulls": []
+  },
+  {
+   "id": "scarecrow",
+   "group": "demo-mobs",
+   "name": "稻草人",
+   "description": "站在田里吓走乌鸦的稻草人，使用人形 64×64 皮肤",
+   "regions": [
+    "north",
+    "south"
+   ],
+   "paths": [
+    "demo-mobs/**/scarecrow*",
+    "demo-mobs/**/Scarecrow*.java"
+   ],
+   "status": "planned",
+   "progress": {
+    "done": 0,
+    "total": 3,
+    "pct": 0
+   },
+   "tasks": [
+    {
+     "id": "entity",
+     "title": "实体与刷怪蛋",
+     "status": "done",
+     "owner": "carol-dev",
+     "agent": null,
+     "source": "roadmap",
+     "number": null,
+     "url": null,
+     "updatedAt": null
+    },
+    {
+     "id": "skin",
+     "title": "人形皮肤",
+     "status": "done",
+     "owner": "carol-dev",
+     "agent": "neon",
+     "source": "roadmap",
+     "number": null,
+     "url": null,
+     "updatedAt": null
+    },
+    {
+     "id": "ai",
+     "title": "驱鸟 AI",
+     "status": "doing",
+     "owner": "carol-dev",
+     "agent": null,
+     "source": "roadmap",
+     "number": null,
+     "url": null,
+     "updatedAt": "2026-11-27T22:45:00Z"
+    }
+   ],
+   "owners": [],
+   "contributors": [
+    {
+     "person": "carol-dev",
+     "commits": 4,
+     "lastAt": "2026-11-27T22:45:00Z"
+    },
+    {
+     "person": "neon",
+     "commits": 1,
+     "lastAt": "2026-11-26T00:45:00Z"
+    }
+   ],
+   "activeBranches": [],
+   "localChanges": 0,
+   "lastCommit": {
+    "sha": "fdd149be67455bec59d97b0efa9d863ba8590641",
+    "short": "fdd149b",
+    "subject": "合并拉取请求 #6：稻草人驱鸟目标",
+    "date": "2026-11-27T22:45:00Z",
+    "authorName": "Carol",
+    "authorEmail": "carol-dev@example.com",
+    "person": "carol-dev",
+    "agent": null,
+    "modules": [
+     "scarecrow"
+    ],
+    "refs": []
+   },
+   "lastActivityAt": "2026-11-27T22:45:00Z",
+   "pulls": [
+    6
+   ]
+  },
+  {
+   "id": "postman",
+   "group": "demo-mobs",
+   "name": "邮差",
+   "description": "在村庄之间送信的邮差，使用自定义 Java 模型",
+   "regions": [
+    "coast"
+   ],
+   "paths": [
+    "demo-mobs/**/postman*",
+    "demo-mobs/**/Postman*.java"
+   ],
+   "status": "planned",
+   "progress": {
+    "done": 0,
+    "total": 4,
+    "pct": 0
+   },
+   "tasks": [
+    {
+     "id": "model",
+     "title": "自定义 Java 模型",
+     "status": "doing",
+     "owner": "alice-dev",
+     "agent": "opus",
+     "source": "roadmap",
+     "number": null,
+     "url": null,
+     "updatedAt": "2026-11-28T04:09:00Z"
+    },
+    {
+     "id": "deliver",
+     "title": "送信逻辑",
+     "status": "doing",
+     "owner": "alice-dev",
+     "agent": "claude",
+     "source": "roadmap",
+     "number": null,
+     "url": null,
+     "updatedAt": "2026-11-27T08:45:00Z"
+    },
+    {
+     "id": "skin",
+     "title": "制服贴图",
+     "status": "review",
+     "owner": null,
+     "agent": "codex",
+     "source": "roadmap",
+     "number": null,
+     "url": null,
+     "updatedAt": "2026-11-27T19:45:00Z"
+    },
+    {
+     "id": "anim",
+     "title": "行走动画",
+     "status": "todo",
+     "owner": null,
+     "agent": null,
+     "source": "roadmap",
+     "number": null,
+     "url": null,
+     "updatedAt": null
+    }
+   ],
+   "owners": [],
+   "contributors": [
+    {
+     "person": "alice-dev",
+     "commits": 4,
+     "lastAt": "2026-11-28T04:09:00Z"
+    },
+    {
+     "person": "opus",
+     "commits": 3,
+     "lastAt": "2026-11-28T04:09:00Z"
+    },
+    {
+     "person": "codex",
+     "commits": 1,
+     "lastAt": "2026-11-27T19:45:00Z"
+    },
+    {
+     "person": "claude",
+     "commits": 1,
+     "lastAt": "2026-11-27T08:45:00Z"
+    }
+   ],
+   "activeBranches": [],
+   "localChanges": 0,
+   "lastCommit": {
+    "sha": "0f927dce74ec3475c7a39299e5bffab222ca665d",
+    "short": "0f927dc",
+    "subject": "邮差：模型改为自定义 Java 模型",
+    "date": "2026-11-28T04:09:00Z",
+    "authorName": "Alice",
+    "authorEmail": "alice-dev@example.com",
+    "person": "alice-dev",
+    "agent": "opus",
+    "modules": [
+     "postman"
+    ],
+    "refs": [
+     "HEAD -> main"
+    ]
+   },
+   "lastActivityAt": "2026-11-28T04:09:00Z",
+   "pulls": [
+    8
+   ]
+  },
+  {
+   "id": "ci",
+   "group": "infra",
+   "name": "自动构建",
+   "description": "推送后自动构建三个工程并运行测试",
+   "regions": [],
+   "paths": [
+    "tools/ci/**",
+    ".github/**",
+    "gradle/**"
+   ],
+   "status": "planned",
+   "progress": {
+    "done": 0,
+    "total": 2,
+    "pct": 0
+   },
+   "tasks": [
+    {
+     "id": "build",
+     "title": "构建脚本",
+     "status": "done",
+     "owner": "bob-dev",
+     "agent": "astra",
+     "source": "roadmap",
+     "number": null,
+     "url": null,
+     "updatedAt": null
+    },
+    {
+     "id": "test",
+     "title": "自动测试",
+     "status": "done",
+     "owner": "bob-dev",
+     "agent": null,
+     "source": "roadmap",
+     "number": null,
+     "url": null,
+     "updatedAt": null
+    }
+   ],
+   "owners": [],
+   "contributors": [
+    {
+     "person": "bob-dev",
+     "commits": 2,
+     "lastAt": "2026-11-26T08:45:00Z"
+    },
+    {
+     "person": "astra",
+     "commits": 2,
+     "lastAt": "2026-11-26T08:45:00Z"
+    }
+   ],
+   "activeBranches": [],
+   "localChanges": 0,
+   "lastCommit": {
+    "sha": "a33f2e1cf3bdf75fa83162abf74aeb3eb571256c",
+    "short": "a33f2e1",
+    "subject": "CI：缓存 Gradle 依赖",
+    "date": "2026-11-26T08:45:00Z",
+    "authorName": "Bob",
+    "authorEmail": "bob-dev@example.com",
+    "person": "bob-dev",
+    "agent": "astra",
+    "modules": [
+     "ci"
+    ],
+    "refs": []
+   },
+   "lastActivityAt": "2026-11-26T08:45:00Z",
+   "pulls": []
+  }
+ ],
+ "people": {
+  "alice-dev": {
+   "key": "alice-dev",
+   "display": "Alice",
+   "kind": "human",
+   "github": "alice-dev",
+   "avatar": null,
+   "color": "#4fc1ff",
+   "engine": null,
+   "current": {
+    "modules": [],
+    "branches": [],
+    "tasks": [],
+    "lastActiveAt": "2026-11-28T04:09:00Z"
+   }
+  },
+  "bob-dev": {
+   "key": "bob-dev",
+   "display": "Bob",
+   "kind": "human",
+   "github": "bob-dev",
+   "avatar": null,
+   "color": "#c586c0",
+   "engine": null,
+   "current": {
+    "modules": [],
+    "branches": [],
+    "tasks": [],
+    "lastActiveAt": "2026-11-28T03:45:00Z"
+   }
+  },
+  "carol-dev": {
+   "key": "carol-dev",
+   "display": "Carol",
+   "kind": "human",
+   "github": "carol-dev",
+   "avatar": null,
+   "color": "#4ec9b0",
+   "engine": null,
+   "current": {
+    "modules": [],
+    "branches": [],
+    "tasks": [],
+    "lastActiveAt": "2026-11-27T22:45:00Z"
+   }
+  },
+  "codex": {
+   "key": "codex",
+   "display": "Codex",
+   "kind": "agent",
+   "github": null,
+   "avatar": null,
+   "color": "#dcdcaa",
+   "engine": "Codex CLI",
+   "current": {
+    "modules": [],
+    "branches": [],
+    "tasks": [],
+    "lastActiveAt": "2026-11-28T03:45:00Z"
+   }
+  },
+  "claude": {
+   "key": "claude",
+   "display": "Claude",
+   "kind": "agent",
+   "github": null,
+   "avatar": null,
+   "color": "#ce9178",
+   "engine": "Claude Code",
+   "current": {
+    "modules": [],
+    "branches": [],
+    "tasks": [],
+    "lastActiveAt": "2026-11-28T03:21:00Z"
+   }
+  },
+  "astra": {
+   "key": "astra",
+   "display": "astra",
+   "kind": "agent",
+   "github": null,
+   "avatar": null,
+   "color": "#f48771",
+   "engine": "Codex CLI",
+   "current": {
+    "modules": [],
+    "branches": [],
+    "tasks": [],
+    "lastActiveAt": "2026-11-28T02:33:00Z"
+   }
+  },
+  "neon": {
+   "key": "neon",
+   "display": "neon",
+   "kind": "agent",
+   "github": null,
+   "avatar": null,
+   "color": "#b5cea8",
+   "engine": "Antigravity CLI",
+   "current": {
+    "modules": [],
+    "branches": [],
+    "tasks": [],
+    "lastActiveAt": "2026-11-26T22:45:00Z"
+   }
+  },
+  "opus": {
+   "key": "opus",
+   "display": "opus",
+   "kind": "agent",
+   "github": null,
+   "avatar": null,
+   "color": "#d7ba7d",
+   "engine": "Claude Code",
+   "current": {
+    "modules": [],
+    "branches": [],
+    "tasks": [],
+    "lastActiveAt": "2026-11-28T04:09:00Z"
+   }
+  }
+ },
+ "branches": [
+  {
+   "name": "main",
+   "sha": "493869383deffd81ff2c704452fd5130abd503b2",
+   "short": "4938693",
+   "isDefault": true,
+   "lastCommit": {
+    "sha": "493869383deffd81ff2c704452fd5130abd503b2",
+    "short": "4938693",
+    "subject": "[需求 REQ-002] 风车：风力等级与叶片转速",
+    "date": "2026-11-28T02:33:00Z",
+    "authorName": "Bob",
+    "authorEmail": "bob-dev@example.com",
+    "person": "bob-dev",
+    "agent": "astra",
+    "modules": [
+     "windmill"
+    ],
+    "refs": [
+     "origin/main",
+     "origin/HEAD"
+    ]
+   },
+   "ahead": 0,
+   "behind": 0,
+   "modules": [],
+   "person": null,
+   "agent": null,
+   "merged": false
+  },
+  {
+   "name": "bob-dev/windmill/sails",
+   "sha": "23a5fd0ea5ac115cc0ec34e63db15f090c85a5ca",
+   "short": "23a5fd0",
+   "isDefault": false,
+   "lastCommit": {
+    "sha": "23a5fd0ea5ac115cc0ec34e63db15f090c85a5ca",
+    "short": "23a5fd0",
+    "subject": "风车叶片：四帧动画贴图",
+    "date": "2026-11-28T03:45:00Z",
+    "authorName": "Bob",
+    "authorEmail": "bob-dev@example.com",
+    "person": "bob-dev",
+    "agent": "codex",
+    "modules": [
+     "windmill"
+    ],
+    "refs": []
+   },
+   "ahead": 3,
+   "behind": 2,
+   "modules": [
+    "windmill"
+   ],
+   "person": "bob-dev",
+   "agent": "codex",
+   "merged": false
+  },
+  {
+   "name": "alice-dev/postman/model",
+   "sha": "c5fd961c9f737a955a308050062e7a2c34ee67c3",
+   "short": "c5fd961",
+   "isDefault": false,
+   "lastCommit": {
+    "sha": "c5fd961c9f737a955a308050062e7a2c34ee67c3",
+    "short": "c5fd961",
+    "subject": "邮差：帽檐与邮包",
+    "date": "2026-11-28T03:51:00Z",
+    "authorName": "Alice",
+    "authorEmail": "alice-dev@example.com",
+    "person": "alice-dev",
+    "agent": "opus",
+    "modules": [
+     "postman"
+    ],
+    "refs": []
+   },
+   "ahead": 2,
+   "behind": 2,
+   "modules": [
+    "postman"
+   ],
+   "person": "alice-dev",
+   "agent": "opus",
+   "merged": false
+  },
+  {
+   "name": "carol-dev/scarecrow/ai",
+   "sha": "fdd149be67455bec59d97b0efa9d863ba8590641",
+   "short": "fdd149b",
+   "isDefault": false,
+   "lastCommit": {
+    "sha": "fdd149be67455bec59d97b0efa9d863ba8590641",
+    "short": "fdd149b",
+    "subject": "合并拉取请求 #6：稻草人驱鸟目标",
+    "date": "2026-11-27T22:45:00Z",
+    "authorName": "Carol",
+    "authorEmail": "carol-dev@example.com",
+    "person": "carol-dev",
+    "agent": null,
+    "modules": [
+     "scarecrow"
+    ],
+    "refs": []
+   },
+   "ahead": 0,
+   "behind": 1,
+   "modules": [
+    "scarecrow"
+   ],
+   "person": "carol-dev",
+   "agent": null,
+   "merged": true
+  }
+ ],
+ "commits": [
+  {
+   "sha": "493869383deffd81ff2c704452fd5130abd503b2",
+   "short": "4938693",
+   "subject": "[需求 REQ-002] 风车：风力等级与叶片转速",
+   "date": "2026-11-28T02:33:00Z",
+   "authorName": "Bob",
+   "authorEmail": "bob-dev@example.com",
+   "person": "bob-dev",
+   "agent": "astra",
+   "modules": [
+    "windmill"
+   ],
+   "refs": [
+    "origin/main",
+    "origin/HEAD"
+   ]
+  },
+  {
+   "sha": "fdd149be67455bec59d97b0efa9d863ba8590641",
+   "short": "fdd149b",
+   "subject": "合并拉取请求 #6：稻草人驱鸟目标",
+   "date": "2026-11-27T22:45:00Z",
+   "authorName": "Carol",
+   "authorEmail": "carol-dev@example.com",
+   "person": "carol-dev",
+   "agent": null,
+   "modules": [
+    "scarecrow"
+   ],
+   "refs": []
+  },
+  {
+   "sha": "cab834b005aaf7c03fb4c6f315f209543ccc88f0",
+   "short": "cab834b",
+   "subject": "补充邮差制服贴图草稿",
+   "date": "2026-11-27T19:45:00Z",
+   "authorName": "Codex",
+   "authorEmail": "codex@localhost",
+   "person": null,
+   "agent": "codex",
+   "modules": [
+    "postman"
+   ],
+   "refs": []
+  },
+  {
+   "sha": "cb76646915315bef43571c098a3ceb175e297f6c",
+   "short": "cb76646",
+   "subject": "邮差：送信路线与村庄识别",
+   "date": "2026-11-27T08:45:00Z",
+   "authorName": "Alice",
+   "authorEmail": "alice-dev@example.com",
+   "person": "alice-dev",
+   "agent": "claude",
+   "modules": [
+    "postman"
+   ],
+   "refs": []
+  },
+  {
+   "sha": "cc569f8fcb14bfaf09fab2e648bf157ae1e9b4c2",
+   "short": "cc569f8",
+   "subject": "风车：多部件方块状态",
+   "date": "2026-11-27T02:45:00Z",
+   "authorName": "Bob",
+   "authorEmail": "bob-dev@example.com",
+   "person": "bob-dev",
+   "agent": null,
+   "modules": [
+    "windmill"
+   ],
+   "refs": []
+  },
+  {
+   "sha": "5ab3c90753596b6ee04fe40a508fbbedfeffb9f8",
+   "short": "5ab3c90",
+   "subject": "果酱罐：食用音效与粒子",
+   "date": "2026-11-26T22:45:00Z",
+   "authorName": "Carol",
+   "authorEmail": "carol-dev@example.com",
+   "person": "carol-dev",
+   "agent": "neon",
+   "modules": [
+    "jam-jar"
+   ],
+   "refs": []
+  },
+  {
+   "sha": "a33f2e1cf3bdf75fa83162abf74aeb3eb571256c",
+   "short": "a33f2e1",
+   "subject": "CI：缓存 Gradle 依赖",
+   "date": "2026-11-26T08:45:00Z",
+   "authorName": "Bob",
+   "authorEmail": "bob-dev@example.com",
+   "person": "bob-dev",
+   "agent": "astra",
+   "modules": [
+    "ci"
+   ],
+   "refs": []
+  },
+  {
+   "sha": "cf98bf396847f1f093daa2f98e04a5e64d51ffe1",
+   "short": "cf98bf3",
+   "subject": "稻草人：人形皮肤与帽子层",
+   "date": "2026-11-26T00:45:00Z",
+   "authorName": "Carol",
+   "authorEmail": "carol-dev@example.com",
+   "person": "carol-dev",
+   "agent": "neon",
+   "modules": [
+    "scarecrow"
+   ],
+   "refs": []
+  },
+  {
+   "sha": "b32b303bea922fd9faae4339b606c7dc005eba3a",
+   "short": "b32b303",
+   "subject": "加入稻草人实体与刷怪蛋",
+   "date": "2026-11-25T16:45:00Z",
+   "authorName": "Carol",
+   "authorEmail": "carol-dev@example.com",
+   "person": "carol-dev",
+   "agent": null,
+   "modules": [
+    "scarecrow"
+   ],
+   "refs": []
+  },
+  {
+   "sha": "9da459f266e0ca89b5f8186f7ca5074e76536fad",
+   "short": "9da459f",
+   "subject": "[需求 REQ-001] 铜灯笼悬挂状态",
+   "date": "2026-11-25T01:45:00Z",
+   "authorName": "Alice",
+   "authorEmail": "alice-dev@example.com",
+   "person": "alice-dev",
+   "agent": "claude",
+   "modules": [
+    "copper-lantern"
+   ],
+   "refs": []
+  },
+  {
+   "sha": "b629a3e807a9e53fa297241653f86e6efa3a20c4",
+   "short": "b629a3e",
+   "subject": "果酱罐无序合成配方",
+   "date": "2026-11-24T10:45:00Z",
+   "authorName": "Carol",
+   "authorEmail": "carol-dev@example.com",
+   "person": "carol-dev",
+   "agent": null,
+   "modules": [
+    "jam-jar"
+   ],
+   "refs": []
+  },
+  {
+   "sha": "e68250dc91baaa3721efed719133b84476c93998",
+   "short": "e68250d",
+   "subject": "加入果酱罐物品与贴图",
+   "date": "2026-11-24T02:45:00Z",
+   "authorName": "Carol",
+   "authorEmail": "carol-dev@example.com",
+   "person": "carol-dev",
+   "agent": "neon",
+   "modules": [
+    "jam-jar"
+   ],
+   "refs": []
+  },
+  {
+   "sha": "b254e964f522ac8efb7efa685867a2d362499093",
+   "short": "b254e96",
+   "subject": "铜灯笼合成配方",
+   "date": "2026-11-23T04:45:00Z",
+   "authorName": "Alice",
+   "authorEmail": "alice-dev@example.com",
+   "person": "alice-dev",
+   "agent": "claude",
+   "modules": [
+    "copper-lantern"
+   ],
+   "refs": []
+  },
+  {
+   "sha": "13aeee512b3f8971081351655efe3186ef8cbe98",
+   "short": "13aeee5",
+   "subject": "修正铜灯笼模型的碰撞箱",
+   "date": "2026-11-22T08:45:00Z",
+   "authorName": "Codex",
+   "authorEmail": "codex@localhost",
+   "person": null,
+   "agent": "codex",
+   "modules": [
+    "copper-lantern"
+   ],
+   "refs": []
+  },
+  {
+   "sha": "a2583cf386ef113d138bc18eb132457eb1872ecf",
+   "short": "a2583cf",
+   "subject": "加入铜灯笼方块与模型",
+   "date": "2026-11-21T22:45:00Z",
+   "authorName": "Alice",
+   "authorEmail": "alice-dev@example.com",
+   "person": "alice-dev",
+   "agent": "claude",
+   "modules": [
+    "copper-lantern"
+   ],
+   "refs": []
+  },
+  {
+   "sha": "86ef3e57fc04e813cd6c34b5e06e0045427ed332",
+   "short": "86ef3e5",
+   "subject": "风车方块初版",
+   "date": "2026-11-21T02:45:00Z",
+   "authorName": "Bob",
+   "authorEmail": "bob-dev@example.com",
+   "person": "bob-dev",
+   "agent": null,
+   "modules": [
+    "windmill"
+   ],
+   "refs": []
+  },
+  {
+   "sha": "3cb294d4add09a64c5767ab813d54d46fbfd58f2",
+   "short": "3cb294d",
+   "subject": "CI：推送后自动构建",
+   "date": "2026-11-20T06:45:00Z",
+   "authorName": "Bob",
+   "authorEmail": "bob-dev@example.com",
+   "person": "bob-dev",
+   "agent": "astra",
+   "modules": [
+    "ci"
+   ],
+   "refs": []
+  },
+  {
+   "sha": "46805084612371fcf5fb6b9916fa15e3859759e3",
+   "short": "4680508",
+   "subject": "README：开发与试玩说明",
+   "date": "2026-11-19T10:45:00Z",
+   "authorName": "Alice",
+   "authorEmail": "alice-dev@example.com",
+   "person": "alice-dev",
+   "agent": null,
+   "modules": [],
+   "refs": []
+  },
+  {
+   "sha": "cbdda105df158c6a675c331415c22dbb8d66af96",
+   "short": "cbdda10",
+   "subject": "加入 roadmap.json 任务清单",
+   "date": "2026-11-18T14:45:00Z",
+   "authorName": "Alice",
+   "authorEmail": "alice-dev@example.com",
+   "person": "alice-dev",
+   "agent": "opus",
+   "modules": [],
+   "refs": []
+  },
+  {
+   "sha": "03487ec9b0bbafefaf5bcd3a37a2cf516fafe8aa",
+   "short": "03487ec",
+   "subject": "搭建 DemoMobs 工程",
+   "date": "2026-11-17T08:45:00Z",
+   "authorName": "Carol",
+   "authorEmail": "carol-dev@example.com",
+   "person": "carol-dev",
+   "agent": null,
+   "modules": [
+    "scarecrow"
+   ],
+   "refs": []
+  },
+  {
+   "sha": "578893a675d74bbb80b6aa1b28366b553cb3673e",
+   "short": "578893a",
+   "subject": "搭建 DemoCore 工程",
+   "date": "2026-11-16T12:45:00Z",
+   "authorName": "Alice",
+   "authorEmail": "alice-dev@example.com",
+   "person": "alice-dev",
+   "agent": null,
+   "modules": [],
+   "refs": []
+  },
+  {
+   "sha": "6b6eb1010b040cafb121bd98f993173b7dc273eb",
+   "short": "6b6eb10",
+   "subject": "初始提交",
+   "date": "2026-11-15T16:45:00Z",
+   "authorName": "Alice",
+   "authorEmail": "alice-dev@example.com",
+   "person": "alice-dev",
+   "agent": null,
+   "modules": [],
+   "refs": [
+    "tag: v0.1.0"
+   ]
+  }
+ ],
+ "activity": [
+  {
+   "id": "b-c5fd961",
+   "ts": "2026-11-28T03:51:00Z",
+   "type": "branch_updated",
+   "person": "alice-dev",
+   "agent": "opus",
+   "branch": "alice-dev/postman/model",
+   "sha": "c5fd961c9f737a955a308050062e7a2c34ee67c3",
+   "text": "推送到 alice-dev/postman/model：邮差：帽檐与邮包",
+   "modules": [
+    "postman"
+   ]
+  },
+  {
+   "id": "pr-8",
+   "ts": "2026-11-28T03:51:00Z",
+   "type": "pr",
+   "person": "alice-dev",
+   "agent": "opus",
+   "branch": "alice-dev/postman/model",
+   "sha": null,
+   "text": "打开草稿拉取请求 #8 邮差：自定义 Java 模型",
+   "modules": [
+    "postman"
+   ]
+  },
+  {
+   "id": "b-23a5fd0",
+   "ts": "2026-11-28T03:45:00Z",
+   "type": "branch_updated",
+   "person": "bob-dev",
+   "agent": "codex",
+   "branch": "bob-dev/windmill/sails",
+   "sha": "23a5fd0ea5ac115cc0ec34e63db15f090c85a5ca",
+   "text": "推送到 bob-dev/windmill/sails：风车叶片：四帧动画贴图",
+   "modules": [
+    "windmill"
+   ]
+  },
+  {
+   "id": "pr-7",
+   "ts": "2026-11-28T03:45:00Z",
+   "type": "pr",
+   "person": "bob-dev",
+   "agent": "codex",
+   "branch": "bob-dev/windmill/sails",
+   "sha": null,
+   "text": "打开拉取请求 #7 风车叶片动画",
+   "modules": [
+    "windmill"
+   ]
+  },
+  {
+   "id": "c-4938693",
+   "ts": "2026-11-28T02:33:00Z",
+   "type": "commit",
+   "person": "bob-dev",
+   "agent": "astra",
+   "branch": "main",
+   "sha": "493869383deffd81ff2c704452fd5130abd503b2",
+   "text": "[需求 REQ-002] 风车：风力等级与叶片转速",
+   "modules": [
+    "windmill"
+   ]
+  },
+  {
+   "id": "b-32f28ea",
+   "ts": "2026-11-28T01:15:00Z",
+   "type": "branch_updated",
+   "person": "bob-dev",
+   "agent": "codex",
+   "branch": "bob-dev/windmill/sails",
+   "sha": "32f28ea03b1b20126629d2ca63fc6665b0bbb604",
+   "text": "推送到 bob-dev/windmill/sails：风车叶片：随风力改变转速",
+   "modules": [
+    "windmill"
+   ]
+  },
+  {
+   "id": "b-b78f576",
+   "ts": "2026-11-28T00:45:00Z",
+   "type": "branch_created",
+   "person": "alice-dev",
+   "agent": "opus",
+   "branch": "alice-dev/postman/model",
+   "sha": "b78f576611ec06f96af3ca654c22172a5d746c40",
+   "text": "创建分支 alice-dev/postman/model",
+   "modules": [
+    "postman"
+   ]
+  },
+  {
+   "id": "fp-1",
+   "ts": "2026-11-27T23:45:00Z",
+   "type": "force_push",
+   "person": "bob-dev",
+   "agent": "codex",
+   "branch": "bob-dev/windmill/sails",
+   "sha": "1e3f4fd42cd5353ad63d7170b5aa6bc1f719c917",
+   "text": "强制推送 bob-dev/windmill/sails（变基到 main）",
+   "modules": [
+    "windmill"
+   ]
+  },
+  {
+   "id": "c-fdd149b",
+   "ts": "2026-11-27T22:45:00Z",
+   "type": "commit",
+   "person": "carol-dev",
+   "agent": null,
+   "branch": "main",
+   "sha": "fdd149be67455bec59d97b0efa9d863ba8590641",
+   "text": "合并拉取请求 #6：稻草人驱鸟目标",
+   "modules": [
+    "scarecrow"
+   ]
+  },
+  {
+   "id": "pr-6",
+   "ts": "2026-11-27T22:45:00Z",
+   "type": "pr",
+   "person": "carol-dev",
+   "agent": null,
+   "branch": "carol-dev/scarecrow/ai",
+   "sha": null,
+   "text": "合并拉取请求 #6 稻草人驱鸟目标",
+   "modules": [
+    "scarecrow"
+   ]
+  },
+  {
+   "id": "del-1",
+   "ts": "2026-11-27T22:39:00Z",
+   "type": "branch_deleted",
+   "person": "carol-dev",
+   "agent": null,
+   "branch": "carol-dev/scarecrow/ai",
+   "sha": null,
+   "text": "删除分支 carol-dev/scarecrow/ai",
+   "modules": [
+    "scarecrow"
+   ]
+  },
+  {
+   "id": "b-7e83ca2",
+   "ts": "2026-11-27T21:45:00Z",
+   "type": "branch_created",
+   "person": "bob-dev",
+   "agent": "codex",
+   "branch": "bob-dev/windmill/sails",
+   "sha": "7e83ca2a65d6f90a809c8570c6c905a941b87732",
+   "text": "创建分支 bob-dev/windmill/sails",
+   "modules": [
+    "windmill"
+   ]
+  },
+  {
+   "id": "c-cab834b",
+   "ts": "2026-11-27T19:45:00Z",
+   "type": "commit",
+   "person": null,
+   "agent": "codex",
+   "branch": "main",
+   "sha": "cab834b005aaf7c03fb4c6f315f209543ccc88f0",
+   "text": "补充邮差制服贴图草稿",
+   "modules": [
+    "postman"
+   ]
+  },
+  {
+   "id": "is-9",
+   "ts": "2026-11-27T16:45:00Z",
+   "type": "issue",
+   "person": "carol-dev",
+   "agent": null,
+   "branch": null,
+   "sha": null,
+   "text": "提出议题 #9 种子袋界面布局待定",
+   "modules": [
+    "seed-pouch"
+   ]
+  },
+  {
+   "id": "c-cb76646",
+   "ts": "2026-11-27T08:45:00Z",
+   "type": "commit",
+   "person": "alice-dev",
+   "agent": "claude",
+   "branch": "main",
+   "sha": "cb76646915315bef43571c098a3ceb175e297f6c",
+   "text": "邮差：送信路线与村庄识别",
+   "modules": [
+    "postman"
+   ]
+  },
+  {
+   "id": "c-cc569f8",
+   "ts": "2026-11-27T02:45:00Z",
+   "type": "commit",
+   "person": "bob-dev",
+   "agent": null,
+   "branch": "main",
+   "sha": "cc569f8fcb14bfaf09fab2e648bf157ae1e9b4c2",
+   "text": "风车：多部件方块状态",
+   "modules": [
+    "windmill"
+   ]
+  },
+  {
+   "id": "c-5ab3c90",
+   "ts": "2026-11-26T22:45:00Z",
+   "type": "commit",
+   "person": "carol-dev",
+   "agent": "neon",
+   "branch": "main",
+   "sha": "5ab3c90753596b6ee04fe40a508fbbedfeffb9f8",
+   "text": "果酱罐：食用音效与粒子",
+   "modules": [
+    "jam-jar"
+   ]
+  },
+  {
+   "id": "c-a33f2e1",
+   "ts": "2026-11-26T08:45:00Z",
+   "type": "commit",
+   "person": "bob-dev",
+   "agent": "astra",
+   "branch": "main",
+   "sha": "a33f2e1cf3bdf75fa83162abf74aeb3eb571256c",
+   "text": "CI：缓存 Gradle 依赖",
+   "modules": [
+    "ci"
+   ]
+  },
+  {
+   "id": "c-cf98bf3",
+   "ts": "2026-11-26T00:45:00Z",
+   "type": "commit",
+   "person": "carol-dev",
+   "agent": "neon",
+   "branch": "main",
+   "sha": "cf98bf396847f1f093daa2f98e04a5e64d51ffe1",
+   "text": "稻草人：人形皮肤与帽子层",
+   "modules": [
+    "scarecrow"
+   ]
+  },
+  {
+   "id": "c-b32b303",
+   "ts": "2026-11-25T16:45:00Z",
+   "type": "commit",
+   "person": "carol-dev",
+   "agent": null,
+   "branch": "main",
+   "sha": "b32b303bea922fd9faae4339b606c7dc005eba3a",
+   "text": "加入稻草人实体与刷怪蛋",
+   "modules": [
+    "scarecrow"
+   ]
+  },
+  {
+   "id": "c-9da459f",
+   "ts": "2026-11-25T01:45:00Z",
+   "type": "commit",
+   "person": "alice-dev",
+   "agent": "claude",
+   "branch": "main",
+   "sha": "9da459f266e0ca89b5f8186f7ca5074e76536fad",
+   "text": "[需求 REQ-001] 铜灯笼悬挂状态",
+   "modules": [
+    "copper-lantern"
+   ]
+  },
+  {
+   "id": "c-b629a3e",
+   "ts": "2026-11-24T10:45:00Z",
+   "type": "commit",
+   "person": "carol-dev",
+   "agent": null,
+   "branch": "main",
+   "sha": "b629a3e807a9e53fa297241653f86e6efa3a20c4",
+   "text": "果酱罐无序合成配方",
+   "modules": [
+    "jam-jar"
+   ]
+  },
+  {
+   "id": "c-e68250d",
+   "ts": "2026-11-24T02:45:00Z",
+   "type": "commit",
+   "person": "carol-dev",
+   "agent": "neon",
+   "branch": "main",
+   "sha": "e68250dc91baaa3721efed719133b84476c93998",
+   "text": "加入果酱罐物品与贴图",
+   "modules": [
+    "jam-jar"
+   ]
+  },
+  {
+   "id": "c-b254e96",
+   "ts": "2026-11-23T04:45:00Z",
+   "type": "commit",
+   "person": "alice-dev",
+   "agent": "claude",
+   "branch": "main",
+   "sha": "b254e964f522ac8efb7efa685867a2d362499093",
+   "text": "铜灯笼合成配方",
+   "modules": [
+    "copper-lantern"
+   ]
+  },
+  {
+   "id": "c-13aeee5",
+   "ts": "2026-11-22T08:45:00Z",
+   "type": "commit",
+   "person": null,
+   "agent": "codex",
+   "branch": "main",
+   "sha": "13aeee512b3f8971081351655efe3186ef8cbe98",
+   "text": "修正铜灯笼模型的碰撞箱",
+   "modules": [
+    "copper-lantern"
+   ]
+  },
+  {
+   "id": "c-a2583cf",
+   "ts": "2026-11-21T22:45:00Z",
+   "type": "commit",
+   "person": "alice-dev",
+   "agent": "claude",
+   "branch": "main",
+   "sha": "a2583cf386ef113d138bc18eb132457eb1872ecf",
+   "text": "加入铜灯笼方块与模型",
+   "modules": [
+    "copper-lantern"
+   ]
+  },
+  {
+   "id": "c-86ef3e5",
+   "ts": "2026-11-21T02:45:00Z",
+   "type": "commit",
+   "person": "bob-dev",
+   "agent": null,
+   "branch": "main",
+   "sha": "86ef3e57fc04e813cd6c34b5e06e0045427ed332",
+   "text": "风车方块初版",
+   "modules": [
+    "windmill"
+   ]
+  },
+  {
+   "id": "c-3cb294d",
+   "ts": "2026-11-20T06:45:00Z",
+   "type": "commit",
+   "person": "bob-dev",
+   "agent": "astra",
+   "branch": "main",
+   "sha": "3cb294d4add09a64c5767ab813d54d46fbfd58f2",
+   "text": "CI：推送后自动构建",
+   "modules": [
+    "ci"
+   ]
+  },
+  {
+   "id": "c-4680508",
+   "ts": "2026-11-19T10:45:00Z",
+   "type": "commit",
+   "person": "alice-dev",
+   "agent": null,
+   "branch": "main",
+   "sha": "46805084612371fcf5fb6b9916fa15e3859759e3",
+   "text": "README：开发与试玩说明",
+   "modules": []
+  },
+  {
+   "id": "c-cbdda10",
+   "ts": "2026-11-18T14:45:00Z",
+   "type": "commit",
+   "person": "alice-dev",
+   "agent": "opus",
+   "branch": "main",
+   "sha": "cbdda105df158c6a675c331415c22dbb8d66af96",
+   "text": "加入 roadmap.json 任务清单",
+   "modules": []
+  },
+  {
+   "id": "c-03487ec",
+   "ts": "2026-11-17T08:45:00Z",
+   "type": "commit",
+   "person": "carol-dev",
+   "agent": null,
+   "branch": "main",
+   "sha": "03487ec9b0bbafefaf5bcd3a37a2cf516fafe8aa",
+   "text": "搭建 DemoMobs 工程",
+   "modules": [
+    "scarecrow"
+   ]
+  },
+  {
+   "id": "c-578893a",
+   "ts": "2026-11-16T12:45:00Z",
+   "type": "commit",
+   "person": "alice-dev",
+   "agent": null,
+   "branch": "main",
+   "sha": "578893a675d74bbb80b6aa1b28366b553cb3673e",
+   "text": "搭建 DemoCore 工程",
+   "modules": []
+  },
+  {
+   "id": "c-6b6eb10",
+   "ts": "2026-11-15T16:45:00Z",
+   "type": "commit",
+   "person": "alice-dev",
+   "agent": null,
+   "branch": "main",
+   "sha": "6b6eb1010b040cafb121bd98f993173b7dc273eb",
+   "text": "初始提交",
+   "modules": []
+  }
+ ],
+ "pulls": [
+  {
+   "number": 8,
+   "title": "邮差：自定义 Java 模型（进行中）",
+   "state": "open",
+   "draft": true,
+   "author": "alice-dev",
+   "branch": "alice-dev/postman/model",
+   "base": "main",
+   "url": "https://github.com/example-org/DemoPack/pull/8",
+   "updatedAt": "2026-11-28T03:51:00Z",
+   "modules": [
+    "postman"
+   ]
+  },
+  {
+   "number": 7,
+   "title": "风车叶片动画",
+   "state": "open",
+   "draft": false,
+   "author": "bob-dev",
+   "branch": "bob-dev/windmill/sails",
+   "base": "main",
+   "url": "https://github.com/example-org/DemoPack/pull/7",
+   "updatedAt": "2026-11-28T03:45:00Z",
+   "modules": [
+    "windmill"
+   ]
+  },
+  {
+   "number": 6,
+   "title": "稻草人驱鸟目标",
+   "state": "merged",
+   "draft": false,
+   "author": "carol-dev",
+   "branch": "carol-dev/scarecrow/ai",
+   "base": "main",
+   "url": "https://github.com/example-org/DemoPack/pull/6",
+   "updatedAt": "2026-11-27T22:45:00Z",
+   "modules": [
+    "scarecrow"
+   ]
+  }
+ ],
+ "issues": [
+  {
+   "number": 9,
+   "title": "种子袋界面布局待定",
+   "state": "open",
+   "assignees": [
+    "carol-dev"
+   ],
+   "labels": [
+    "设计",
+    "blocked"
+   ],
+   "url": "https://github.com/example-org/DemoPack/issues/9",
+   "updatedAt": "2026-11-27T16:45:00Z",
+   "modules": [
+    "seed-pouch"
+   ]
+  },
+  {
+   "number": 5,
+   "title": "铜灯笼在水下不应发光",
+   "state": "closed",
+   "assignees": [
+    "alice-dev"
+   ],
+   "labels": [
+    "bug"
+   ],
+   "url": "https://github.com/example-org/DemoPack/issues/5",
+   "updatedAt": "2026-11-24T20:45:00Z",
+   "modules": [
+    "copper-lantern"
+   ]
+  }
+ ],
+ "roadmap": {
+  "source": "remote",
+  "path": "roadmap.json",
+  "dirty": true,
+  "note": null
+ },
+ "auth": {
+  "method": "gcm",
+  "account": "alice-dev",
+  "accounts": [
+   "alice-dev",
+   "bob-dev"
+  ],
+  "token": {
+   "present": false,
+   "source": null,
+   "login": null,
+   "ok": null,
+   "error": null
+  },
+  "canPush": true,
+  "checkedAt": "2026-11-28T04:25:00Z",
+  "checkError": null,
+  "identity": {
+   "name": "Alice",
+   "email": "alice-dev@example.com",
+   "scope": "local"
+  },
+  "needsSetup": false
+ }
+}

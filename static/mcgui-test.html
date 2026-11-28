@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>mcgui test</title>
+<style>
+  :root { color-scheme: dark; font: 14px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; background: #1b1c1e; color: #e6e6e6; }
+  body { margin: 0; padding: 14px 16px; }
+  header { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin-bottom: 14px; }
+  header h1 { font-size: 15px; margin: 0 6px 0 0; font-weight: 600; }
+  .group { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .group span { color: #9aa0a6; margin-right: 2px; }
+  button { font: inherit; font-size: 13px; padding: 2px 9px; cursor: pointer; background: #2b2d31; color: #ddd; border: 1px solid #44474d; border-radius: 3px; }
+  button[aria-pressed="true"] { background: #355a48; border-color: #4f8a6c; color: #fff; }
+  select { font: inherit; font-size: 13px; background: #2b2d31; color: #ddd; border: 1px solid #44474d; }
+  #stage { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .cell { display: flex; flex-direction: column; gap: 6px; }
+  .cell > small { color: #8d939a; font-size: 12px; }
+  .hotbar-bg { padding: 10px 14px; background: linear-gradient(#6f9bd8, #9fc0ea 55%, #5f8f3c 55%, #4d7a30); }
+  output { color: #ff9a9a; white-space: pre-wrap; }
+</style>
+<header>
+  <h1>mcgui</h1>
+  <div class="group" id="views"><span>视图</span></div>
+  <div class="group" id="scales"><span>GUI 缩放</span></div>
+  <div class="group" id="recipes"></div>
+</header>
+<div id="stage"></div>
+<output id="error" role="alert"></output>
+<script type="module">
+  import { renderCrafting, renderCooking, renderCreative, renderTooltip, renderHotbar, renderGuiTexture } from './js/mcgui.js';
+
+  const MOCK = 'mock/gui/';
+  const q = new URLSearchParams(location.search);
+  const state = { view: q.get('view') || 'crafting', scale: +(q.get('scale') || 3), recipe: q.get('recipe') };
+  const error = document.querySelector('#error'), stage = document.querySelector('#stage');
+  window.addEventListener('error', e => { error.textContent += `${e.message}\n`; });
+  window.addEventListener('unhandledrejection', e => { error.textContent += `${e.reason && e.reason.stack || e.reason}\n`; });
+
+  // ?data=api loads the real repo data from the dev console backend; otherwise the mocks in mock/gui/.
+  const API = q.get('data') === 'api';
+  const load = f => fetch(API ? `/api/${f.replace('.json', '')}` : MOCK + f).then(r => r.json());
+  const mockRecipes = API ? await fetch(MOCK + 'recipes.json').then(r => r.json()) : null;
+  // /api/items is slow (~9 s), so with ?data=api names come from /api/lang and icons from the <ns>:item/<path> convention.
+  const [items, recipes, tabs, langTable] = await Promise.all([API ? Promise.resolve([]) : load('items.json'), ...['recipes.json', 'tabs.json', 'lang.json'].map(load)]);
+  const byId = new Map(items.map(i => [i.id, i]));
+  const tex = id => `/api/texture?id=${encodeURIComponent(id)}`;
+  const ICONS = {
+    'democore:copper_lantern': 'copper_lantern.png', 'democore:jam_jar': 'jam_jar.png',
+    'democore:windmill': 'windmill_sail.png', 'democore:seed_pouch': 'seed_pouch.png',
+    'minecraft:glass_bottle': 'glass_bottle.png', 'minecraft:sweet_berries': 'sweet_berries.png',
+    'demomobs:scarecrow_spawn_egg': 'seed_pouch.png', 'demomobs:postman_spawn_egg': 'wood_planks.png',
+  };
+  const image = url => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = url; });
+  const lang = key => langTable[key] ?? key;
+  const ctx = {
+    scale: state.scale,
+    itemIcon: id => {
+      if (!API && q.get('vanilla') !== 'api') return ICONS[id] ? image(MOCK + ICONS[id]) : Promise.resolve(null);   // vanilla items -> missing texture
+      const it = byId.get(id);
+      if (it) return it.icon && it.icon.kind === 'generated' ? image(tex(it.icon.layers[0])) : Promise.resolve(ICONS[id] ? image(MOCK + ICONS[id]) : null);
+      const [ns, path] = id.split(':');
+      return image(tex(`${ns}:item/${path}`));   // flat vanilla items; block items 404 -> missing
+    },
+    itemName: id => {
+      if (byId.has(id)) return byId.get(id).name;
+      const [ns, path] = id.split(':');
+      return langTable[`item.${ns}.${path}`] || langTable[`block.${ns}.${path}`] || id;
+    },
+    // A plain string (not an array) on purpose: mcgui accepts both.
+    itemLines: id => id === 'democore:jam_jar' ? lang('tooltip.democore.jam_jar.flavor').replace('%s', lang('item.minecraft.sweet_berries')) : null,
+    lang,
+    // ?vanilla=1 uses the sample texture as the crafting table sprite; ?vanilla=bad returns a 404 URL (must fall back).
+    // ?vanilla=api asks the backend for real vanilla sprites (404 -> procedural fallback).
+    vanillaTexture: id => q.get('vanilla') === 'api' ? tex(id) : id !== 'minecraft:gui/container/crafting_table' ? null
+      : q.get('vanilla') === '1' ? MOCK + 'sample_container.png' : q.get('vanilla') === 'bad' ? MOCK + 'does_not_exist.png' : null,
+  };
+
+  if (q.get('fixture') === 'more') { // paging + scrollbar check: extra mod tabs and a long vanilla food list
+    const foods = ['apple', 'golden_apple', 'melon_slice', 'sweet_berries', 'carrot', 'potato', 'baked_potato', 'beetroot', 'dried_kelp', 'beef', 'cooked_beef', 'porkchop', 'cooked_porkchop', 'mutton', 'cooked_mutton', 'chicken', 'cooked_chicken', 'rabbit', 'cooked_rabbit', 'cod', 'cooked_cod', 'salmon', 'cooked_salmon', 'bread', 'cookie', 'pumpkin_pie', 'rotten_flesh', 'spider_eye', 'mushroom_stew', 'beetroot_soup', 'rabbit_stew', 'honey_bottle', 'milk_bucket', 'chorus_fruit', 'glow_berries', 'golden_carrot', 'poisonous_potato', 'tropical_fish', 'pufferfish', 'cake', 'enchanted_golden_apple', 'suspicious_stew', 'ominous_bottle', 'potion', 'splash_potion', 'lingering_potion'];
+    const food = tabs.find(t => t.id === 'minecraft:food_and_drinks');
+    food.items = [...foods.map(f => 'minecraft:' + f), ...food.items];
+    for (let i = 1; i <= 8; i++) tabs.push({ id: `mock:extra_${i}`, title: `额外标签页 ${i}`, icon: 'democore:jam_jar', items: ['democore:jam_jar'], kind: 'mod', source: 'fixture' });
+  }
+  const crafting = recipes.filter(r => r.type.includes('crafting') && !r.special);
+  let cooking = recipes.filter(r => r.cookingTime != null);
+  if (!cooking.length && mockRecipes) cooking = mockRecipes.filter(r => r.cookingTime != null);   // repo has no cooking recipes
+  const special = recipes.filter(r => r.special);
+  const views = {
+    crafting: () => renderCrafting(cell('工作台 · 有序配方，标签离线未解析显示 #'), pick(crafting), ctx, { inventory: q.get('inventory') !== '0' }),
+    special: () => renderCrafting(cell('特殊配方（自定义序列化器）'), pick(special), ctx),
+    cooking: () => renderCooking(cell('加工配方'), pick(cooking), ctx),
+    creative: () => renderCreative(cell('创造模式物品栏 · 点击标签页切换'), tabs, ctx, { selected: q.get('tab') || 'democore:workshop',
+      hotbar: ['democore:jam_jar', { id: 'democore:seed_pouch', count: 32 }] }),
+    tooltip: () => {
+      const hs = ['democore:jam_jar', 'democore:copper_lantern', 'minecraft:bread'].map(id => renderTooltip(cell(id), id, ctx));
+      return { ready: Promise.all(hs.map(h => h.ready)), canvas: hs[0].canvas };
+    },
+    hotbar: () => renderHotbar(cell('快捷栏 · 滚轮或点击切换', 'hotbar-bg'), [
+      { id: 'democore:jam_jar', count: 64 }, 'democore:copper_lantern', 'democore:windmill',
+      { id: 'democore:seed_pouch', count: 12 }, { id: 'minecraft:glass_bottle', count: 7 }, { id: 'minecraft:bread', count: 3 },
+      null, null, 'demomobs:scarecrow_spawn_egg'], ctx, { selected: +(q.get('slot') || 0) }),
+    guitex: () => {
+      const file = q.get('tex') || 'sample_container.png';
+      return renderGuiTexture(cell(`GUI 贴图 · ${file}`), MOCK + file, ctx);
+    },
+  };
+  function pick(list) { return list.find(r => r.id === state.recipe) || list[0]; }
+  function cell(label, cls) {
+    const c = document.createElement('div'); c.className = 'cell';
+    const s = document.createElement('small'); s.textContent = label;
+    const box = document.createElement('div'); if (cls) box.className = cls;
+    c.append(s, box); stage.append(c);
+    return box;
+  }
+  function buttons(id, values, current, label, set) {
+    const g = document.getElementById(id);
+    for (const v of values) {
+      const b = document.createElement('button');
+      b.textContent = label(v); b.setAttribute('aria-pressed', String(v === current));
+      b.onclick = () => set(v); g.append(b);
+    }
+  }
+  const go = patch => { for (const [k, v] of Object.entries(patch)) v == null ? q.delete(k) : q.set(k, v); location.search = q.toString(); };
+  buttons('views', Object.keys(views), state.view, v => v, v => go({ view: v, recipe: null }));
+  buttons('scales', [1, 2, 3, 4, 5, 6], state.scale, v => `${v}×`, v => go({ scale: v }));
+  const list = { crafting, special, cooking }[state.view];
+  if (list && list.length > 1) buttons('recipes', list.map(r => r.id), pick(list).id, v => v.replace(/^.*[:/]/, ''), v => go({ recipe: v }));
+
+  if (q.get('check') === 'lifecycle') { // render twice into one container: the first view must stop animating
+    let frames = 0; const raf = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = cb => raf(t => { frames++; cb(t); });
+    const box = cell('lifecycle check');
+    const first = renderCooking(box, cooking[0], ctx); await first.ready;
+    const second = renderCooking(box, cooking[0], ctx); await second.ready;
+    // Count view-loop callbacks over 30 of our own frames (timeout fallback: headless virtual time may not tick rAF).
+    const own = new Set(); frames = 0;   // own = distinct frame timestamps (queued callbacks share a frame)
+    for (let i = 0; i < 30; i++) await Promise.race([new Promise(r => raf(t => { own.add(t); r(); })), new Promise(r => setTimeout(r, 50))]);
+    const report = document.createElement('pre');
+    report.textContent = `children=${box.children.length} firstConnected=${first.root.isConnected} viewLoopCallbacks=${frames} frames=${own.size} (one live loop: equal counts)`;
+    stage.append(report);
+  }
+  const handle = (views[state.view] || views.crafting)();
+  await handle.ready;
+  // ?hover=x,y (GUI px) fires a real mousemove so headless screenshots can show tooltips; ?click=x,y clicks first.
+  const at = (name, key) => {
+    const v = q.get(key); if (!v || !handle.canvas) return;
+    const [x, y] = v.split(',').map(Number), r = handle.canvas.getBoundingClientRect(), s = r.width / (handle.canvas.width / state.scale);
+    const init = { clientX: r.left + (x + 0.5) * s, clientY: r.top + (y + 0.5) * s, bubbles: true, buttons: 0 };
+    if (name === 'click') handle.canvas.dispatchEvent(new MouseEvent('mousedown', init));
+    handle.canvas.dispatchEvent(new MouseEvent(name, init));
+  };
+  at('click', 'click'); at('mousemove', 'hover');
+  requestAnimationFrame(() => { document.title = 'ready'; });
+</script>
+</html>

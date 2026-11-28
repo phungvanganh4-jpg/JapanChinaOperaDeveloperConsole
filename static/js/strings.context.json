@@ -1,0 +1,3783 @@
+{
+ "common.appName": {
+  "where": "title bar, after repo name",
+  "max": 8,
+  "vars": []
+ },
+ "common.appTitle": {
+  "where": "browser tab title",
+  "max": 20,
+  "vars": [
+   "repo"
+  ]
+ },
+ "common.demo.badge": {
+  "where": "badge in title bar and status bar when mock data is shown",
+  "max": 5,
+  "vars": []
+ },
+ "common.demo.tip": {
+  "where": "tooltip on the demo badge",
+  "max": 80,
+  "vars": []
+ },
+ "common.demo.fallback": {
+  "where": "output log line when falling back to mock",
+  "max": 50,
+  "vars": [
+   "error"
+  ]
+ },
+ "common.toggleSidebar": {
+  "where": "title bar button tooltip",
+  "max": 14,
+  "vars": []
+ },
+ "common.togglePanel": {
+  "where": "title bar button tooltip",
+  "max": 14,
+  "vars": []
+ },
+ "common.opFailed": {
+  "where": "toast title when an action throws",
+  "max": 8,
+  "vars": []
+ },
+ "common.opFailedLog": {
+  "where": "output log line for a failed op",
+  "max": 40,
+  "vars": [
+   "title",
+   "message"
+  ]
+ },
+ "common.done": {
+  "where": "toast when an op succeeds without a message",
+  "max": 6,
+  "vars": []
+ },
+ "common.closeToast": {
+  "where": "aria label of toast close button",
+  "max": 6,
+  "vars": []
+ },
+ "common.notJson": {
+  "where": "error text when backend answers non-JSON",
+  "max": 20,
+  "vars": [
+   "path"
+  ]
+ },
+ "common.backendUnreachable": {
+  "where": "op result when the POST itself fails",
+  "max": 12,
+  "vars": []
+ },
+ "common.listSep": {
+  "where": "separator between names in a list",
+  "max": 1,
+  "vars": []
+ },
+ "common.unknown": {
+  "where": "placeholder for unknown person",
+  "max": 4,
+  "vars": []
+ },
+ "common.via": {
+  "where": "\"person · via agent\" connector",
+  "max": 3,
+  "vars": []
+ },
+ "common.avatar.agent": {
+  "where": "avatar tooltip for an agent",
+  "max": 20,
+  "vars": [
+   "name"
+  ]
+ },
+ "common.avatar.agentEngine": {
+  "where": "avatar tooltip for an agent with engine",
+  "max": 30,
+  "vars": [
+   "name",
+   "engine"
+  ]
+ },
+ "common.openModuleTip": {
+  "where": "tooltip on module chips",
+  "max": 20,
+  "vars": [
+   "name"
+  ]
+ },
+ "common.commitTip": {
+  "where": "tooltip on sha chips, shows full sha",
+  "max": 60,
+  "vars": [
+   "sha"
+  ]
+ },
+ "common.progressTip": {
+  "where": "tooltip on progress bars",
+  "max": 24,
+  "vars": [
+   "done",
+   "total",
+   "pct"
+  ]
+ },
+ "common.copy": {
+  "where": "copy button",
+  "max": 4,
+  "vars": []
+ },
+ "common.copied": {
+  "where": "toast after copying",
+  "max": 6,
+  "vars": []
+ },
+ "common.cancel": {
+  "where": "dialog cancel button",
+  "max": 4,
+  "vars": []
+ },
+ "common.save": {
+  "where": "dialog save button",
+  "max": 4,
+  "vars": []
+ },
+ "common.refresh": {
+  "where": "refresh button tooltip",
+  "max": 4,
+  "vars": []
+ },
+ "common.none": {
+  "where": "\"none\" option in selects",
+  "max": 3,
+  "vars": []
+ },
+ "common.loading": {
+  "where": "loading placeholder",
+  "max": 8,
+  "vars": []
+ },
+ "common.loadFailed": {
+  "where": "load error line",
+  "max": 40,
+  "vars": [
+   "error"
+  ]
+ },
+ "common.openOnGithub": {
+  "where": "link to GitHub",
+  "max": 12,
+  "vars": []
+ },
+ "common.human": {
+  "where": "person kind",
+  "max": 4,
+  "vars": []
+ },
+ "common.agent": {
+  "where": "person kind",
+  "max": 6,
+  "vars": []
+ },
+ "common.status.planned": {
+  "where": "module status badge",
+  "max": 4,
+  "vars": []
+ },
+ "common.status.active": {
+  "where": "module status badge",
+  "max": 4,
+  "vars": []
+ },
+ "common.status.review": {
+  "where": "module status badge",
+  "max": 4,
+  "vars": []
+ },
+ "common.status.done": {
+  "where": "module status badge",
+  "max": 4,
+  "vars": []
+ },
+ "common.status.blocked": {
+  "where": "module status badge",
+  "max": 4,
+  "vars": []
+ },
+ "common.task.todo": {
+  "where": "task status / kanban column",
+  "max": 4,
+  "vars": []
+ },
+ "common.task.doing": {
+  "where": "task status / kanban column",
+  "max": 4,
+  "vars": []
+ },
+ "common.task.review": {
+  "where": "task status / kanban column",
+  "max": 5,
+  "vars": []
+ },
+ "common.task.done": {
+  "where": "task status / kanban column",
+  "max": 4,
+  "vars": []
+ },
+ "common.task.blocked": {
+  "where": "task status / kanban column",
+  "max": 4,
+  "vars": []
+ },
+ "common.kind.modified": {
+  "where": "file change kind tooltip",
+  "max": 5,
+  "vars": []
+ },
+ "common.kind.added": {
+  "where": "file change kind tooltip",
+  "max": 5,
+  "vars": []
+ },
+ "common.kind.deleted": {
+  "where": "file change kind tooltip",
+  "max": 5,
+  "vars": []
+ },
+ "common.kind.renamed": {
+  "where": "file change kind tooltip",
+  "max": 5,
+  "vars": []
+ },
+ "common.kind.untracked": {
+  "where": "file change kind tooltip",
+  "max": 5,
+  "vars": []
+ },
+ "common.kind.conflicted": {
+  "where": "file change kind tooltip",
+  "max": 5,
+  "vars": []
+ },
+ "common.kind.typechange": {
+  "where": "file change kind tooltip",
+  "max": 5,
+  "vars": []
+ },
+ "common.time.now": {
+  "where": "relative time < 5 s",
+  "max": 4,
+  "vars": []
+ },
+ "common.time.sec": {
+  "where": "relative time",
+  "max": 6,
+  "vars": [
+   "n"
+  ]
+ },
+ "common.time.min": {
+  "where": "relative time",
+  "max": 7,
+  "vars": [
+   "n"
+  ]
+ },
+ "common.time.hour": {
+  "where": "relative time",
+  "max": 7,
+  "vars": [
+   "n"
+  ]
+ },
+ "common.time.yesterday": {
+  "where": "relative time / day header",
+  "max": 4,
+  "vars": []
+ },
+ "common.time.days": {
+  "where": "relative time",
+  "max": 6,
+  "vars": [
+   "n"
+  ]
+ },
+ "common.time.today": {
+  "where": "day header in timelines",
+  "max": 4,
+  "vars": []
+ },
+ "common.time.date": {
+  "where": "short date",
+  "max": 8,
+  "vars": [
+   "m",
+   "d"
+  ]
+ },
+ "common.tab.close": {
+  "where": "tab close button / menu",
+  "max": 4,
+  "vars": []
+ },
+ "common.tab.closeAria": {
+  "where": "aria label of tab close",
+  "max": 30,
+  "vars": [
+   "title"
+  ]
+ },
+ "common.tab.closeOthers": {
+  "where": "tab context menu",
+  "max": 6,
+  "vars": []
+ },
+ "common.tab.closeRight": {
+  "where": "tab context menu",
+  "max": 6,
+  "vars": []
+ },
+ "common.tab.pin": {
+  "where": "tab context menu",
+  "max": 4,
+  "vars": []
+ },
+ "common.tab.previewTip": {
+  "where": "tooltip of a preview tab",
+  "max": 50,
+  "vars": [
+   "title"
+  ]
+ },
+ "common.editor.empty": {
+  "where": "empty editor area",
+  "max": 12,
+  "vars": []
+ },
+ "common.editor.openDashboard": {
+  "where": "button in empty editor area",
+  "max": 6,
+  "vars": []
+ },
+ "common.editor.paletteHint": {
+  "where": "hint in empty editor area",
+  "max": 10,
+  "vars": [
+   "keys"
+  ]
+ },
+ "common.editor.unknownKind": {
+  "where": "fallback pane text",
+  "max": 20,
+  "vars": [
+   "kind"
+  ]
+ },
+ "common.editor.renderFailed": {
+  "where": "fallback pane text",
+  "max": 40,
+  "vars": [
+   "error"
+  ]
+ },
+ "common.sash.sidebar": {
+  "where": "sash tooltip",
+  "max": 14,
+  "vars": []
+ },
+ "common.sash.panel": {
+  "where": "sash tooltip",
+  "max": 14,
+  "vars": []
+ },
+ "activity.dashboard": {
+  "where": "bottom activity icon tooltip",
+  "max": 6,
+  "vars": []
+ },
+ "activity.palette": {
+  "where": "bottom activity icon aria",
+  "max": 6,
+  "vars": []
+ },
+ "status.remoteTip": {
+  "where": "remote item tooltip",
+  "max": 60,
+  "vars": [
+   "repo",
+   "url"
+  ]
+ },
+ "status.branchTip": {
+  "where": "branch item tooltip",
+  "max": 80,
+  "vars": [
+   "branch",
+   "upstream",
+   "sha"
+  ]
+ },
+ "status.detached": {
+  "where": "branch item when HEAD is detached",
+  "max": 10,
+  "vars": [
+   "sha"
+  ]
+ },
+ "status.abTip": {
+  "where": "ahead/behind tooltip",
+  "max": 50,
+  "vars": [
+   "upstream",
+   "ahead",
+   "behind"
+  ]
+ },
+ "status.problemsTip": {
+  "where": "problems tooltip",
+  "max": 30,
+  "vars": [
+   "errors",
+   "warnings",
+   "total"
+  ]
+ },
+ "status.sync.live": {
+  "where": "sync state text, live",
+  "max": 16,
+  "vars": [
+   "time"
+  ]
+ },
+ "status.sync.stale": {
+  "where": "sync state text when the last check is too old",
+  "max": 18,
+  "vars": [
+   "time"
+  ]
+ },
+ "status.sync.remoteNew": {
+  "where": "remote moved but not fetched yet",
+  "max": 18,
+  "vars": []
+ },
+ "status.sync.syncing": {
+  "where": "sync state text",
+  "max": 8,
+  "vars": []
+ },
+ "status.sync.offline": {
+  "where": "sync state text",
+  "max": 16,
+  "vars": [
+   "time"
+  ]
+ },
+ "status.sync.auth": {
+  "where": "sync state text",
+  "max": 12,
+  "vars": []
+ },
+ "status.sync.error": {
+  "where": "sync state text",
+  "max": 8,
+  "vars": []
+ },
+ "status.sync.reconnecting": {
+  "where": "SSE disconnected",
+  "max": 8,
+  "vars": []
+ },
+ "status.sync.reconnectingTip": {
+  "where": "tooltip",
+  "max": 40,
+  "vars": []
+ },
+ "status.sync.connecting": {
+  "where": "first connection",
+  "max": 8,
+  "vars": []
+ },
+ "status.sync.tip": {
+  "where": "sync state tooltip",
+  "max": 80,
+  "vars": [
+   "check",
+   "fetch",
+   "n"
+  ]
+ },
+ "status.remoteHeadTip": {
+  "where": "remote head tooltip",
+  "max": 80,
+  "vars": [
+   "branch",
+   "sha"
+  ]
+ },
+ "status.remoteHeadUnknown": {
+  "where": "remote head tooltip when null",
+  "max": 12,
+  "vars": []
+ },
+ "status.api.none": {
+  "where": "API mode item",
+  "max": 8,
+  "vars": []
+ },
+ "status.api.error": {
+  "where": "API mode item",
+  "max": 8,
+  "vars": []
+ },
+ "status.api.token": {
+  "where": "API mode item with rate limit",
+  "max": 16,
+  "vars": [
+   "remaining",
+   "limit"
+  ]
+ },
+ "status.api.tokenNoRate": {
+  "where": "API mode item without rate info",
+  "max": 8,
+  "vars": []
+ },
+ "status.api.tipNone": {
+  "where": "API tooltip",
+  "max": 40,
+  "vars": []
+ },
+ "status.api.tipToken": {
+  "where": "API tooltip",
+  "max": 40,
+  "vars": [
+   "time"
+  ]
+ },
+ "status.versionTip": {
+  "where": "bell item tooltip",
+  "max": 40,
+  "vars": [
+   "v",
+   "time"
+  ]
+ },
+ "status.menu.pull": {
+  "where": "sync menu item",
+  "max": 12,
+  "vars": [
+   "n"
+  ]
+ },
+ "status.menu.push": {
+  "where": "sync menu item",
+  "max": 12,
+  "vars": [
+   "n"
+  ]
+ },
+ "status.menu.fetch": {
+  "where": "sync menu item",
+  "max": 10,
+  "vars": []
+ },
+ "status.menu.problems": {
+  "where": "sync state menu item",
+  "max": 6,
+  "vars": []
+ },
+ "panel.tab.output": {
+  "where": "panel tab",
+  "max": 4,
+  "vars": []
+ },
+ "panel.tab.ops": {
+  "where": "panel tab",
+  "max": 6,
+  "vars": []
+ },
+ "panel.tab.problems": {
+  "where": "panel tab",
+  "max": 4,
+  "vars": []
+ },
+ "panel.maximize": {
+  "where": "panel button tooltip",
+  "max": 8,
+  "vars": []
+ },
+ "panel.restore": {
+  "where": "panel button tooltip",
+  "max": 8,
+  "vars": []
+ },
+ "panel.close": {
+  "where": "panel button tooltip",
+  "max": 13,
+  "vars": []
+ },
+ "panel.output.filterTip": {
+  "where": "output source filter tooltip",
+  "max": 8,
+  "vars": []
+ },
+ "panel.output.allSources": {
+  "where": "output filter option",
+  "max": 6,
+  "vars": []
+ },
+ "panel.output.clear": {
+  "where": "output clear tooltip",
+  "max": 6,
+  "vars": []
+ },
+ "panel.output.empty": {
+  "where": "empty output",
+  "max": 50,
+  "vars": []
+ },
+ "panel.ops.clear": {
+  "where": "ops clear tooltip",
+  "max": 10,
+  "vars": []
+ },
+ "panel.ops.empty": {
+  "where": "empty ops list",
+  "max": 60,
+  "vars": []
+ },
+ "panel.ops.running": {
+  "where": "op output placeholder",
+  "max": 6,
+  "vars": []
+ },
+ "panel.ops.noOutput": {
+  "where": "op output placeholder",
+  "max": 6,
+  "vars": []
+ },
+ "panel.ops.kind.fetch": {
+  "where": "op kind label",
+  "max": 4,
+  "vars": []
+ },
+ "panel.ops.kind.pull": {
+  "where": "op kind label",
+  "max": 4,
+  "vars": []
+ },
+ "panel.ops.kind.stage": {
+  "where": "op kind label",
+  "max": 4,
+  "vars": []
+ },
+ "panel.ops.kind.unstage": {
+  "where": "op kind label",
+  "max": 4,
+  "vars": []
+ },
+ "panel.ops.kind.commit": {
+  "where": "op kind label",
+  "max": 4,
+  "vars": []
+ },
+ "panel.ops.kind.push": {
+  "where": "op kind label",
+  "max": 4,
+  "vars": []
+ },
+ "panel.ops.kind.task": {
+  "where": "op kind label",
+  "max": 4,
+  "vars": []
+ },
+ "panel.ops.kind.vanilla": {
+  "where": "op kind label",
+  "max": 4,
+  "vars": []
+ },
+ "panel.prob.none": {
+  "where": "problems empty",
+  "max": 30,
+  "vars": []
+ },
+ "panel.prob.fetch": {
+  "where": "problem action button",
+  "max": 4,
+  "vars": []
+ },
+ "panel.prob.retry": {
+  "where": "problem action button",
+  "max": 4,
+  "vars": []
+ },
+ "panel.prob.pull": {
+  "where": "problem action button",
+  "max": 4,
+  "vars": []
+ },
+ "panel.prob.pushPreview": {
+  "where": "problem action button",
+  "max": 5,
+  "vars": []
+ },
+ "panel.prob.openScm": {
+  "where": "problem action button",
+  "max": 6,
+  "vars": []
+ },
+ "panel.prob.authSetup": {
+  "where": "problem when State.auth.needsSetup",
+  "max": 20,
+  "vars": []
+ },
+ "panel.prob.authSetupHint": {
+  "where": "problem hint",
+  "max": 50,
+  "vars": [
+   "file"
+  ]
+ },
+ "panel.prob.sse": {
+  "where": "problem",
+  "max": 30,
+  "vars": []
+ },
+ "panel.prob.sseHint": {
+  "where": "problem hint",
+  "max": 50,
+  "vars": [
+   "cmd"
+  ]
+ },
+ "panel.prob.auth": {
+  "where": "problem",
+  "max": 30,
+  "vars": []
+ },
+ "panel.prob.authHint": {
+  "where": "problem hint",
+  "max": 80,
+  "vars": [
+   "cmd",
+   "fetch"
+  ]
+ },
+ "panel.prob.offline": {
+  "where": "problem",
+  "max": 20,
+  "vars": []
+ },
+ "panel.prob.offlineHint": {
+  "where": "problem hint",
+  "max": 50,
+  "vars": [
+   "n"
+  ]
+ },
+ "panel.prob.error": {
+  "where": "problem",
+  "max": 20,
+  "vars": []
+ },
+ "panel.prob.errorHint": {
+  "where": "problem hint",
+  "max": 50,
+  "vars": []
+ },
+ "panel.prob.api": {
+  "where": "problem",
+  "max": 20,
+  "vars": []
+ },
+ "panel.prob.apiHint": {
+  "where": "problem hint",
+  "max": 40,
+  "vars": []
+ },
+ "panel.prob.rate": {
+  "where": "problem",
+  "max": 30,
+  "vars": [
+   "remaining",
+   "limit"
+  ]
+ },
+ "panel.prob.rateHint": {
+  "where": "problem hint",
+  "max": 40,
+  "vars": [
+   "time"
+  ]
+ },
+ "panel.prob.conflicts": {
+  "where": "problem",
+  "max": 20,
+  "vars": []
+ },
+ "panel.prob.conflictsHint": {
+  "where": "problem hint",
+  "max": 50,
+  "vars": []
+ },
+ "panel.prob.detached": {
+  "where": "problem",
+  "max": 20,
+  "vars": []
+ },
+ "panel.prob.detachedHint": {
+  "where": "problem hint",
+  "max": 40,
+  "vars": [
+   "cmd"
+  ]
+ },
+ "panel.prob.diverged": {
+  "where": "problem",
+  "max": 30,
+  "vars": [
+   "upstream",
+   "ahead",
+   "behind"
+  ]
+ },
+ "panel.prob.divergedHint": {
+  "where": "problem hint",
+  "max": 50,
+  "vars": [
+   "cmd"
+  ]
+ },
+ "panel.prob.behind": {
+  "where": "problem",
+  "max": 30,
+  "vars": [
+   "upstream",
+   "n"
+  ]
+ },
+ "panel.prob.behindHint": {
+  "where": "problem hint",
+  "max": 30,
+  "vars": []
+ },
+ "panel.prob.tracking": {
+  "where": "problem",
+  "max": 30,
+  "vars": []
+ },
+ "panel.prob.trackingHint": {
+  "where": "problem hint",
+  "max": 30,
+  "vars": []
+ },
+ "panel.prob.identity": {
+  "where": "problem",
+  "max": 60,
+  "vars": [
+   "name",
+   "email"
+  ]
+ },
+ "panel.prob.identityHint": {
+  "where": "problem hint",
+  "max": 50,
+  "vars": [
+   "file",
+   "key"
+  ]
+ },
+ "panel.prob.roadmapLocal": {
+  "where": "problem",
+  "max": 30,
+  "vars": []
+ },
+ "panel.prob.roadmapDraft": {
+  "where": "problem",
+  "max": 20,
+  "vars": []
+ },
+ "panel.prob.roadmapHint": {
+  "where": "problem hint",
+  "max": 50,
+  "vars": [
+   "file"
+  ]
+ },
+ "panel.prob.roadmapDirty": {
+  "where": "problem",
+  "max": 30,
+  "vars": [
+   "file"
+  ]
+ },
+ "panel.prob.roadmapDirtyHint": {
+  "where": "problem hint",
+  "max": 40,
+  "vars": []
+ },
+ "explorer.title": {
+  "where": "side bar title and activity tooltip",
+  "max": 6,
+  "vars": []
+ },
+ "explorer.expandAll": {
+  "where": "view action tooltip",
+  "max": 6,
+  "vars": []
+ },
+ "explorer.collapseAll": {
+  "where": "view action tooltip",
+  "max": 6,
+  "vars": []
+ },
+ "explorer.openDashboard": {
+  "where": "view action tooltip",
+  "max": 6,
+  "vars": []
+ },
+ "explorer.dirtyTip": {
+  "where": "dirty marker tooltip",
+  "max": 14,
+  "vars": [
+   "n"
+  ]
+ },
+ "explorer.empty": {
+  "where": "empty tree",
+  "max": 16,
+  "vars": []
+ },
+ "dashboard.tab": {
+  "where": "dashboard tab label and breadcrumb",
+  "max": 6,
+  "vars": []
+ },
+ "dashboard.title": {
+  "where": "dashboard heading after repo name",
+  "max": 8,
+  "vars": []
+ },
+ "dashboard.version": {
+  "where": "small meta in dashboard header",
+  "max": 12,
+  "vars": [
+   "v"
+  ]
+ },
+ "dashboard.kpi.overall": {
+  "where": "KPI tile label",
+  "max": 6,
+  "vars": []
+ },
+ "dashboard.kpi.tasksDone": {
+  "where": "KPI tile sub text",
+  "max": 14,
+  "vars": [
+   "done",
+   "total"
+  ]
+ },
+ "dashboard.kpi.segTip": {
+  "where": "tooltip on the overall stacked bar segments",
+  "max": 12,
+  "vars": [
+   "status",
+   "n"
+  ]
+ },
+ "dashboard.kpi.modules": {
+  "where": "KPI tile label",
+  "max": 6,
+  "vars": []
+ },
+ "dashboard.kpi.people": {
+  "where": "KPI tile label",
+  "max": 8,
+  "vars": []
+ },
+ "dashboard.kpi.peopleUnit": {
+  "where": "KPI unit after number",
+  "max": 4,
+  "vars": []
+ },
+ "dashboard.kpi.branches": {
+  "where": "KPI tile label",
+  "max": 7,
+  "vars": []
+ },
+ "dashboard.kpi.branchesUnit": {
+  "where": "KPI unit after number",
+  "max": 2,
+  "vars": []
+ },
+ "dashboard.kpi.prs": {
+  "where": "KPI foot text",
+  "max": 12,
+  "vars": [
+   "n"
+  ]
+ },
+ "dashboard.kpi.local": {
+  "where": "KPI tile label for local branch",
+  "max": 10,
+  "vars": [
+   "branch"
+  ]
+ },
+ "dashboard.kpi.changes": {
+  "where": "KPI foot text",
+  "max": 10,
+  "vars": [
+   "n"
+  ]
+ },
+ "dashboard.kpi.pushPreview": {
+  "where": "small button in KPI tile",
+  "max": 5,
+  "vars": []
+ },
+ "dashboard.who.title": {
+  "where": "card heading",
+  "max": 8,
+  "vars": []
+ },
+ "dashboard.who.sub": {
+  "where": "card sub heading",
+  "max": 21,
+  "vars": []
+ },
+ "dashboard.who.colPerson": {
+  "where": "table column",
+  "max": 8,
+  "vars": []
+ },
+ "dashboard.who.idle": {
+  "where": "table cell when idle",
+  "max": 8,
+  "vars": []
+ },
+ "dashboard.who.liveTip": {
+  "where": "tooltip of green live dot",
+  "max": 12,
+  "vars": []
+ },
+ "dashboard.sync.match": {
+  "where": "sync card verdict",
+  "max": 11,
+  "vars": []
+ },
+ "dashboard.sync.catchingUp": {
+  "where": "sync card verdict when remote moved but not fetched",
+  "max": 11,
+  "vars": []
+ },
+ "dashboard.sync.mismatch": {
+  "where": "sync card verdict when offline/error/stale",
+  "max": 15,
+  "vars": []
+ },
+ "dashboard.sync.remoteHead": {
+  "where": "sync card row label",
+  "max": 14,
+  "vars": [
+   "branch"
+  ]
+ },
+ "dashboard.sync.trackingHead": {
+  "where": "sync card row label",
+  "max": 7,
+  "vars": []
+ },
+ "dashboard.sync.lastCheck": {
+  "where": "sync card row label",
+  "max": 5,
+  "vars": []
+ },
+ "dashboard.sync.lastFetch": {
+  "where": "sync card row label",
+  "max": 5,
+  "vars": []
+ },
+ "dashboard.sync.poll": {
+  "where": "sync card row label",
+  "max": 4,
+  "vars": []
+ },
+ "dashboard.sync.pollValue": {
+  "where": "sync card row value",
+  "max": 6,
+  "vars": [
+   "n"
+  ]
+ },
+ "dashboard.sync.api": {
+  "where": "sync card row label",
+  "max": 10,
+  "vars": []
+ },
+ "dashboard.sync.apiNone": {
+  "where": "sync card row value",
+  "max": 5,
+  "vars": []
+ },
+ "dashboard.sync.apiOn": {
+  "where": "sync card row value",
+  "max": 5,
+  "vars": []
+ },
+ "dashboard.sync.apiToken": {
+  "where": "sync card row value",
+  "max": 14,
+  "vars": [
+   "remaining",
+   "limit"
+  ]
+ },
+ "dashboard.sync.roadmap": {
+  "where": "sync card row label",
+  "max": 5,
+  "vars": []
+ },
+ "dashboard.sync.roadmap.remote": {
+  "where": "roadmap source value",
+  "max": 9,
+  "vars": []
+ },
+ "dashboard.sync.roadmap.local": {
+  "where": "roadmap source value",
+  "max": 8,
+  "vars": []
+ },
+ "dashboard.sync.roadmap.draft": {
+  "where": "roadmap source value",
+  "max": 8,
+  "vars": []
+ },
+ "dashboard.sync.roadmapDirty": {
+  "where": "tooltip on dirty dot",
+  "max": 20,
+  "vars": []
+ },
+ "dashboard.sync.fetch": {
+  "where": "sync card button",
+  "max": 5,
+  "vars": []
+ },
+ "dashboard.modules.title": {
+  "where": "section heading",
+  "max": 6,
+  "vars": []
+ },
+ "dashboard.group.progress": {
+  "where": "group header progress text",
+  "max": 14,
+  "vars": [
+   "done",
+   "total",
+   "pct"
+  ]
+ },
+ "dashboard.card.dirtyTip": {
+  "where": "module card dirty indicator tooltip",
+  "max": 14,
+  "vars": [
+   "n"
+  ]
+ },
+ "dashboard.card.prTip": {
+  "where": "module card PR count tooltip",
+  "max": 12,
+  "vars": [
+   "n"
+  ]
+ },
+ "dashboard.activity.title": {
+  "where": "card heading",
+  "max": 6,
+  "vars": []
+ },
+ "dashboard.activity.all": {
+  "where": "card button",
+  "max": 5,
+  "vars": []
+ },
+ "dashboard.activity.empty": {
+  "where": "empty activity",
+  "max": 10,
+  "vars": []
+ },
+ "palette.tip": {
+  "where": "tooltip of command center / activity icon",
+  "max": 19,
+  "vars": []
+ },
+ "palette.centerLabel": {
+  "where": "command center label in title bar",
+  "max": 24,
+  "vars": [
+   "repo"
+  ]
+ },
+ "palette.placeholder": {
+  "where": "palette input placeholder",
+  "max": 30,
+  "vars": []
+ },
+ "palette.noMatch": {
+  "where": "palette empty list",
+  "max": 8,
+  "vars": []
+ },
+ "palette.foot.cmd": {
+  "where": "palette footer in command mode",
+  "max": 30,
+  "vars": []
+ },
+ "palette.foot.module": {
+  "where": "palette footer in module mode",
+  "max": 27,
+  "vars": []
+ },
+ "palette.foot.asset": {
+  "where": "palette footer in asset mode",
+  "max": 20,
+  "vars": []
+ },
+ "palette.moduleDesc": {
+  "where": "module item description",
+  "max": 8,
+  "vars": [
+   "done",
+   "total"
+  ]
+ },
+ "palette.assetTexture": {
+  "where": "asset item description",
+  "max": 8,
+  "vars": [
+   "w",
+   "h"
+  ]
+ },
+ "palette.assetModel": {
+  "where": "asset item description",
+  "max": 4,
+  "vars": []
+ },
+ "palette.assetBlockstate": {
+  "where": "asset item description",
+  "max": 5,
+  "vars": []
+ },
+ "palette.assetItem": {
+  "where": "asset item description",
+  "max": 5,
+  "vars": []
+ },
+ "palette.cmd.fetch": {
+  "where": "command",
+  "max": 10,
+  "vars": []
+ },
+ "palette.cmd.pull": {
+  "where": "command",
+  "max": 12,
+  "vars": []
+ },
+ "palette.cmd.pushPreview": {
+  "where": "command (never pushes directly)",
+  "max": 12,
+  "vars": []
+ },
+ "palette.cmd.stageAll": {
+  "where": "command",
+  "max": 12,
+  "vars": []
+ },
+ "palette.cmd.commit": {
+  "where": "command",
+  "max": 18,
+  "vars": []
+ },
+ "palette.cmd.dashboard": {
+  "where": "command",
+  "max": 12,
+  "vars": []
+ },
+ "palette.cmd.openModule": {
+  "where": "command",
+  "max": 12,
+  "vars": []
+ },
+ "palette.cmd.openAsset": {
+  "where": "command",
+  "max": 14,
+  "vars": []
+ },
+ "palette.cmd.togglePanel": {
+  "where": "command",
+  "max": 10,
+  "vars": []
+ },
+ "palette.cmd.toggleSidebar": {
+  "where": "command",
+  "max": 10,
+  "vars": []
+ },
+ "palette.cmd.showOutput": {
+  "where": "command",
+  "max": 10,
+  "vars": []
+ },
+ "palette.cmd.showOps": {
+  "where": "command",
+  "max": 13,
+  "vars": []
+ },
+ "palette.cmd.showProblems": {
+  "where": "command",
+  "max": 10,
+  "vars": []
+ },
+ "palette.cmd.reload": {
+  "where": "command",
+  "max": 12,
+  "vars": []
+ },
+ "palette.cmd.showView": {
+  "where": "command, one per side bar view",
+  "max": 12,
+  "vars": [
+   "view"
+  ]
+ },
+ "palette.demo.sync": {
+  "where": "mock-only command",
+  "max": 26,
+  "vars": []
+ },
+ "palette.demo.api": {
+  "where": "mock-only command",
+  "max": 25,
+  "vars": []
+ },
+ "palette.demo.rebase": {
+  "where": "mock-only command",
+  "max": 18,
+  "vars": []
+ },
+ "palette.demo.remote": {
+  "where": "mock-only command",
+  "max": 17,
+  "vars": []
+ },
+ "palette.demo.branch": {
+  "where": "mock-only command",
+  "max": 15,
+  "vars": []
+ },
+ "palette.demo.drop": {
+  "where": "mock-only command",
+  "max": 15,
+  "vars": []
+ },
+ "scm.title": {
+  "where": "side bar title and activity tooltip",
+  "max": 6,
+  "vars": []
+ },
+ "scm.fetch": {
+  "where": "view action tooltip",
+  "max": 4,
+  "vars": []
+ },
+ "scm.pull": {
+  "where": "view action tooltip",
+  "max": 8,
+  "vars": []
+ },
+ "scm.pushPreview": {
+  "where": "view action tooltip",
+  "max": 6,
+  "vars": []
+ },
+ "scm.msgAria": {
+  "where": "aria label of commit message box",
+  "max": 6,
+  "vars": []
+ },
+ "scm.msgPlaceholder": {
+  "where": "commit message placeholder",
+  "max": 21,
+  "vars": [
+   "branch"
+  ]
+ },
+ "scm.agentLabel": {
+  "where": "label before agent picker",
+  "max": 8,
+  "vars": []
+ },
+ "scm.agentTip": {
+  "where": "agent picker tooltip",
+  "max": 42,
+  "vars": []
+ },
+ "scm.agentNone": {
+  "where": "agent picker empty option",
+  "max": 8,
+  "vars": []
+ },
+ "scm.commit": {
+  "where": "commit button",
+  "max": 4,
+  "vars": []
+ },
+ "scm.commitTip": {
+  "where": "commit button tooltip",
+  "max": 24,
+  "vars": [
+   "n",
+   "branch"
+  ]
+ },
+ "scm.commitNeedStaged": {
+  "where": "commit disabled reason / toast",
+  "max": 20,
+  "vars": []
+ },
+ "scm.commitNeedMsg": {
+  "where": "commit disabled reason / toast",
+  "max": 10,
+  "vars": []
+ },
+ "scm.commitBlockedConflicts": {
+  "where": "commit disabled reason",
+  "max": 14,
+  "vars": []
+ },
+ "scm.pullBtn": {
+  "where": "sync row button",
+  "max": 6,
+  "vars": [
+   "n"
+  ]
+ },
+ "scm.pullTip": {
+  "where": "pull button tooltip",
+  "max": 24,
+  "vars": [
+   "upstream",
+   "n"
+  ]
+ },
+ "scm.pushBtn": {
+  "where": "sync row button (opens push preview, never pushes directly)",
+  "max": 7,
+  "vars": [
+   "n"
+  ]
+ },
+ "scm.pushTip": {
+  "where": "push button tooltip",
+  "max": 40,
+  "vars": [
+   "upstream",
+   "n"
+  ]
+ },
+ "scm.roadmapDirty": {
+  "where": "hint under commit box",
+  "max": 30,
+  "vars": [
+   "file"
+  ]
+ },
+ "scm.staged": {
+  "where": "pane title",
+  "max": 6,
+  "vars": []
+ },
+ "scm.stagedEmpty": {
+  "where": "empty staged list",
+  "max": 10,
+  "vars": []
+ },
+ "scm.changes": {
+  "where": "pane title",
+  "max": 4,
+  "vars": []
+ },
+ "scm.changesEmpty": {
+  "where": "empty changes list",
+  "max": 10,
+  "vars": []
+ },
+ "scm.stageAll": {
+  "where": "pane action tooltip",
+  "max": 8,
+  "vars": []
+ },
+ "scm.unstageAll": {
+  "where": "pane action tooltip",
+  "max": 9,
+  "vars": []
+ },
+ "scm.stage": {
+  "where": "row action tooltip",
+  "max": 6,
+  "vars": []
+ },
+ "scm.unstage": {
+  "where": "row action tooltip",
+  "max": 6,
+  "vars": []
+ },
+ "scm.openDiff": {
+  "where": "row action tooltip",
+  "max": 12,
+  "vars": []
+ },
+ "scm.partial": {
+  "where": "file tooltip suffix when partially staged",
+  "max": 6,
+  "vars": []
+ },
+ "scm.outgoing": {
+  "where": "pane title",
+  "max": 8,
+  "vars": [
+   "n"
+  ]
+ },
+ "scm.outgoingEmpty": {
+  "where": "empty outgoing list",
+  "max": 10,
+  "vars": []
+ },
+ "scm.incoming": {
+  "where": "pane title",
+  "max": 8,
+  "vars": [
+   "n"
+  ]
+ },
+ "scm.incomingEmpty": {
+  "where": "empty incoming list",
+  "max": 10,
+  "vars": []
+ },
+ "scm.op.stage": {
+  "where": "op title",
+  "max": 30,
+  "vars": [
+   "file"
+  ]
+ },
+ "scm.op.unstage": {
+  "where": "op title",
+  "max": 30,
+  "vars": [
+   "file"
+  ]
+ },
+ "scm.op.stageAll": {
+  "where": "op title",
+  "max": 10,
+  "vars": [
+   "n"
+  ]
+ },
+ "scm.op.unstageAll": {
+  "where": "op title",
+  "max": 10,
+  "vars": [
+   "n"
+  ]
+ },
+ "scm.op.commit": {
+  "where": "op title",
+  "max": 10,
+  "vars": []
+ },
+ "team.title": {
+  "where": "side bar title and activity tooltip",
+  "max": 4,
+  "vars": []
+ },
+ "team.liveTip": {
+  "where": "green live dot tooltip",
+  "max": 12,
+  "vars": []
+ },
+ "team.idle": {
+  "where": "person card when idle",
+  "max": 14,
+  "vars": []
+ },
+ "team.none": {
+  "where": "empty pane",
+  "max": 6,
+  "vars": []
+ },
+ "branches.title": {
+  "where": "side bar title and activity tooltip",
+  "max": 4,
+  "vars": []
+ },
+ "branches.active": {
+  "where": "pane title",
+  "max": 6,
+  "vars": []
+ },
+ "branches.mergedPane": {
+  "where": "pane title",
+  "max": 4,
+  "vars": []
+ },
+ "branches.default": {
+  "where": "badge on default branch",
+  "max": 3,
+  "vars": []
+ },
+ "branches.merged": {
+  "where": "badge on merged branch",
+  "max": 4,
+  "vars": []
+ },
+ "branches.abTip": {
+  "where": "ahead/behind tooltip",
+  "max": 30,
+  "vars": [
+   "base",
+   "ahead",
+   "behind"
+  ]
+ },
+ "branches.none": {
+  "where": "empty pane",
+  "max": 8,
+  "vars": []
+ },
+ "branches.noneMerged": {
+  "where": "empty pane",
+  "max": 10,
+  "vars": []
+ },
+ "branches.convention": {
+  "where": "footer hint",
+  "max": 30,
+  "vars": [
+   "pattern"
+  ]
+ },
+ "timeline.title": {
+  "where": "side bar title and activity tooltip",
+  "max": 4,
+  "vars": []
+ },
+ "timeline.filterTip": {
+  "where": "filter select tooltip",
+  "max": 6,
+  "vars": []
+ },
+ "timeline.filter.all": {
+  "where": "filter option",
+  "max": 4,
+  "vars": []
+ },
+ "timeline.filter.commit": {
+  "where": "filter option",
+  "max": 4,
+  "vars": []
+ },
+ "timeline.filter.branch": {
+  "where": "filter option",
+  "max": 4,
+  "vars": []
+ },
+ "timeline.filter.pr": {
+  "where": "filter option",
+  "max": 5,
+  "vars": []
+ },
+ "timeline.filter.issue": {
+  "where": "filter option",
+  "max": 4,
+  "vars": []
+ },
+ "timeline.empty": {
+  "where": "empty timeline",
+  "max": 8,
+  "vars": []
+ },
+ "github.title": {
+  "where": "side bar title and activity tooltip",
+  "max": 6,
+  "vars": []
+ },
+ "github.disabled": {
+  "where": "empty state title when api.mode is none",
+  "max": 14,
+  "vars": []
+ },
+ "github.disabledBody": {
+  "where": "empty state body",
+  "max": 60,
+  "vars": []
+ },
+ "github.apiError": {
+  "where": "banner",
+  "max": 30,
+  "vars": []
+ },
+ "github.pulls": {
+  "where": "pane title",
+  "max": 5,
+  "vars": []
+ },
+ "github.issues": {
+  "where": "pane title",
+  "max": 4,
+  "vars": []
+ },
+ "github.noPulls": {
+  "where": "empty pane",
+  "max": 8,
+  "vars": []
+ },
+ "github.noIssues": {
+  "where": "empty pane",
+  "max": 6,
+  "vars": []
+ },
+ "github.openTip": {
+  "where": "item tooltip",
+  "max": 60,
+  "vars": [
+   "url"
+  ]
+ },
+ "github.rate": {
+  "where": "footer",
+  "max": 20,
+  "vars": [
+   "remaining",
+   "limit"
+  ]
+ },
+ "module.missing": {
+  "where": "module tab when the module no longer exists",
+  "max": 30,
+  "vars": [
+   "id"
+  ]
+ },
+ "module.tasks": {
+  "where": "kanban heading",
+  "max": 4,
+  "vars": []
+ },
+ "module.task.unclaimed": {
+  "where": "task card when no owner/agent",
+  "max": 6,
+  "vars": []
+ },
+ "module.task.status": {
+  "where": "task editor field label",
+  "max": 4,
+  "vars": []
+ },
+ "module.task.owner": {
+  "where": "task editor field label",
+  "max": 4,
+  "vars": []
+ },
+ "module.task.agent": {
+  "where": "task editor field label",
+  "max": 5,
+  "vars": []
+ },
+ "module.task.note": {
+  "where": "task editor note",
+  "max": 40,
+  "vars": [
+   "file"
+  ]
+ },
+ "module.task.issueNote": {
+  "where": "task editor note for issue tasks",
+  "max": 51,
+  "vars": [
+   "n"
+  ]
+ },
+ "module.task.op": {
+  "where": "op title",
+  "max": 40,
+  "vars": [
+   "module",
+   "task"
+  ]
+ },
+ "module.commits": {
+  "where": "contributor commit count",
+  "max": 6,
+  "vars": [
+   "n"
+  ]
+ },
+ "module.noContributors": {
+  "where": "empty contributors",
+  "max": 10,
+  "vars": []
+ },
+ "module.noBranches": {
+  "where": "empty branches",
+  "max": 10,
+  "vars": []
+ },
+ "module.noCommits": {
+  "where": "empty commits",
+  "max": 14,
+  "vars": []
+ },
+ "module.noPulls": {
+  "where": "empty PRs",
+  "max": 10,
+  "vars": []
+ },
+ "module.apiOff": {
+  "where": "PR card when api is off",
+  "max": 14,
+  "vars": []
+ },
+ "module.noTextures": {
+  "where": "empty textures",
+  "max": 10,
+  "vars": []
+ },
+ "module.unpushed": {
+  "where": "badge on outgoing commit",
+  "max": 4,
+  "vars": []
+ },
+ "module.staged": {
+  "where": "badge on staged change",
+  "max": 4,
+  "vars": []
+ },
+ "module.dirty": {
+  "where": "header dirty indicator",
+  "max": 8,
+  "vars": [
+   "n"
+  ]
+ },
+ "module.lastActivity": {
+  "where": "header meta label",
+  "max": 5,
+  "vars": []
+ },
+ "module.lastCommit": {
+  "where": "header meta label",
+  "max": 5,
+  "vars": []
+ },
+ "module.contributors": {
+  "where": "card title",
+  "max": 5,
+  "vars": []
+ },
+ "module.branches": {
+  "where": "card title",
+  "max": 5,
+  "vars": []
+ },
+ "module.recentCommits": {
+  "where": "card title",
+  "max": 5,
+  "vars": []
+ },
+ "module.localChanges": {
+  "where": "card title",
+  "max": 5,
+  "vars": []
+ },
+ "module.textures": {
+  "where": "card title",
+  "max": 4,
+  "vars": []
+ },
+ "module.texturesAll": {
+  "where": "card button",
+  "max": 8,
+  "vars": []
+ },
+ "module.pulls": {
+  "where": "card title",
+  "max": 5,
+  "vars": []
+ },
+ "module.paths": {
+  "where": "card title",
+  "max": 4,
+  "vars": []
+ },
+ "assets.title": {
+  "where": "side bar title and activity tooltip",
+  "max": 4,
+  "vars": []
+ },
+ "assets.search": {
+  "where": "search box placeholder",
+  "max": 10,
+  "vars": []
+ },
+ "assets.moduleFilter": {
+  "where": "module filter aria",
+  "max": 6,
+  "vars": []
+ },
+ "assets.allModules": {
+  "where": "module filter option",
+  "max": 6,
+  "vars": []
+ },
+ "assets.noMatch": {
+  "where": "empty tree after filtering",
+  "max": 10,
+  "vars": []
+ },
+ "assets.cat.item": {
+  "where": "tree folder",
+  "max": 5,
+  "vars": []
+ },
+ "assets.cat.block": {
+  "where": "tree folder",
+  "max": 5,
+  "vars": []
+ },
+ "assets.cat.entity": {
+  "where": "tree folder",
+  "max": 5,
+  "vars": []
+ },
+ "assets.cat.particle": {
+  "where": "tree folder",
+  "max": 5,
+  "vars": []
+ },
+ "assets.cat.gui": {
+  "where": "tree folder",
+  "max": 5,
+  "vars": []
+ },
+ "assets.cat.other": {
+  "where": "tree folder",
+  "max": 5,
+  "vars": []
+ },
+ "assets.models": {
+  "where": "tree folder",
+  "max": 4,
+  "vars": []
+ },
+ "assets.items": {
+  "where": "tree folder",
+  "max": 5,
+  "vars": []
+ },
+ "assets.blockstates": {
+  "where": "tree folder",
+  "max": 5,
+  "vars": []
+ },
+ "assets.variants": {
+  "where": "blockstate row meta",
+  "max": 6,
+  "vars": [
+   "n"
+  ]
+ },
+ "assets.animated": {
+  "where": "thumbnail tooltip marker",
+  "max": 3,
+  "vars": []
+ },
+ "assets.changed": {
+  "where": "dirty marker tooltip",
+  "max": 8,
+  "vars": []
+ },
+ "assets.vanillaOk": {
+  "where": "footer",
+  "max": 14,
+  "vars": [
+   "version"
+  ]
+ },
+ "assets.vanillaMissing": {
+  "where": "footer",
+  "max": 30,
+  "vars": [
+   "version"
+  ]
+ },
+ "assets.vanillaDownload": {
+  "where": "footer link",
+  "max": 4,
+  "vars": []
+ },
+ "assets.vanillaDlgTitle": {
+  "where": "confirm dialog title",
+  "max": 20,
+  "vars": [
+   "version"
+  ]
+ },
+ "assets.vanillaDlgBody": {
+  "where": "confirm dialog body",
+  "max": 70,
+  "vars": [
+   "version"
+  ]
+ },
+ "assets.vanillaDlgOk": {
+  "where": "confirm dialog button",
+  "max": 4,
+  "vars": []
+ },
+ "assets.vanillaOp": {
+  "where": "op title",
+  "max": 20,
+  "vars": [
+   "version"
+  ]
+ },
+ "diff.descStaged": {
+  "where": "tab description and badge for an index diff",
+  "max": 4,
+  "vars": []
+ },
+ "diff.descWork": {
+  "where": "tab description and badge for a working-tree diff",
+  "max": 4,
+  "vars": []
+ },
+ "diff.noLonger": {
+  "where": "diff tab when the change disappeared",
+  "max": 20,
+  "vars": []
+ },
+ "diff.binary": {
+  "where": "binary non-image file",
+  "max": 20,
+  "vars": []
+ },
+ "diff.truncated": {
+  "where": "truncated diff banner",
+  "max": 20,
+  "vars": []
+ },
+ "diff.cut": {
+  "where": "client-side line cap note",
+  "max": 20,
+  "vars": []
+ },
+ "diff.empty": {
+  "where": "diff with no hunks",
+  "max": 16,
+  "vars": []
+ },
+ "diff.renameOnly": {
+  "where": "rename without content change",
+  "max": 16,
+  "vars": []
+ },
+ "diff.img.side": {
+  "where": "image diff mode",
+  "max": 3,
+  "vars": []
+ },
+ "diff.img.swipe": {
+  "where": "image diff mode",
+  "max": 3,
+  "vars": []
+ },
+ "diff.img.onion": {
+  "where": "image diff mode",
+  "max": 4,
+  "vars": []
+ },
+ "diff.img.head": {
+  "where": "label of the old image",
+  "max": 6,
+  "vars": []
+ },
+ "diff.img.work": {
+  "where": "label of the new image",
+  "max": 4,
+  "vars": []
+ },
+ "diff.img.none": {
+  "where": "placeholder when one side is missing",
+  "max": 4,
+  "vars": []
+ },
+ "diff.img.resized": {
+  "where": "image size change info",
+  "max": 16,
+  "vars": [
+   "from",
+   "to"
+  ]
+ },
+ "diff.img.changedPx": {
+  "where": "changed pixel count",
+  "max": 10,
+  "vars": [
+   "n"
+  ]
+ },
+ "commit.crumb": {
+  "where": "breadcrumb of commit tab",
+  "max": 4,
+  "vars": []
+ },
+ "commit.fullSha": {
+  "where": "tooltip on the full sha",
+  "max": 6,
+  "vars": []
+ },
+ "commit.parents": {
+  "where": "label before parent shas",
+  "max": 4,
+  "vars": []
+ },
+ "commit.unpushed": {
+  "where": "badge when commit is outgoing",
+  "max": 5,
+  "vars": []
+ },
+ "commit.incoming": {
+  "where": "badge when commit is incoming",
+  "max": 4,
+  "vars": []
+ },
+ "commit.noDiff": {
+  "where": "empty commit diff",
+  "max": 16,
+  "vars": []
+ },
+ "push.tab": {
+  "where": "tab label and breadcrumb",
+  "max": 5,
+  "vars": []
+ },
+ "push.title": {
+  "where": "page heading",
+  "max": 6,
+  "vars": []
+ },
+ "push.refresh": {
+  "where": "button",
+  "max": 5,
+  "vars": []
+ },
+ "push.ab": {
+  "where": "route summary",
+  "max": 14,
+  "vars": [
+   "ahead",
+   "behind"
+  ]
+ },
+ "push.loading": {
+  "where": "loading line",
+  "max": 10,
+  "vars": []
+ },
+ "push.staleHead": {
+  "where": "banner when preview is stale",
+  "max": 30,
+  "vars": []
+ },
+ "push.blocked": {
+  "where": "warning banner title",
+  "max": 8,
+  "vars": []
+ },
+ "push.pullFirst": {
+  "where": "button in warning banner",
+  "max": 6,
+  "vars": [
+   "n"
+  ]
+ },
+ "push.fetch": {
+  "where": "button in warning banner",
+  "max": 4,
+  "vars": []
+ },
+ "push.problems": {
+  "where": "button in warning banner",
+  "max": 5,
+  "vars": []
+ },
+ "push.commits": {
+  "where": "list heading",
+  "max": 12,
+  "vars": [
+   "n"
+  ]
+ },
+ "push.nothing": {
+  "where": "empty list",
+  "max": 12,
+  "vars": []
+ },
+ "push.confirm": {
+  "where": "the big confirm button",
+  "max": 20,
+  "vars": [
+   "n",
+   "target"
+  ]
+ },
+ "push.pushing": {
+  "where": "confirm button while pushing",
+  "max": 6,
+  "vars": []
+ },
+ "push.note": {
+  "where": "note under confirm button",
+  "max": 40,
+  "vars": [
+   "head"
+  ]
+ },
+ "push.op": {
+  "where": "op title",
+  "max": 20,
+  "vars": [
+   "n",
+   "target"
+  ]
+ },
+ "assets.type.texture": {
+  "where": "asset type badge / tab description",
+  "max": 4,
+  "vars": []
+ },
+ "assets.type.model": {
+  "where": "asset type badge / tab description",
+  "max": 4,
+  "vars": []
+ },
+ "assets.type.item": {
+  "where": "asset type badge / tab description",
+  "max": 5,
+  "vars": []
+ },
+ "assets.type.blockstate": {
+  "where": "asset type badge / tab description",
+  "max": 5,
+  "vars": []
+ },
+ "assets.layout.tex": {
+  "where": "layout switch",
+  "max": 4,
+  "vars": []
+ },
+ "assets.layout.3d": {
+  "where": "layout switch",
+  "max": 4,
+  "vars": []
+ },
+ "assets.layout.split": {
+  "where": "layout switch",
+  "max": 4,
+  "vars": []
+ },
+ "assets.notFound": {
+  "where": "error",
+  "max": 30,
+  "vars": [
+   "id"
+  ]
+ },
+ "assets.itemNoModel": {
+  "where": "error",
+  "max": 30,
+  "vars": [
+   "id"
+  ]
+ },
+ "assets.missing": {
+  "where": "missing strip title",
+  "max": 8,
+  "vars": [
+   "n"
+  ]
+ },
+ "assets.missingVanilla": {
+  "where": "missing strip hint",
+  "max": 60,
+  "vars": [
+   "version"
+  ]
+ },
+ "assets.vanillaButton": {
+  "where": "button in missing strip (opens confirmation)",
+  "max": 8,
+  "vars": []
+ },
+ "assets.variant": {
+  "where": "blockstate variant picker label",
+  "max": 4,
+  "vars": []
+ },
+ "assets.variantDefault": {
+  "where": "name of the unnamed variant",
+  "max": 5,
+  "vars": []
+ },
+ "assets.usedBy": {
+  "where": "texture → model picker label",
+  "max": 9,
+  "vars": []
+ },
+ "assets.entityNote": {
+  "where": "note above entity preview",
+  "max": 25,
+  "vars": []
+ },
+ "assets.modelTextures": {
+  "where": "texture strip label",
+  "max": 5,
+  "vars": []
+ },
+ "assets.source.repo": {
+  "where": "texture source tooltip",
+  "max": 4,
+  "vars": []
+ },
+ "assets.source.vanilla": {
+  "where": "texture source tooltip",
+  "max": 4,
+  "vars": []
+ },
+ "assets.source.missing": {
+  "where": "texture source tooltip",
+  "max": 4,
+  "vars": []
+ },
+ "assets.chain": {
+  "where": "model parent chain label",
+  "max": 5,
+  "vars": []
+ },
+ "assets.tex.zoomIn": {
+  "where": "2D tool tooltip",
+  "max": 8,
+  "vars": []
+ },
+ "assets.tex.zoomOut": {
+  "where": "2D tool tooltip",
+  "max": 8,
+  "vars": []
+ },
+ "assets.tex.zoom": {
+  "where": "zoom select tooltip",
+  "max": 5,
+  "vars": []
+ },
+ "assets.tex.fit": {
+  "where": "2D tool tooltip",
+  "max": 5,
+  "vars": []
+ },
+ "assets.tex.grid": {
+  "where": "2D tool tooltip",
+  "max": 5,
+  "vars": []
+ },
+ "assets.tex.checker": {
+  "where": "2D tool tooltip",
+  "max": 6,
+  "vars": []
+ },
+ "assets.tex.play": {
+  "where": "animation tool tooltip",
+  "max": 5,
+  "vars": []
+ },
+ "assets.tex.pause": {
+  "where": "animation tool tooltip",
+  "max": 5,
+  "vars": []
+ },
+ "assets.tex.prev": {
+  "where": "animation tool tooltip",
+  "max": 4,
+  "vars": []
+ },
+ "assets.tex.next": {
+  "where": "animation tool tooltip",
+  "max": 4,
+  "vars": []
+ },
+ "assets.tex.scrub": {
+  "where": "frame scrubber aria",
+  "max": 4,
+  "vars": []
+ },
+ "assets.tex.frame": {
+  "where": "frame label",
+  "max": 14,
+  "vars": [
+   "i",
+   "n",
+   "index"
+  ]
+ },
+ "assets.tex.size": {
+  "where": "size in info line",
+  "max": 2,
+  "vars": [
+   "w",
+   "h"
+  ]
+ },
+ "assets.tex.pixel": {
+  "where": "hovered pixel coordinates",
+  "max": 7,
+  "vars": [
+   "x",
+   "y"
+  ]
+ },
+ "assets.tex.hoverHint": {
+  "where": "info line hint",
+  "max": 14,
+  "vars": []
+ },
+ "assets.view.gui": {
+  "where": "3D view preset",
+  "max": 4,
+  "vars": []
+ },
+ "assets.view.iso": {
+  "where": "3D view preset",
+  "max": 3,
+  "vars": []
+ },
+ "assets.view.front": {
+  "where": "3D view preset",
+  "max": 3,
+  "vars": []
+ },
+ "assets.view.side": {
+  "where": "3D view preset",
+  "max": 3,
+  "vars": []
+ },
+ "assets.view.top": {
+  "where": "3D view preset",
+  "max": 3,
+  "vars": []
+ },
+ "assets.view.grid": {
+  "where": "3D toggle tooltip",
+  "max": 5,
+  "vars": []
+ },
+ "assets.view.animate": {
+  "where": "3D toggle tooltip",
+  "max": 7,
+  "vars": []
+ },
+ "assets.view.shot": {
+  "where": "3D button tooltip",
+  "max": 10,
+  "vars": []
+ },
+ "assets.view.canvas": {
+  "where": "canvas aria label",
+  "max": 10,
+  "vars": []
+ },
+ "assets.view.hint": {
+  "where": "footer hint under 3D view",
+  "max": 35,
+  "vars": []
+ },
+ "assets.view.stub": {
+  "where": "footer when the stub renderer is used",
+  "max": 31,
+  "vars": []
+ },
+ "assets.stubLabel": {
+  "where": "label drawn on the stub canvas",
+  "max": 6,
+  "vars": []
+ },
+ "members.agentCount": {
+  "where": "count of agents under a member",
+  "max": 8,
+  "vars": [
+   "n"
+  ]
+ },
+ "members.commits7d": {
+  "where": "agent commits in the last 7 days",
+  "max": 8,
+  "vars": [
+   "n"
+  ]
+ },
+ "members.withAgentsTip": {
+  "where": "tooltip of a human avatar with agent badges",
+  "max": 20,
+  "vars": [
+   "person",
+   "agents"
+  ]
+ },
+ "members.unassignedShort": {
+  "where": "small marker next to an agent with no known human",
+  "max": 3,
+  "vars": []
+ },
+ "members.unassignedTip": {
+  "where": "tooltip on the unassigned marker",
+  "max": 20,
+  "vars": [
+   "agent"
+  ]
+ },
+ "members.unassignedTitle": {
+  "where": "group title for unassignedAgents",
+  "max": 13,
+  "vars": []
+ },
+ "members.unassignedHint": {
+  "where": "hint under the unassigned group",
+  "max": 50,
+  "vars": [
+   "trailer",
+   "file",
+   "key"
+  ]
+ },
+ "team.members": {
+  "where": "team pane title (humans only)",
+  "max": 4,
+  "vars": []
+ },
+ "module.viaAgents": {
+  "where": "contributor row: agents with their commit counts",
+  "max": 20,
+  "vars": [
+   "agents"
+  ]
+ },
+ "account.tab": {
+  "where": "tab label and breadcrumb",
+  "max": 6,
+  "vars": []
+ },
+ "account.title": {
+  "where": "settings page heading",
+  "max": 6,
+  "vars": []
+ },
+ "account.sub": {
+  "where": "settings page sub heading",
+  "max": 43,
+  "vars": []
+ },
+ "account.unsupported": {
+  "where": "when the backend predates v2",
+  "max": 24,
+  "vars": []
+ },
+ "account.needsSetup": {
+  "where": "banner on the settings page",
+  "max": 32,
+  "vars": []
+ },
+ "account.refreshFailed": {
+  "where": "toast",
+  "max": 10,
+  "vars": []
+ },
+ "account.method.gcm": {
+  "where": "auth method badge",
+  "max": 9,
+  "vars": []
+ },
+ "account.method.token": {
+  "where": "auth method badge",
+  "max": 4,
+  "vars": []
+ },
+ "account.method.none": {
+  "where": "auth method badge",
+  "max": 4,
+  "vars": []
+ },
+ "account.sb.none": {
+  "where": "status bar account item when nothing is set",
+  "max": 4,
+  "vars": []
+ },
+ "account.sb.tipAccount": {
+  "where": "status bar account tooltip line",
+  "max": 24,
+  "vars": [
+   "name",
+   "method"
+  ]
+ },
+ "account.sb.tipNone": {
+  "where": "status bar account tooltip line",
+  "max": 20,
+  "vars": []
+ },
+ "account.gcm.title": {
+  "where": "settings section title",
+  "max": 9,
+  "vars": []
+ },
+ "account.gcm.hint": {
+  "where": "section hint",
+  "max": 52,
+  "vars": []
+ },
+ "account.gcm.none": {
+  "where": "empty account list",
+  "max": 24,
+  "vars": []
+ },
+ "account.gcm.current": {
+  "where": "account row sub text",
+  "max": 6,
+  "vars": []
+ },
+ "account.gcm.available": {
+  "where": "account row sub text",
+  "max": 7,
+  "vars": []
+ },
+ "account.gcm.inUse": {
+  "where": "badge on the selected account",
+  "max": 4,
+  "vars": []
+ },
+ "account.gcm.use": {
+  "where": "button on other accounts",
+  "max": 6,
+  "vars": []
+ },
+ "account.gcm.refresh": {
+  "where": "button",
+  "max": 5,
+  "vars": []
+ },
+ "account.login.button": {
+  "where": "button (opens a browser)",
+  "max": 7,
+  "vars": []
+ },
+ "account.login.waiting": {
+  "where": "waiting banner title",
+  "max": 20,
+  "vars": []
+ },
+ "account.login.waitingHint": {
+  "where": "waiting banner hint",
+  "max": 44,
+  "vars": []
+ },
+ "account.check.title": {
+  "where": "settings section title",
+  "max": 6,
+  "vars": []
+ },
+ "account.check.never": {
+  "where": "status line",
+  "max": 10,
+  "vars": []
+ },
+ "account.check.ok": {
+  "where": "status line",
+  "max": 14,
+  "vars": [
+   "repo"
+  ]
+ },
+ "account.check.denied": {
+  "where": "status line",
+  "max": 10,
+  "vars": []
+ },
+ "account.check.at": {
+  "where": "tooltip line",
+  "max": 6,
+  "vars": [
+   "time"
+  ]
+ },
+ "account.check.atRel": {
+  "where": "prefix before relative time",
+  "max": 4,
+  "vars": []
+ },
+ "account.check.button": {
+  "where": "button",
+  "max": 5,
+  "vars": []
+ },
+ "account.check.hint": {
+  "where": "hint next to button",
+  "max": 38,
+  "vars": []
+ },
+ "account.token.title": {
+  "where": "settings section title",
+  "max": 13,
+  "vars": []
+ },
+ "account.token.absent": {
+  "where": "token status",
+  "max": 18,
+  "vars": []
+ },
+ "account.token.ok": {
+  "where": "token status",
+  "max": 10,
+  "vars": [
+   "login",
+   "source"
+  ]
+ },
+ "account.token.bad": {
+  "where": "token status",
+  "max": 14,
+  "vars": []
+ },
+ "account.token.source.file": {
+  "where": "token source suffix",
+  "max": 8,
+  "vars": []
+ },
+ "account.token.source.env": {
+  "where": "token source suffix",
+  "max": 8,
+  "vars": []
+ },
+ "account.token.placeholder": {
+  "where": "token input placeholder",
+  "max": 38,
+  "vars": []
+ },
+ "account.token.save": {
+  "where": "button",
+  "max": 6,
+  "vars": []
+ },
+ "account.token.clear": {
+  "where": "button",
+  "max": 5,
+  "vars": []
+ },
+ "account.token.empty": {
+  "where": "toast",
+  "max": 8,
+  "vars": []
+ },
+ "account.token.hint": {
+  "where": "hint",
+  "max": 50,
+  "vars": [
+   "dir"
+  ]
+ },
+ "account.identity.title": {
+  "where": "settings section title",
+  "max": 6,
+  "vars": []
+ },
+ "account.identity.hint": {
+  "where": "hint",
+  "max": 60,
+  "vars": []
+ },
+ "account.identity.name": {
+  "where": "field label",
+  "max": 4,
+  "vars": []
+ },
+ "account.identity.email": {
+  "where": "field label",
+  "max": 4,
+  "vars": []
+ },
+ "account.identity.save": {
+  "where": "button",
+  "max": 7,
+  "vars": []
+ },
+ "account.identity.invalid": {
+  "where": "toast",
+  "max": 12,
+  "vars": []
+ },
+ "account.identity.scope.local": {
+  "where": "identity scope badge",
+  "max": 4,
+  "vars": []
+ },
+ "account.identity.scope.global": {
+  "where": "identity scope badge",
+  "max": 7,
+  "vars": []
+ },
+ "account.op.select": {
+  "where": "op title",
+  "max": 20,
+  "vars": [
+   "name"
+  ]
+ },
+ "account.op.login": {
+  "where": "op title",
+  "max": 14,
+  "vars": []
+ },
+ "account.op.check": {
+  "where": "op title",
+  "max": 14,
+  "vars": []
+ },
+ "account.op.token": {
+  "where": "op title",
+  "max": 15,
+  "vars": []
+ },
+ "account.op.tokenClear": {
+  "where": "op title",
+  "max": 12,
+  "vars": []
+ },
+ "account.op.identity": {
+  "where": "op title",
+  "max": 10,
+  "vars": []
+ },
+ "panel.ops.kind.auth": {
+  "where": "op kind label",
+  "max": 4,
+  "vars": []
+ },
+ "welcome.title": {
+  "where": "first-run heading",
+  "max": 16,
+  "vars": [
+   "repo"
+  ]
+ },
+ "welcome.sub": {
+  "where": "first-run sub heading",
+  "max": 56,
+  "vars": []
+ },
+ "welcome.step1": {
+  "where": "first-run step title",
+  "max": 12,
+  "vars": []
+ },
+ "welcome.step1Hint": {
+  "where": "step hint",
+  "max": 50,
+  "vars": []
+ },
+ "welcome.tokenInstead": {
+  "where": "expandable link",
+  "max": 10,
+  "vars": []
+ },
+ "welcome.step2": {
+  "where": "first-run step title",
+  "max": 8,
+  "vars": []
+ },
+ "welcome.identity": {
+  "where": "identity line",
+  "max": 12,
+  "vars": [
+   "name",
+   "email"
+  ]
+ },
+ "welcome.change": {
+  "where": "link to the account tab",
+  "max": 4,
+  "vars": []
+ },
+ "welcome.privacy": {
+  "where": "footer note",
+  "max": 22,
+  "vars": []
+ },
+ "welcome.skip": {
+  "where": "dismiss button",
+  "max": 5,
+  "vars": []
+ },
+ "welcome.done": {
+  "where": "toast after setup completes",
+  "max": 10,
+  "vars": []
+ },
+ "game.title": {
+  "where": "side bar title and activity tooltip",
+  "max": 6,
+  "vars": []
+ },
+ "game.openCreative": {
+  "where": "view action tooltip",
+  "max": 10,
+  "vars": []
+ },
+ "game.creative": {
+  "where": "pane title / tab label",
+  "max": 8,
+  "vars": []
+ },
+ "game.creativeHint": {
+  "where": "creative tab header hint",
+  "max": 24,
+  "vars": []
+ },
+ "game.recipes": {
+  "where": "pane title / breadcrumb",
+  "max": 4,
+  "vars": []
+ },
+ "game.recipeTab": {
+  "where": "recipe tab description",
+  "max": 4,
+  "vars": []
+ },
+ "game.noTabs": {
+  "where": "empty pane",
+  "max": 12,
+  "vars": []
+ },
+ "game.noRecipes": {
+  "where": "empty pane",
+  "max": 8,
+  "vars": []
+ },
+ "game.tabKind.mod": {
+  "where": "badge: tab defined by the mod",
+  "max": 3,
+  "vars": []
+ },
+ "game.tabKind.inject": {
+  "where": "badge: items injected into a vanilla tab",
+  "max": 3,
+  "vars": []
+ },
+ "game.type.shaped": {
+  "where": "recipe type badge",
+  "max": 5,
+  "vars": []
+ },
+ "game.type.shapeless": {
+  "where": "recipe type badge",
+  "max": 5,
+  "vars": []
+ },
+ "game.type.smelting": {
+  "where": "recipe type badge",
+  "max": 4,
+  "vars": []
+ },
+ "game.type.blasting": {
+  "where": "recipe type badge",
+  "max": 4,
+  "vars": []
+ },
+ "game.type.smoking": {
+  "where": "recipe type badge",
+  "max": 4,
+  "vars": []
+ },
+ "game.type.campfire": {
+  "where": "recipe type badge",
+  "max": 4,
+  "vars": []
+ },
+ "game.type.special": {
+  "where": "recipe type badge (custom serializer)",
+  "max": 4,
+  "vars": []
+ },
+ "game.type.other": {
+  "where": "recipe type badge",
+  "max": 4,
+  "vars": []
+ },
+ "game.anyOf": {
+  "where": "ingredient with alternatives",
+  "max": 8,
+  "vars": [
+   "first",
+   "n"
+  ]
+ },
+ "game.summary": {
+  "where": "text summary under the recipe screen",
+  "max": 6,
+  "vars": [
+   "inputs",
+   "output"
+  ]
+ },
+ "game.special": {
+  "where": "banner title for special recipes",
+  "max": 14,
+  "vars": []
+ },
+ "game.cooking": {
+  "where": "cooking recipe meta",
+  "max": 14,
+  "vars": [
+   "s",
+   "xp"
+  ]
+ },
+ "game.recipeMissing": {
+  "where": "recipe tab when the recipe disappeared",
+  "max": 10,
+  "vars": [
+   "id"
+  ]
+ },
+ "game.guiFailed": {
+  "where": "when mcgui.js fails",
+  "max": 14,
+  "vars": [
+   "error"
+  ]
+ },
+ "assets.layout.gui": {
+  "where": "layout switch for GUI textures",
+  "max": 6,
+  "vars": []
+ },
+ "assets.entities": {
+  "where": "tree folder",
+  "max": 4,
+  "vars": []
+ },
+ "assets.entity.model": {
+  "where": "entity preview meta",
+  "max": 6,
+  "vars": [
+   "kind"
+  ]
+ },
+ "assets.entity.scale": {
+  "where": "entity scale badge",
+  "max": 8,
+  "vars": [
+   "scale"
+  ]
+ },
+ "assets.entity.scaleTip": {
+  "where": "tooltip on the scale badge",
+  "max": 24,
+  "vars": []
+ },
+ "assets.entity.height": {
+  "where": "entity height note",
+  "max": 10,
+  "vars": [
+   "h"
+  ]
+ },
+ "assets.type.entity": {
+  "where": "asset type badge / tab description",
+  "max": 4,
+  "vars": []
+ },
+ "diff.img.index": {
+  "where": "label of the staged image",
+  "max": 4,
+  "vars": []
+ },
+ "dashboard.who.colAgents": {
+  "where": "column label for the agent cards",
+  "max": 8,
+  "vars": []
+ },
+ "members.noAgents": {
+  "where": "right column when a member has no agents",
+  "max": 13,
+  "vars": []
+ },
+ "members.squaresAria": {
+  "where": "aria label of the agent squares",
+  "max": 16,
+  "vars": [
+   "n"
+  ]
+ },
+ "members.squareTip": {
+  "where": "tooltip on one agent square",
+  "max": 11,
+  "vars": [
+   "agent",
+   "person"
+  ]
+ },
+ "members.squareTipUnassigned": {
+  "where": "tooltip on an unassigned agent square",
+  "max": 6,
+  "vars": [
+   "agent"
+  ]
+ },
+ "members.agentsWorking": {
+  "where": "module header next to the squares",
+  "max": 13,
+  "vars": [
+   "n"
+  ]
+ },
+ "tf.typeTip": {
+  "where": "tooltip on the type chip",
+  "max": 4,
+  "vars": []
+ },
+ "tf.type.feature": {
+  "where": "task type",
+  "max": 4,
+  "vars": []
+ },
+ "tf.type.bug": {
+  "where": "task type",
+  "max": 5,
+  "vars": []
+ },
+ "tf.type.optimize": {
+  "where": "task type",
+  "max": 4,
+  "vars": []
+ },
+ "tf.type.texture": {
+  "where": "task type",
+  "max": 4,
+  "vars": []
+ },
+ "tf.type.model": {
+  "where": "task type",
+  "max": 4,
+  "vars": []
+ },
+ "tf.type.copy": {
+  "where": "task type",
+  "max": 4,
+  "vars": []
+ },
+ "tf.type.audio": {
+  "where": "task type",
+  "max": 4,
+  "vars": []
+ },
+ "tf.type.balance": {
+  "where": "task type",
+  "max": 4,
+  "vars": []
+ },
+ "tf.type.gameplay": {
+  "where": "task type",
+  "max": 4,
+  "vars": []
+ },
+ "tf.type.infra": {
+  "where": "task type",
+  "max": 4,
+  "vars": []
+ },
+ "tf.prio.P0": {
+  "where": "priority tooltip / picker",
+  "max": 7,
+  "vars": []
+ },
+ "tf.prio.P1": {
+  "where": "priority tooltip / picker",
+  "max": 4,
+  "vars": []
+ },
+ "tf.prio.P2": {
+  "where": "priority tooltip / picker",
+  "max": 4,
+  "vars": []
+ },
+ "tf.prio.P3": {
+  "where": "priority tooltip / picker",
+  "max": 4,
+  "vars": []
+ },
+ "tf.guard.token": {
+  "where": "disabled-action tooltip",
+  "max": 34,
+  "vars": []
+ },
+ "tf.guard.done": {
+  "where": "disabled-action tooltip",
+  "max": 6,
+  "vars": []
+ },
+ "tf.guard.mine": {
+  "where": "disabled-action tooltip",
+  "max": 12,
+  "vars": []
+ },
+ "tf.guard.claimState": {
+  "where": "disabled-action tooltip",
+  "max": 14,
+  "vars": []
+ },
+ "tf.guard.unclaim": {
+  "where": "disabled-action tooltip",
+  "max": 16,
+  "vars": []
+ },
+ "tf.guard.running": {
+  "where": "disabled-action tooltip",
+  "max": 18,
+  "vars": []
+ },
+ "tf.guard.submit": {
+  "where": "disabled-action tooltip",
+  "max": 14,
+  "vars": []
+ },
+ "tf.guard.reviewOnly": {
+  "where": "disabled-action tooltip",
+  "max": 14,
+  "vars": []
+ },
+ "tf.guard.runMine": {
+  "where": "disabled-action tooltip",
+  "max": 18,
+  "vars": []
+ },
+ "tf.guard.runState": {
+  "where": "disabled-action tooltip",
+  "max": 18,
+  "vars": []
+ },
+ "tf.panel": {
+  "where": "aria label of the task drawer",
+  "max": 8,
+  "vars": []
+ },
+ "tf.composer": {
+  "where": "comment box placeholder",
+  "max": 29,
+  "vars": []
+ },
+ "tf.composerHint": {
+  "where": "hint next to send button",
+  "max": 10,
+  "vars": []
+ },
+ "tf.send": {
+  "where": "send button",
+  "max": 4,
+  "vars": []
+ },
+ "tf.gone": {
+  "where": "drawer when task disappeared",
+  "max": 12,
+  "vars": []
+ },
+ "tf.noIssue": {
+  "where": "meta line",
+  "max": 14,
+  "vars": []
+ },
+ "tf.prState.open": {
+  "where": "PR state",
+  "max": 3,
+  "vars": []
+ },
+ "tf.prState.closed": {
+  "where": "PR state",
+  "max": 3,
+  "vars": []
+ },
+ "tf.prState.merged": {
+  "where": "PR state",
+  "max": 3,
+  "vars": []
+ },
+ "tf.claimedBy": {
+  "where": "claimer line",
+  "max": 6,
+  "vars": [
+   "name"
+  ]
+ },
+ "tf.unclaimed": {
+  "where": "meta line",
+  "max": 4,
+  "vars": []
+ },
+ "tf.approvedBy": {
+  "where": "meta line",
+  "max": 8,
+  "vars": [
+   "name"
+  ]
+ },
+ "tf.readOnly": {
+  "where": "read-only banner",
+  "max": 33,
+  "vars": []
+ },
+ "tf.readOnlyLink": {
+  "where": "link to the account tab",
+  "max": 5,
+  "vars": []
+ },
+ "tf.reviewTitle": {
+  "where": "attention banner title",
+  "max": 5,
+  "vars": []
+ },
+ "tf.reviewHint": {
+  "where": "attention banner text",
+  "max": 37,
+  "vars": []
+ },
+ "tf.act.claim": {
+  "where": "action button",
+  "max": 4,
+  "vars": []
+ },
+ "tf.act.unclaim": {
+  "where": "action button",
+  "max": 4,
+  "vars": []
+ },
+ "tf.act.run": {
+  "where": "action button",
+  "max": 8,
+  "vars": []
+ },
+ "tf.act.runOk": {
+  "where": "dispatch dialog confirm",
+  "max": 4,
+  "vars": []
+ },
+ "tf.act.submit": {
+  "where": "action button",
+  "max": 4,
+  "vars": []
+ },
+ "tf.act.reject": {
+  "where": "action button",
+  "max": 4,
+  "vars": []
+ },
+ "tf.act.approve": {
+  "where": "action button",
+  "max": 4,
+  "vars": []
+ },
+ "tf.act.meta": {
+  "where": "action button",
+  "max": 7,
+  "vars": []
+ },
+ "tf.act.plan": {
+  "where": "action button: roadmap owner/agent editor",
+  "max": 4,
+  "vars": []
+ },
+ "tf.act.planTip": {
+  "where": "tooltip",
+  "max": 36,
+  "vars": []
+ },
+ "tf.act.new": {
+  "where": "board button",
+  "max": 4,
+  "vars": []
+ },
+ "tf.act.create": {
+  "where": "new-task dialog confirm",
+  "max": 4,
+  "vars": []
+ },
+ "tf.boardHint": {
+  "where": "kanban hint",
+  "max": 18,
+  "vars": []
+ },
+ "tf.cardTip": {
+  "where": "task card tooltip",
+  "max": 22,
+  "vars": [
+   "title"
+  ]
+ },
+ "tf.noComments": {
+  "where": "empty thread",
+  "max": 8,
+  "vars": []
+ },
+ "tf.kind.claim": {
+  "where": "comment kind badge",
+  "max": 4,
+  "vars": []
+ },
+ "tf.kind.submit": {
+  "where": "comment kind badge",
+  "max": 4,
+  "vars": []
+ },
+ "tf.kind.reject": {
+  "where": "comment kind badge",
+  "max": 4,
+  "vars": []
+ },
+ "tf.kind.approve": {
+  "where": "comment kind badge",
+  "max": 4,
+  "vars": []
+ },
+ "tf.dlg.submit": {
+  "where": "dialog title",
+  "max": 6,
+  "vars": []
+ },
+ "tf.dlg.pr": {
+  "where": "field label",
+  "max": 5,
+  "vars": []
+ },
+ "tf.dlg.prPh": {
+  "where": "field placeholder",
+  "max": 8,
+  "vars": []
+ },
+ "tf.dlg.note": {
+  "where": "field label",
+  "max": 4,
+  "vars": []
+ },
+ "tf.dlg.notePh": {
+  "where": "field placeholder",
+  "max": 16,
+  "vars": []
+ },
+ "tf.dlg.submitNote": {
+  "where": "dialog note",
+  "max": 34,
+  "vars": []
+ },
+ "tf.dlg.reject": {
+  "where": "dialog title",
+  "max": 6,
+  "vars": []
+ },
+ "tf.dlg.reason": {
+  "where": "field label",
+  "max": 4,
+  "vars": []
+ },
+ "tf.dlg.reasonPh": {
+  "where": "field placeholder",
+  "max": 10,
+  "vars": []
+ },
+ "tf.dlg.approve": {
+  "where": "dialog title",
+  "max": 6,
+  "vars": []
+ },
+ "tf.dlg.approveBody": {
+  "where": "dialog body",
+  "max": 50,
+  "vars": [
+   "name",
+   "task",
+   "issue"
+  ]
+ },
+ "tf.dlg.approveOk": {
+  "where": "dialog confirm",
+  "max": 12,
+  "vars": [
+   "name"
+  ]
+ },
+ "tf.dlg.meta": {
+  "where": "dialog title",
+  "max": 8,
+  "vars": []
+ },
+ "tf.dlg.type": {
+  "where": "field label",
+  "max": 4,
+  "vars": []
+ },
+ "tf.dlg.prio": {
+  "where": "field label",
+  "max": 4,
+  "vars": []
+ },
+ "tf.dlg.new": {
+  "where": "dialog title",
+  "max": 6,
+  "vars": []
+ },
+ "tf.dlg.title": {
+  "where": "field label",
+  "max": 4,
+  "vars": []
+ },
+ "tf.dlg.titlePh": {
+  "where": "field placeholder",
+  "max": 10,
+  "vars": []
+ },
+ "tf.dlg.desc": {
+  "where": "field label",
+  "max": 4,
+  "vars": []
+ },
+ "tf.dlg.descPh": {
+  "where": "field placeholder",
+  "max": 16,
+  "vars": []
+ },
+ "tf.dlg.run": {
+  "where": "dispatch dialog title",
+  "max": 8,
+  "vars": []
+ },
+ "tf.dlg.instructions": {
+  "where": "field label",
+  "max": 4,
+  "vars": []
+ },
+ "tf.dlg.instructionsPh": {
+  "where": "field placeholder",
+  "max": 37,
+  "vars": []
+ },
+ "tf.dlg.runNote": {
+  "where": "dispatch note",
+  "max": 80,
+  "vars": []
+ },
+ "tf.dlg.discard": {
+  "where": "dialog title",
+  "max": 8,
+  "vars": []
+ },
+ "tf.dlg.discardBody": {
+  "where": "dialog body",
+  "max": 30,
+  "vars": []
+ },
+ "tf.op.claim": {
+  "where": "op title",
+  "max": 30,
+  "vars": [
+   "task"
+  ]
+ },
+ "tf.op.unclaim": {
+  "where": "op title",
+  "max": 30,
+  "vars": [
+   "task"
+  ]
+ },
+ "tf.op.comment": {
+  "where": "op title",
+  "max": 30,
+  "vars": [
+   "task"
+  ]
+ },
+ "tf.op.submit": {
+  "where": "op title",
+  "max": 30,
+  "vars": [
+   "task"
+  ]
+ },
+ "tf.op.reject": {
+  "where": "op title",
+  "max": 30,
+  "vars": [
+   "task"
+  ]
+ },
+ "tf.op.approve": {
+  "where": "op title",
+  "max": 30,
+  "vars": [
+   "task"
+  ]
+ },
+ "tf.op.meta": {
+  "where": "op title",
+  "max": 30,
+  "vars": [
+   "task"
+  ]
+ },
+ "tf.op.new": {
+  "where": "op title",
+  "max": 20,
+  "vars": [
+   "module"
+  ]
+ },
+ "tf.op.run": {
+  "where": "op title",
+  "max": 30,
+  "vars": [
+   "runner",
+   "task"
+  ]
+ },
+ "tf.op.cancel": {
+  "where": "op title",
+  "max": 11,
+  "vars": []
+ },
+ "tf.op.push": {
+  "where": "op title",
+  "max": 12,
+  "vars": []
+ },
+ "tf.op.discard": {
+  "where": "op title",
+  "max": 10,
+  "vars": []
+ },
+ "tf.run.status.running": {
+  "where": "run status",
+  "max": 4,
+  "vars": []
+ },
+ "tf.run.status.succeeded": {
+  "where": "run status",
+  "max": 4,
+  "vars": []
+ },
+ "tf.run.status.failed": {
+  "where": "run status",
+  "max": 4,
+  "vars": []
+ },
+ "tf.run.status.cancelled": {
+  "where": "run status",
+  "max": 4,
+  "vars": []
+ },
+ "tf.run.openLog": {
+  "where": "drawer button",
+  "max": 6,
+  "vars": []
+ },
+ "tf.run.noRunners": {
+  "where": "dispatch empty",
+  "max": 50,
+  "vars": []
+ },
+ "tf.run.readOnly": {
+  "where": "runner badge",
+  "max": 3,
+  "vars": []
+ },
+ "tf.run.unavailable": {
+  "where": "runner warning",
+  "max": 10,
+  "vars": []
+ },
+ "tf.run.crumb": {
+  "where": "breadcrumb",
+  "max": 8,
+  "vars": []
+ },
+ "tf.run.stop": {
+  "where": "run tab button",
+  "max": 4,
+  "vars": []
+ },
+ "tf.run.push": {
+  "where": "run tab button",
+  "max": 7,
+  "vars": []
+ },
+ "tf.run.discard": {
+  "where": "run tab button",
+  "max": 6,
+  "vars": []
+ },
+ "tf.run.commits": {
+  "where": "run meta",
+  "max": 6,
+  "vars": [
+   "n"
+  ]
+ },
+ "tf.run.started": {
+  "where": "run meta prefix",
+  "max": 4,
+  "vars": []
+ },
+ "tf.run.autoSubmitted": {
+  "where": "banner after a successful run",
+  "max": 18,
+  "vars": []
+ },
+ "tf.run.noSubmit": {
+  "where": "banner",
+  "max": 36,
+  "vars": []
+ },
+ "tf.run.truncated": {
+  "where": "log prefix when truncated",
+  "max": 12,
+  "vars": []
+ },
+ "tf.run.runningTitle": {
+  "where": "team view sub heading",
+  "max": 4,
+  "vars": []
+ }
+}

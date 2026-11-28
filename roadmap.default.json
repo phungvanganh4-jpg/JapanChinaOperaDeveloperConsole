@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "note": "这是通用示例清单。请在你的项目仓库根目录提交自己的 roadmap.json，控制台会以 GitHub 上 origin/main 的版本为准。",
+  "groups": [
+    { "id": "example-feature", "name": "示例分组", "path": "src/", "description": "示例：主要功能模块" },
+    { "id": "example-infra", "name": "示例工程", "path": "tools/", "description": "示例：构建脚本与测试" }
+  ],
+  "modules": [
+    {
+      "id": "example-module-a", "group": "example-feature", "name": "示例模块 A", "regions": [],
+      "description": "示例模块，请替换为你自己的模块",
+      "paths": ["src/a/**"],
+      "tasks": [
+        { "id": "design", "title": "示例任务：设计", "status": "done" },
+        { "id": "build", "title": "示例任务：实现", "status": "doing" }
+      ]
+    },
+    {
+      "id": "example-module-b", "group": "example-feature", "name": "示例模块 B", "regions": [],
+      "description": "示例模块，尚未开始",
+      "paths": ["src/b/**"],
+      "tasks": [
+        { "id": "design", "title": "示例任务：设计", "status": "todo" }
+      ]
+    },
+    {
+      "id": "example-tooling", "group": "example-infra", "name": "示例工具链", "regions": [],
+      "description": "示例模块：构建与自动化测试",
+      "paths": ["tools/**"],
+      "tasks": [
+        { "id": "ci", "title": "示例任务：自动化验证", "status": "todo" },
+        { "id": "docs", "title": "示例任务：文档", "status": "review" }
+      ]
+    }
+  ]
+}

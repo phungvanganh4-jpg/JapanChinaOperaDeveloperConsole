@@ -1,0 +1,36 @@
+[
+  {
+    "id": "democore:workshop",
+    "title": "工坊",
+    "icon": "democore:copper_lantern",
+    "items": [
+      "democore:copper_lantern",
+      "democore:jam_jar",
+      "democore:windmill",
+      "democore:seed_pouch"
+    ],
+    "kind": "mod",
+    "source": "demo-core/src/main/java/com/example/democore/DemoCore.java"
+  },
+  {
+    "id": "demomobs:creatures",
+    "title": "生物",
+    "icon": "demomobs:scarecrow_spawn_egg",
+    "items": [
+      "demomobs:scarecrow_spawn_egg",
+      "demomobs:postman_spawn_egg"
+    ],
+    "kind": "mod",
+    "source": "demo-mobs/src/main/java/com/example/demomobs/DemoMobs.java"
+  },
+  {
+    "id": "minecraft:food_and_drinks",
+    "title": "食物与饮品",
+    "icon": "minecraft:golden_apple",
+    "items": [
+      "democore:jam_jar"
+    ],
+    "kind": "vanilla-inject",
+    "source": "demo-core/src/main/java/com/example/democore/DemoCore.java#addToCreativeTab"
+  }
+]

@@ -1,0 +1,7 @@
+.secrets/
+.state/
+.cache/
+__pycache__/
+tests/sbx/
+local.json
+tests/

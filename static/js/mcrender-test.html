@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Minecraft model viewer</title>
+<style>
+  :root { color-scheme: dark; font: 15px/1.5 "Segoe UI", sans-serif; background: #151617; color: #eee; }
+  body { max-width: 640px; margin: 2rem auto; padding: 0 1rem; }
+  h1 { margin: 0 0 1rem; font-size: 1.4rem; }
+  canvas { display: block; width: 100%; aspect-ratio: 4/3; height: auto; outline: 1px solid #45484a; }
+  fieldset { border: 0; margin: 1rem 0 0; padding: 0; }
+  legend { color: #c0c4c6; margin-bottom: .35rem; padding: 0; }
+  button { margin: 0 .3rem .35rem 0; padding: .3rem .6rem; cursor: pointer; }
+  button[aria-pressed="true"] { color: white; background: #405f54; }
+  output { color: #ffacac; }
+</style>
+<h1>Minecraft model viewer</h1>
+<canvas width="640" height="480" aria-label="Interactive Minecraft model"></canvas>
+<fieldset id="fixtures"><legend>Fixture</legend></fieldset>
+<fieldset id="views"><legend>View</legend></fieldset>
+<output id="error" role="alert"></output>
+<p><a href="../perf-test.html">Run the icon and viewer benchmark</a></p>
+<script type="module">
+  import {createViewer} from './mcrender.js';
+
+  const viewer = createViewer(document.querySelector('canvas'));
+  const models = {
+    copper_lantern: 'democore:block/copper_lantern',
+    windmill: 'democore:block/windmill',
+    windmill_sail: 'democore:block/windmill_sail',
+    jam_jar: 'democore:item/jam_jar'
+  };
+  const views = ['iso', 'gui', 'front', 'side', 'top'];
+  const stem = id => id.replace(/[:/]/g, '_');
+  const query = new URLSearchParams(location.search);
+  const error = document.querySelector('#error');
+  const overlay = 'blockstate-windmill', entity = 'scarecrow';
+  const labels = {[overlay]: 'Windmill · spinning=true', [entity]: 'Scarecrow (skin)'};
+  const trees = ['entity-player', 'entity-zombie', 'entity-pig', 'entity-creeper', 'entity-postman'];
+  const skin = '_fixtures/tex/democore_entity_scarecrow.png';
+  const names = [...Object.keys(models), overlay, entity, ...trees];
+  function fixtureName(value) {
+    if (!value) return 'copper_lantern';
+    const key = value.replace(/^.*\//, '').replace(/^model-/, '').replace(/\.(json|png)$/, '');
+    if (['entity', 'democore_entity_scarecrow'].includes(key)) return entity;
+    if (['spinning=true', 'windmill+sail', 'windmill sail', 'windmill_sail_state'].includes(key)) return overlay;
+    return names.find(name => name === key || (models[name] && stem(models[name]) === key)) || 'copper_lantern';
+  }
+  function buttons(container, values, selected, activate) {
+    for (const value of values) {
+      const b = document.createElement('button');
+      b.textContent = labels[value] || value.replaceAll('_', ' ');
+      b.setAttribute('aria-pressed', value === selected);
+      b.onclick = () => {
+        for (const peer of container.querySelectorAll('button')) peer.setAttribute('aria-pressed', peer === b);
+        activate(value);
+      };
+      container.append(b);
+    }
+  }
+  const exists = new Map();
+  async function json(file) {
+    const response = await fetch('_fixtures/' + file + '.json');
+    if (!response.ok) throw Error(file + ' (' + response.status + ')');
+    return response.json();
+  }
+  async function loadModel(id) {
+    const model = await json('model-' + stem(id));
+    await Promise.all(Object.entries(model.textures).map(async ([id, texture]) => {
+      const url = '_fixtures/tex/' + stem(id) + '.png';
+      if (!exists.has(url)) exists.set(url, fetch(url, {method: 'HEAD'}).then(r => r.ok));
+      texture.url = await exists.get(url) ? url : null;
+    }));
+    return model;
+  }
+  let request = 0;
+  async function show(name) {
+    const ticket = ++request;
+    document.title = 'Loading fixture';
+    error.textContent = '';
+    try {
+      if (name === entity) {
+        await viewer.showEntity(skin, {layout: 'humanoid'});
+      } else if (trees.includes(name)) {
+        const tree = await json(name);
+        if (ticket !== request) return;
+        await viewer.showEntityModel(tree, ['entity-player', 'entity-zombie', 'entity-postman'].includes(name) ? skin : null);
+      } else {
+        let ids = [models[name]];
+        if (name === overlay) {
+          const state = await json(overlay);
+          ids = state.variants.find(v => v.name === 'spinning=true').models;
+        }
+        const resolved = await Promise.all(ids.map(loadModel));
+        if (ticket !== request) return;
+        await viewer.showModels(resolved);
+      }
+      if (ticket === request) document.title = 'ready';
+    } catch (e) {
+      if (ticket === request) { error.textContent = e.message; document.title = 'Fixture error'; }
+    }
+  }
+  const fixture = fixtureName(query.get('fixture'));
+  const view = views.includes(query.get('view')) ? query.get('view') : 'iso';
+  buttons(document.querySelector('#fixtures'), names, fixture, show);
+  buttons(document.querySelector('#views'), views, view, name => viewer.setView(name));
+  viewer.setView(view);
+  await show(fixture);
+</script>
+</html>

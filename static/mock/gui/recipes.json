@@ -1,0 +1,197 @@
+[
+  {
+    "id": "democore:copper_lantern",
+    "path": "demo-core/src/main/resources/data/democore/recipe/copper_lantern.json",
+    "type": "minecraft:crafting_shaped",
+    "shaped": {
+      "width": 3,
+      "height": 3,
+      "grid": [
+        {
+          "items": [
+            "minecraft:iron_nugget"
+          ],
+          "tag": null
+        },
+        {
+          "items": [
+            "minecraft:iron_nugget"
+          ],
+          "tag": null
+        },
+        {
+          "items": [
+            "minecraft:iron_nugget"
+          ],
+          "tag": null
+        },
+        {
+          "items": [
+            "minecraft:copper_ingot"
+          ],
+          "tag": null
+        },
+        {
+          "items": [
+            "minecraft:torch"
+          ],
+          "tag": null
+        },
+        {
+          "items": [
+            "minecraft:copper_ingot"
+          ],
+          "tag": null
+        },
+        {
+          "items": [
+            "minecraft:copper_ingot"
+          ],
+          "tag": null
+        },
+        {
+          "items": [
+            "minecraft:copper_ingot"
+          ],
+          "tag": null
+        },
+        {
+          "items": [
+            "minecraft:copper_ingot"
+          ],
+          "tag": null
+        }
+      ]
+    },
+    "ingredients": [],
+    "result": {
+      "id": "democore:copper_lantern",
+      "count": 1
+    },
+    "cookingTime": null,
+    "experience": null,
+    "special": false,
+    "description": null,
+    "modules": [
+      "copper-lantern"
+    ],
+    "changed": false
+  },
+  {
+    "id": "democore:jam_jar",
+    "path": "demo-core/src/main/resources/data/democore/recipe/jam_jar.json",
+    "type": "minecraft:crafting_shapeless",
+    "shaped": null,
+    "ingredients": [
+      {
+        "items": [
+          "minecraft:glass_bottle"
+        ],
+        "tag": null
+      },
+      {
+        "items": [
+          "minecraft:sweet_berries"
+        ],
+        "tag": null
+      },
+      {
+        "items": [
+          "minecraft:sugar"
+        ],
+        "tag": null
+      }
+    ],
+    "result": {
+      "id": "democore:jam_jar",
+      "count": 2
+    },
+    "cookingTime": null,
+    "experience": null,
+    "special": false,
+    "description": null,
+    "modules": [
+      "jam-jar"
+    ],
+    "changed": true
+  },
+  {
+    "id": "democore:pickling",
+    "path": "demo-core/src/main/resources/data/democore/recipe/pickling.json",
+    "type": "democore:pickling",
+    "shaped": null,
+    "ingredients": [],
+    "result": null,
+    "cookingTime": null,
+    "experience": null,
+    "special": true,
+    "description": "在合成格里放入一个果酱罐，再放入任意一种蔬菜，顺序任意。腌制品由自定义序列化器动态生成，请手动摆放这个配方。",
+    "modules": [
+      "jam-jar"
+    ],
+    "changed": false
+  },
+  {
+    "id": "mock:fixture/shapeless_tag_cycle",
+    "path": "(fixture: tests shapeless marker, tag cycling and the count label)",
+    "type": "minecraft:crafting_shapeless",
+    "shaped": null,
+    "ingredients": [
+      {
+        "items": [
+          "democore:copper_lantern",
+          "democore:windmill",
+          "democore:seed_pouch"
+        ],
+        "tag": "democore:workshop_items"
+      },
+      {
+        "items": [
+          "democore:jam_jar"
+        ],
+        "tag": null
+      },
+      {
+        "items": [
+          "minecraft:sugar"
+        ],
+        "tag": null
+      }
+    ],
+    "result": {
+      "id": "democore:jam_jar",
+      "count": 16
+    },
+    "cookingTime": null,
+    "experience": null,
+    "special": false,
+    "description": null,
+    "modules": [],
+    "changed": false
+  },
+  {
+    "id": "mock:fixture/smelting_copper",
+    "path": "(fixture: vanilla furnace layout - flame, fuel slot, progress arrow, XP)",
+    "type": "minecraft:smelting",
+    "shaped": null,
+    "ingredients": [
+      {
+        "items": [
+          "minecraft:raw_copper",
+          "minecraft:copper_ore"
+        ],
+        "tag": "democore:smeltable_copper"
+      }
+    ],
+    "result": {
+      "id": "minecraft:copper_ingot",
+      "count": 1
+    },
+    "cookingTime": 200,
+    "experience": 0.7,
+    "special": false,
+    "description": null,
+    "modules": [],
+    "changed": false
+  }
+]

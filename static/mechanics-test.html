@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>玩法机制 test</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="css/mechanics.css">
+<style>
+  #mount { height: 100vh; }
+  #log { position: fixed; right: 14px; bottom: 12px; z-index: 50; max-width: 520px; padding: 6px 10px; border-radius: 4px;
+         background: #04395e; color: #e7e7e7; font: 12px/1.5 var(--mono); box-shadow: var(--shadow); opacity: 0; transition: opacity .2s; pointer-events: none; }
+  #log.on { opacity: 1; }
+  #error { position: fixed; left: 14px; bottom: 12px; z-index: 60; color: #ff9a9a; white-space: pre-wrap; font: 12px/1.5 var(--mono); }
+  #error:empty { display: none; }
+</style>
+<div id="mount"></div>
+<div id="log" role="status"></div>
+<output id="error" role="alert"></output>
+<script type="module">
+  // ?section=生物|mobs  ?q=种子  ?collapsed=1  ?selftest=1 (checks that update() keeps scroll, search and filter)
+  import { renderMechanics } from "./js/mechanics-view.js";
+  const q = new URLSearchParams(location.search);
+  const errBox = document.getElementById("error");
+  const fail = (e) => { errBox.textContent += (e && e.stack || e) + "\n"; };
+  addEventListener("error", (e) => fail(e.error || e.message));
+  addEventListener("unhandledrejection", (e) => fail(e.reason));
+
+  const ICONS = {   // fictional DemoPack sprites; everything else (vanilla ids) shows the missing-texture checker
+    "democore:copper_lantern": "gui/copper_lantern.png", "democore:windmill": "gui/windmill_sail.png",
+    "democore:jam_jar": "tex/democore/item/jam_jar.png", "democore:seed_pouch": "tex/democore/item/seed_pouch.png",
+    "democore:toasted_seeds": "tex/democore/item/toasted_seeds.png", "demomobs:letter": "tex/demomobs/item/letter.png",
+    "minecraft:glass_bottle": "gui/glass_bottle.png", "minecraft:sweet_berries": "gui/sweet_berries.png",
+  };
+  const NAMES = {
+    "democore:jam_toast": "果酱吐司", "minecraft:wheat": "小麦", "minecraft:stick": "木棍", "minecraft:carved_pumpkin": "雕刻过的南瓜",
+    "minecraft:paper": "纸", "minecraft:emerald": "绿宝石", "minecraft:bread": "面包", "minecraft:wheat_seeds": "小麦种子",
+    "minecraft:beetroot_seeds": "甜菜种子", "minecraft:melon_seeds": "西瓜种子", "minecraft:pumpkin_seeds": "南瓜种子",
+    "minecraft:oak_fence": "橡木栅栏", "minecraft:spruce_fence": "云杉木栅栏", "minecraft:birch_fence": "白桦木栅栏",
+    "minecraft:nether_brick_fence": "下界砖栅栏", "minecraft:chain": "锁链", "minecraft:iron_bars": "铁栏杆",
+    "minecraft:farmland": "耕地", "minecraft:glass_bottle": "玻璃瓶", "minecraft:rabbit": "兔子", "minecraft:chicken": "鸡", "minecraft:parrot": "鹦鹉",
+  };
+  const image = (url) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = url; });
+  const log = document.getElementById("log");
+  let logTimer = 0;
+  const show = (msg) => { log.textContent = msg; log.classList.add("on"); clearTimeout(logTimer); logTimer = setTimeout(() => log.classList.remove("on"), 2500); console.log(msg); };
+
+  try {
+    const [mech, items] = await Promise.all([
+      fetch("mock/mechanics.json").then((r) => r.json()),
+      fetch("mock/mc/items.json").then((r) => r.json()).catch(() => []),
+    ]);
+    for (const it of items) if (it && it.id && it.name && !NAMES[it.id]) NAMES[it.id] = it.name;
+    const ctx = {
+      t: (key) => key,   // like the app's t() with no strings.js entry yet: returns the key, so the built-in fallbacks are used
+      itemIcon: (id) => (ICONS[id] ? image("mock/" + ICONS[id]) : Promise.resolve(null)),
+      itemName: (id) => NAMES[id] || id,
+      openFile: (path, line) => show(`openFile("${path}", ${line})`),
+      openEntity: (id) => show(`openEntity("${id}")`),
+      openRecipe: (id) => show(`openRecipe("${id}")`),
+    };
+    const view = renderMechanics(document.getElementById("mount"), mech, ctx, { section: q.get("section") || null });
+    window.__mx = { view, mech };
+    if (q.get("q")) {
+      const input = document.querySelector(".mx-search-in");
+      input.value = q.get("q"); input.dispatchEvent(new Event("input"));
+    }
+    if (q.get("collapsed")) for (const b of document.querySelectorAll(".mx-tag-head")) b.click();   // collapsed tag rows show an icon strip
+    if (q.get("selftest")) {
+      const root = view.root, input = root.querySelector(".mx-search-in"), sel = root.querySelector(".mx-select");
+      sel.value = "ns:democore"; sel.dispatchEvent(new Event("change"));
+      root.scrollTop = 300;
+      const before = root.scrollTop;
+      const next = structuredClone(mech);
+      next.configs[0].default = "0.25";
+      view.update(next);
+      const ok = root.scrollTop === before && sel.value === "ns:democore" && input === root.querySelector(".mx-search-in")
+        && root.querySelector(".mx-val").textContent === "0.25";
+      errBox.textContent += `selftest ${ok ? "PASS" : "FAIL"}: scrollTop ${before}→${root.scrollTop}, filter=${sel.value}\n`;
+    }
+  } catch (e) { fail(e); }
+</script>
+</html>

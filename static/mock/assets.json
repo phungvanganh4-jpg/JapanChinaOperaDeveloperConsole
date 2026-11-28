@@ -1,0 +1,330 @@
+{
+ "textures": [
+  {
+   "id": "democore:block/copper_lantern",
+   "path": "demo-core/src/main/resources/assets/democore/textures/block/copper_lantern.png",
+   "namespace": "democore",
+   "category": "block",
+   "width": 16,
+   "height": 16,
+   "animated": false,
+   "modules": [
+    "copper-lantern"
+   ],
+   "changed": false,
+   "usedBy": [
+    "democore:block/copper_lantern",
+    "democore:block/copper_lantern_hanging"
+   ]
+  },
+  {
+   "id": "democore:block/windmill_frame",
+   "path": "demo-core/src/main/resources/assets/democore/textures/block/windmill_frame.png",
+   "namespace": "democore",
+   "category": "block",
+   "width": 16,
+   "height": 16,
+   "animated": false,
+   "modules": [
+    "windmill"
+   ],
+   "changed": false,
+   "usedBy": [
+    "democore:block/windmill_base",
+    "democore:block/windmill_sails"
+   ]
+  },
+  {
+   "id": "democore:block/windmill_sail",
+   "path": "demo-core/src/main/resources/assets/democore/textures/block/windmill_sail.png",
+   "namespace": "democore",
+   "category": "block",
+   "width": 16,
+   "height": 64,
+   "animated": true,
+   "modules": [
+    "windmill"
+   ],
+   "changed": true,
+   "usedBy": [
+    "democore:block/windmill_sails"
+   ]
+  },
+  {
+   "id": "democore:gui/container/seed_pouch",
+   "path": "demo-core/src/main/resources/assets/democore/textures/gui/container/seed_pouch.png",
+   "namespace": "democore",
+   "category": "gui",
+   "width": 256,
+   "height": 256,
+   "animated": false,
+   "modules": [
+    "seed-pouch"
+   ],
+   "changed": true,
+   "usedBy": []
+  },
+  {
+   "id": "democore:item/jam_jar",
+   "path": "demo-core/src/main/resources/assets/democore/textures/item/jam_jar.png",
+   "namespace": "democore",
+   "category": "item",
+   "width": 16,
+   "height": 16,
+   "animated": false,
+   "modules": [
+    "jam-jar"
+   ],
+   "changed": true,
+   "usedBy": [
+    "democore:item/jam_jar"
+   ]
+  },
+  {
+   "id": "democore:item/seed_pouch",
+   "path": "demo-core/src/main/resources/assets/democore/textures/item/seed_pouch.png",
+   "namespace": "democore",
+   "category": "item",
+   "width": 16,
+   "height": 16,
+   "animated": false,
+   "modules": [
+    "seed-pouch"
+   ],
+   "changed": false,
+   "usedBy": [
+    "democore:item/seed_pouch"
+   ]
+  },
+  {
+   "id": "democore:item/toasted_seeds",
+   "path": "demo-core/src/main/resources/assets/democore/textures/item/toasted_seeds.png",
+   "namespace": "democore",
+   "category": "item",
+   "width": 16,
+   "height": 16,
+   "animated": false,
+   "modules": [],
+   "changed": false,
+   "usedBy": [
+    "democore:item/toasted_seeds"
+   ]
+  },
+  {
+   "id": "demomobs:entity/postman",
+   "path": "demo-mobs/src/main/resources/assets/demomobs/textures/entity/postman.png",
+   "namespace": "demomobs",
+   "category": "entity",
+   "width": 64,
+   "height": 64,
+   "animated": false,
+   "modules": [
+    "postman"
+   ],
+   "changed": false,
+   "usedBy": []
+  },
+  {
+   "id": "demomobs:entity/scarecrow",
+   "path": "demo-mobs/src/main/resources/assets/demomobs/textures/entity/scarecrow.png",
+   "namespace": "demomobs",
+   "category": "entity",
+   "width": 64,
+   "height": 64,
+   "animated": false,
+   "modules": [
+    "scarecrow"
+   ],
+   "changed": false,
+   "usedBy": []
+  },
+  {
+   "id": "demomobs:item/letter",
+   "path": "demo-mobs/src/main/resources/assets/demomobs/textures/item/letter.png",
+   "namespace": "demomobs",
+   "category": "item",
+   "width": 16,
+   "height": 16,
+   "animated": false,
+   "modules": [],
+   "changed": false,
+   "usedBy": [
+    "demomobs:item/letter"
+   ]
+  }
+ ],
+ "models": [
+  {
+   "id": "democore:block/copper_lantern",
+   "path": "demo-core/src/main/resources/assets/democore/models/block/copper_lantern.json",
+   "category": "block",
+   "parent": "minecraft:block/block",
+   "modules": [
+    "copper-lantern"
+   ],
+   "changed": false
+  },
+  {
+   "id": "democore:block/copper_lantern_hanging",
+   "path": "demo-core/src/main/resources/assets/democore/models/block/copper_lantern_hanging.json",
+   "category": "block",
+   "parent": "minecraft:block/block",
+   "modules": [
+    "copper-lantern"
+   ],
+   "changed": false
+  },
+  {
+   "id": "democore:block/windmill_base",
+   "path": "demo-core/src/main/resources/assets/democore/models/block/windmill_base.json",
+   "category": "block",
+   "parent": null,
+   "modules": [
+    "windmill"
+   ],
+   "changed": false
+  },
+  {
+   "id": "democore:block/windmill_sails",
+   "path": "demo-core/src/main/resources/assets/democore/models/block/windmill_sails.json",
+   "category": "block",
+   "parent": null,
+   "modules": [
+    "windmill"
+   ],
+   "changed": false
+  },
+  {
+   "id": "democore:item/jam_jar",
+   "path": "demo-core/src/main/resources/assets/democore/models/item/jam_jar.json",
+   "category": "item",
+   "parent": "minecraft:item/generated",
+   "modules": [
+    "jam-jar"
+   ],
+   "changed": false
+  },
+  {
+   "id": "democore:item/seed_pouch",
+   "path": "demo-core/src/main/resources/assets/democore/models/item/seed_pouch.json",
+   "category": "item",
+   "parent": "minecraft:item/generated",
+   "modules": [
+    "seed-pouch"
+   ],
+   "changed": false
+  },
+  {
+   "id": "democore:item/toasted_seeds",
+   "path": "demo-core/src/main/resources/assets/democore/models/item/toasted_seeds.json",
+   "category": "item",
+   "parent": "minecraft:item/generated",
+   "modules": [],
+   "changed": false
+  },
+  {
+   "id": "demomobs:item/letter",
+   "path": "demo-mobs/src/main/resources/assets/demomobs/models/item/letter.json",
+   "category": "item",
+   "parent": "minecraft:item/generated",
+   "modules": [],
+   "changed": false
+  }
+ ],
+ "items": [
+  {
+   "id": "democore:copper_lantern",
+   "path": "demo-core/src/main/resources/assets/democore/items/copper_lantern.json",
+   "model": "democore:block/copper_lantern",
+   "modules": [
+    "copper-lantern"
+   ],
+   "changed": false
+  },
+  {
+   "id": "democore:jam_jar",
+   "path": "demo-core/src/main/resources/assets/democore/items/jam_jar.json",
+   "model": "democore:item/jam_jar",
+   "modules": [
+    "jam-jar"
+   ],
+   "changed": false
+  },
+  {
+   "id": "democore:seed_pouch",
+   "path": "demo-core/src/main/resources/assets/democore/items/seed_pouch.json",
+   "model": "democore:item/seed_pouch",
+   "modules": [
+    "seed-pouch"
+   ],
+   "changed": false
+  },
+  {
+   "id": "democore:toasted_seeds",
+   "path": "demo-core/src/main/resources/assets/democore/items/toasted_seeds.json",
+   "model": "democore:item/toasted_seeds",
+   "modules": [],
+   "changed": false
+  },
+  {
+   "id": "demomobs:letter",
+   "path": "demo-mobs/src/main/resources/assets/demomobs/items/letter.json",
+   "model": "demomobs:item/letter",
+   "modules": [],
+   "changed": false
+  }
+ ],
+ "blockstates": [
+  {
+   "id": "democore:copper_lantern",
+   "path": "demo-core/src/main/resources/assets/democore/blockstates/copper_lantern.json",
+   "variants": [
+    {
+     "name": "hanging=false",
+     "models": [
+      "democore:block/copper_lantern"
+     ]
+    },
+    {
+     "name": "hanging=true",
+     "models": [
+      "democore:block/copper_lantern_hanging"
+     ]
+    }
+   ],
+   "modules": [
+    "copper-lantern"
+   ],
+   "changed": false
+  },
+  {
+   "id": "democore:windmill",
+   "path": "demo-core/src/main/resources/assets/democore/blockstates/windmill.json",
+   "variants": [
+    {
+     "name": "powered=false",
+     "models": [
+      "democore:block/windmill_base"
+     ]
+    },
+    {
+     "name": "powered=true",
+     "models": [
+      "democore:block/windmill_base",
+      "democore:block/windmill_sails"
+     ]
+    }
+   ],
+   "modules": [
+    "windmill"
+   ],
+   "changed": false
+  }
+ ],
+ "vanilla": {
+  "available": false,
+  "source": null,
+  "version": "26.3",
+  "downloadable": true
+ }
+}

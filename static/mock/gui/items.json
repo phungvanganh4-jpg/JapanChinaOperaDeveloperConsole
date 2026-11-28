@@ -1,0 +1,111 @@
+[
+  {
+    "id": "democore:copper_lantern",
+    "name": "铜灯笼",
+    "nameEn": "Copper Lantern",
+    "model": "democore:block/copper_lantern",
+    "icon": {
+      "kind": "model",
+      "model": "democore:block/copper_lantern"
+    },
+    "tabs": [
+      "democore:workshop",
+      "minecraft:functional_blocks"
+    ],
+    "modules": [
+      "copper-lantern"
+    ]
+  },
+  {
+    "id": "democore:jam_jar",
+    "name": "果酱罐",
+    "nameEn": "Jam Jar",
+    "model": "democore:item/jam_jar",
+    "icon": {
+      "kind": "generated",
+      "layers": [
+        "democore:item/jam_jar"
+      ]
+    },
+    "tabs": [
+      "democore:workshop",
+      "minecraft:food_and_drinks"
+    ],
+    "modules": [
+      "jam-jar"
+    ]
+  },
+  {
+    "id": "democore:windmill",
+    "name": "风车",
+    "nameEn": "Windmill",
+    "model": "democore:block/windmill",
+    "icon": {
+      "kind": "model",
+      "model": "democore:block/windmill"
+    },
+    "tabs": [
+      "democore:workshop",
+      "minecraft:functional_blocks"
+    ],
+    "modules": [
+      "windmill"
+    ]
+  },
+  {
+    "id": "democore:seed_pouch",
+    "name": "种子袋",
+    "nameEn": "Seed Pouch",
+    "model": "democore:item/seed_pouch",
+    "icon": {
+      "kind": "generated",
+      "layers": [
+        "democore:item/seed_pouch"
+      ]
+    },
+    "tabs": [
+      "democore:workshop"
+    ],
+    "modules": [
+      "seed-pouch"
+    ]
+  },
+  {
+    "id": "demomobs:scarecrow_spawn_egg",
+    "name": "稻草人刷怪蛋",
+    "nameEn": null,
+    "model": "demomobs:item/scarecrow_spawn_egg",
+    "icon": {
+      "kind": "generated",
+      "layers": [
+        "demomobs:item/scarecrow_spawn_egg"
+      ]
+    },
+    "tabs": [
+      "demomobs:creatures",
+      "minecraft:spawn_eggs"
+    ],
+    "modules": [
+      "scarecrow"
+    ]
+  },
+  {
+    "id": "demomobs:postman_spawn_egg",
+    "name": "邮差刷怪蛋",
+    "nameEn": null,
+    "model": "demomobs:item/postman_spawn_egg",
+    "icon": {
+      "kind": "generated",
+      "layers": [
+        "demomobs:item/postman_spawn_egg"
+      ]
+    },
+    "tabs": [
+      "demomobs:creatures",
+      "minecraft:spawn_eggs"
+    ],
+    "modules": [
+      "postman"
+    ]
+  }
+]

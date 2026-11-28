@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工程视图测试</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="css/graph.css">
+<style>
+  html, body { height: 100%; margin: 0; background: var(--bg-editor, #1f1f1f); }
+  #host { height: 100vh; }
+  #log { position: fixed; right: 12px; bottom: 12px; z-index: 50; max-width: 420px; padding: 6px 10px; border-radius: 6px;
+         background: #252526; border: 1px solid #454545; color: #ccc; font: 12px/1.5 Consolas, monospace; white-space: pre-wrap; }
+  #log:empty { display: none; }
+</style>
+</head>
+<body>
+<div id="host"></div>
+<div id="log"></div>
+<script type="module">
+// Standalone harness for js/graph-view.js. Query options:
+//   ?filter=demo-mobs[,infra]   initial group filter      ?merged=0 / ?stale=0   hide merged / stale branches
+//   ?stress=16                  add N synthetic active lanes (layout stress test)
+//   ?update=1                   call update() with a new commit + branch after 500 ms (flash highlight)
+//   ?scrollx=200 / ?scrolly=600 initial scroll offsets (sticky trunk check)
+import { renderProjectGraph } from "./js/graph-view.js";
+
+const q = new URLSearchParams(location.search);
+const people = {
+  "alice-dev": { key: "alice-dev", display: "Alice", kind: "human", color: "#4fc1ff", avatar: null },
+  "bob-dev":   { key: "bob-dev",   display: "Bob",   kind: "human", color: "#c586c0", avatar: null },
+  "carol-dev": { key: "carol-dev", display: "Carol", kind: "human", color: "#4ec9b0", avatar: null },
+  codex:  { key: "codex",  display: "Codex",  kind: "agent", color: "#dcdcaa", engine: "Codex CLI" },
+  claude: { key: "claude", display: "Claude", kind: "agent", color: "#ce9178", engine: "Claude Code" },
+  astra:  { key: "astra",  display: "astra",  kind: "agent", color: "#f48771", engine: "Codex CLI" },
+  neon:   { key: "neon",   display: "neon",   kind: "agent", color: "#b5cea8", engine: "Antigravity CLI" },
+  opus:   { key: "opus",   display: "opus",   kind: "agent", color: "#d7ba7d", engine: "Claude Code" },
+};
+const NOW = Date.parse("2026-11-28T06:00:00Z");
+const logs = [];
+const log = (s) => { logs.push(s); document.getElementById("log").textContent = logs.slice(-8).join("\n"); };
+
+function fakeSha(str) {
+  let h = 0x811c9dc5, out = "";
+  for (let r = 0; r < 5; r++) {
+    for (const ch of str + "#" + r) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }
+    out += h.toString(16).padStart(8, "0");
+  }
+  return out;
+}
+const isoAt = (t) => new Date(t).toISOString().replace(/\.\d+Z$/, "Z");
+
+function addStress(g, n) {
+  const groups = ["demo-core", "demo-mobs", "infra"];
+  const mods = { "demo-core": ["windmill", "jam-jar", "seed-pouch", "copper-lantern"], "demo-mobs": ["postman", "scarecrow"], infra: ["ci"] };
+  const humans = ["alice-dev", "bob-dev", "carol-dev"];
+  const agentsOf = { "alice-dev": ["claude", "opus"], "bob-dev": ["codex", "astra"], "carol-dev": ["neon"] };
+  const tasks = ["doing", "review", "blocked", "todo"], cis = ["success", "failure", "pending", null];
+  for (let i = 0; i < n; i++) {
+    const base = g.main[2 + ((i * 5) % 26)];
+    const who = humans[i % 3], agent = agentsOf[who][i % agentsOf[who].length];
+    const grp = groups[i % 3], mod = mods[grp][i % mods[grp].length];
+    const gs = i % 4 === 1 ? [grp, groups[(i + 1) % 3]] : [grp];
+    const t0 = Date.parse(base.date), t1 = Date.parse(g.main[0].date) - (i % 6) * 3.5 * 3600e3 - i * 600e3;
+    const k = 1 + (i % 3), name = `${who}/${mod}/s${i + 1}`;
+    const commits = [];
+    let parent = base.sha;
+    for (let j = 1; j <= k; j++) {
+      const sha = fakeSha(name + j), t = t0 + ((t1 - t0) * j) / (k + 0.2);
+      commits.unshift({ sha, short: sha.slice(0, 7), subject: `压力测试 ${i + 1}-${j}：${mod} 调整`, date: isoAt(t), person: who, agent: j % 2 ? agent : null,
+                        groups: gs, modules: [mod], parents: [parent], isMerge: false, mergedBranch: null, mergedPr: null });
+      parent = sha;
+    }
+    g.branches.push({ name, sha: parent, base: base.sha, baseDate: base.date, mergedAt: null, mergeSha: null,
+      ahead: k, behind: g.main.indexOf(base), state: "active", person: who, agent, agents: [agent], groups: gs, modules: [mod], commits,
+      pr: i % 3 === 2 ? null : { number: 20 + i, url: "#", state: "open", ci: cis[i % 4] },
+      task: { moduleId: mod, taskId: "s" + (i + 1), status: tasks[i % 4] },
+      run: i % 5 === 0 ? { runId: "run-s" + i, moduleId: mod, taskId: "s" + (i + 1), runner: agent, status: "running", branch: name,
+                           worktree: "", startedAt: isoAt(NOW - 1800e3), endedAt: null, commits: 0 } : null });
+  }
+}
+
+function withNews(g) {
+  const n = structuredClone(g);
+  const head = n.main[0], sha = fakeSha("new-main"), bsha = fakeSha("new-branch");
+  n.main.unshift({ sha, short: sha.slice(0, 7), subject: "铜灯笼：调整亮度曲线", date: isoAt(NOW - 300e3), person: "alice-dev", agent: "claude",
+                   groups: ["demo-core"], modules: ["copper-lantern"], parents: [head.sha], isMerge: false, mergedBranch: null, mergedPr: null });
+  n.branches.push({ name: "carol-dev/scarecrow/ai", sha: bsha, base: head.sha, baseDate: head.date, mergedAt: null, mergeSha: null, ahead: 1, behind: 1,
+    state: "active", person: "carol-dev", agent: "neon", agents: ["neon"], groups: ["demo-mobs"], modules: ["scarecrow"],
+    commits: [{ sha: bsha, short: bsha.slice(0, 7), subject: "稻草人：驱鸟 AI 状态机", date: isoAt(NOW - 900e3), person: "carol-dev", agent: "neon",
+                groups: ["demo-mobs"], modules: ["scarecrow"], parents: [head.sha], isMerge: false, mergedBranch: null, mergedPr: null }],
+    pr: null, task: { moduleId: "scarecrow", taskId: "ai", status: "doing" }, run: null });
+  return n;
+}
+
+function addEdges(g) {   // ?edge=1: data the real backend can send (null owner, no groups, base/merge outside the window, empty branch)
+  const old = fakeSha("old-base"), c1 = fakeSha("e1"), c2 = fakeSha("e2");
+  const mk = (sha, subject, date, parent) => ({ sha, short: sha.slice(0, 7), subject, date, person: null, agent: "codex", groups: [], modules: [],
+                                                parents: [parent], isMerge: false, mergedBranch: null, mergedPr: null });
+  g.branches.push(
+    { name: "codex/experiment", sha: c2, base: old, baseDate: "2026-11-01T00:00:00Z", mergedAt: null, mergeSha: null, ahead: 2, behind: 55,
+      state: "active", person: null, agent: "codex", agents: ["codex"], groups: [], modules: [],
+      commits: [mk(c2, "实验：批量重命名", "2026-11-12T01:00:00Z", c1), mk(c1, "实验：脚本草稿", "2026-11-11T08:00:00Z", old)],
+      pr: null, task: null, run: null },
+    { name: "bob-dev/windmill/power", sha: g.main[1].sha, base: g.main[1].sha, baseDate: g.main[1].date, mergedAt: null, mergeSha: null,
+      ahead: 0, behind: 1, state: "active", person: "bob-dev", agent: "astra", agents: ["astra"], groups: ["demo-core"], modules: ["windmill"],
+      commits: [], pr: null, task: { moduleId: "windmill", taskId: "power", status: "blocked" },
+      run: { runId: "run-x", moduleId: "windmill", taskId: "power", runner: "astra", status: "failed", branch: "bob-dev/windmill/power",
+             worktree: "", startedAt: "2026-11-28T04:30:00Z", endedAt: "2026-11-28T04:40:00Z", commits: 0 } },
+    { name: "alice-dev/old/merged", sha: null, base: old, baseDate: "2026-10-20T00:00:00Z", mergedAt: "2026-10-25T00:00:00Z", mergeSha: fakeSha("old-merge"),
+      ahead: 0, behind: 0, state: "merged", person: "alice-dev", agent: null, agents: [], groups: ["demo-core"], modules: [], commits: [],
+      pr: null, task: null, run: null });
+}
+
+const graph = await (await fetch("mock/graph.json")).json();
+if (q.get("stress")) addStress(graph, Math.max(1, +q.get("stress") || 16));
+if (q.get("edge")) addEdges(graph);
+const filter = {
+  groups: (q.get("filter") || "").split(",").map((s) => s.trim()).filter(Boolean),
+  showMerged: q.get("merged") !== "0",
+  showStale: q.get("stale") !== "0",
+};
+const view = renderProjectGraph(document.getElementById("host"), graph, {
+  people,
+  t: (key) => key,            // like js/t.js with no entries yet: returns the key, so the module's fallbacks are used
+  now: NOW,
+  filter,
+  onFilterChange: (f) => log("filter " + JSON.stringify(f)),
+  openBranch: (name) => log("openBranch(" + name + ")"),
+  openCommit: (sha) => log("openCommit(" + sha.slice(0, 7) + ")"),
+  openTask: (m, t) => log("openTask(" + m + ", " + t + ")"),
+});
+const sc = document.querySelector(".gv-scroll");
+if (q.get("scrollx")) sc.scrollLeft = +q.get("scrollx");
+if (q.get("scrolly")) sc.scrollTop = +q.get("scrolly");
+if (q.get("update")) setTimeout(() => {   // also checks that the first visible row keeps its screen offset
+  const rowKey = (r) => r.firstChild && (r.firstChild.dataset.sha || r.firstChild.dataset.branch);
+  const a = [...document.querySelectorAll(".gv-r")].find((r) => r.offsetTop + r.offsetHeight > sc.scrollTop && rowKey(r));
+  const id = a && rowKey(a), off = a ? a.offsetTop - sc.scrollTop : 0;
+  view.update(withNews(graph));
+  const b = [...document.querySelectorAll(".gv-r")].find((r) => rowKey(r) === id);
+  if (sc.scrollTop > 0) log(`anchor ${String(id).slice(0, 10)}: offset ${off} -> ${b ? b.offsetTop - sc.scrollTop : "missing"}`);
+}, 500);
+if (q.get("clicks")) setTimeout(() => {   // ?clicks=1: exercise every click target, results land in #log
+  const click = (sel) => { const el = document.querySelector(sel); if (!el) return log("missing " + sel); el.dispatchEvent(new MouseEvent("click", { bubbles: true })); };
+  click(".gv-task"); click(".gv-card[data-lane]"); click(".gv-row"); click(".gv-lanesvg .gv-dot");
+  click('.gv-fchip[data-group="demo-mobs"]');
+  log("chip aria-pressed=" + document.querySelector('.gv-fchip[data-group="demo-mobs"]').getAttribute("aria-pressed") + " cards=" + document.querySelectorAll(".gv-card").length);
+  click('.gv-toggle[data-act="stale"]');
+}, 300);
+if (q.has("hover")) setTimeout(() => {   // simulate hovering the Nth dot of the lanes layer (tooltip + lane highlight check)
+  const dot = document.querySelectorAll(".gv-lanesvg .gv-dot")[+q.get("hover") || 0];
+  if (dot) dot.dispatchEvent(new PointerEvent("pointerover", { bubbles: true }));
+}, 300);
+window.__graphView = view;
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{"id": "democore:windmill", "path": "demo-core/src/main/resources/assets/democore/blockstates/windmill.json", "source": "repo", "variants": [{"name": "默认", "models": ["democore:block/windmill"]}, {"name": "spinning=true", "models": ["democore:block/windmill", "democore:block/windmill_sail"]}]}

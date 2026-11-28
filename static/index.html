@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DevConsole</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23d19a66'/%3E%3Cstop offset='.5' stop-color='%23e06c75'/%3E%3Cstop offset='1' stop-color='%2361afef'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='16' height='16' rx='3.5' fill='url(%23g)'/%3E%3Cpath d='M4 5l3 3-3 3M8.5 11.5H12' fill='none' stroke='%23161616' stroke-width='1.6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="wb">
+  <header id="titlebar"></header>
+  <nav id="activitybar"></nav>
+  <aside id="sidebar">
+    <div id="sidebar-content" style="display:flex;flex-direction:column;flex:1;min-height:0"></div>
+    <div class="sash v" data-sash="sidebar"></div>
+  </aside>
+  <section id="main">
+    <div id="editor">
+      <div class="tabs" id="tabs" role="tablist"></div>
+      <div class="crumbs" id="crumbs"></div>
+      <div class="ed-stack" id="ed-stack"></div>
+    </div>
+    <div id="panel">
+      <div class="sash h" data-sash="panel"></div>
+      <div id="panel-content" style="display:flex;flex-direction:column;flex:1;min-height:0"></div>
+    </div>
+  </section>
+  <footer id="statusbar"></footer>
+</div>
+<div id="overlay-root"></div>
+<div id="toasts" aria-live="polite"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+{
+  "repoPath": "../RegionMemes",
+  "remote": "origin",
+  "host": "127.0.0.1",
+  "port": 8765,
+  "remotePollSeconds": 10,
+  "fullFetchSeconds": 60,
+  "localPollSeconds": 2,
+  "apiBase": "https://api.github.com",
+  "runners": {
+    "codex": {"label": "Codex", "cmd": ["codex", "exec", "--full-auto", "-C", "{workdir}", "-"]},
+    "claude": {"label": "Claude Code", "cmd": ["claude", "-p", "--permission-mode", "acceptEdits"], "cwd": "{workdir}"}
+  },
+  "apiPollSeconds": 30,
+  "recentCommits": 60,
+  "activeBranchDays": 14,
+  "roadmapPath": "roadmap.json",
+  "regions": {},
+  "agentOwners": {},
+  "people": [
+    {
+      "key": "codex",
+      "display": "Codex",
+      "kind": "agent",
+      "engine": "Codex",
+      "emails": [
+        "codex@localhost"
+      ],
+      "names": [
+        "Codex"
+      ]
+    },
+    {
+      "key": "astra",
+      "display": "astra",
+      "kind": "agent",
+      "engine": "Codex CLI",
+      "emails": [],
+      "names": [
+        "astra"
+      ]
+    },
+    {
+      "key": "neon",
+      "display": "neon",
+      "kind": "agent",
+      "engine": "Antigravity CLI",
+      "emails": [],
+      "names": [
+        "neon"
+      ]
+    },
+    {
+      "key": "opus",
+      "display": "opus",
+      "kind": "agent",
+      "engine": "Claude Code",
+      "emails": [],
+      "names": [
+        "opus"
+      ]
+    },
+    {
+      "key": "claude",
+      "display": "Claude",
+      "kind": "agent",
+      "engine": "Claude Code",
+      "emails": [
+        "noreply@anthropic.com"
+      ],
+      "names": [
+        "Claude",
+        "Claude Opus 5.5"
+      ]
+    }
+  ]
+}
