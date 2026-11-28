@@ -36,7 +36,8 @@
    ],
    "isMerge": false,
    "mergedBranch": null,
-   "mergedPr": null
+   "mergedPr": null,
+   "ci": "success"
   },
   {
    "sha": "4567b683067be2d9a238ffc6f6daf60f5ea790a9",

@@ -112,6 +112,7 @@ export async function mockTransport(opts = {}) {
   shiftTimes(state, delta);
   const s = state;
   enrichTasks(s);
+  s.plan = { dirty: true, files: ["roadmap.json"], pr: null };
   seedComments(s);
   if (new URLSearchParams(location.search).get("token") !== "0") s.auth.token = { present: true, source: "file", login: "alice-dev", ok: true, error: null };
   const params = new URLSearchParams(location.search);
@@ -334,11 +335,26 @@ export async function mockTransport(opts = {}) {
       for (const k of ["status", "owner", "agent"]) if (k in b) t[k] = b[k] || null;
       t.updatedAt = nowIso();
       s.roadmap.dirty = true;
+      s.plan = { ...(s.plan || {}), dirty: true, files: ["roadmap.json"], pr: s.plan ? s.plan.pr : null };
       const rc = find("roadmap.json");
       if (!rc) s.local.changes.unshift({ path: "roadmap.json", origPath: null, x: " ", y: "M", staged: false, unstaged: true, kind: "modified", modules: [] });
       else if (!rc.unstaged) { rc.unstaged = true; rc.y = "M"; }
       return { ok: true, message: `已更新 roadmap.json：${m.name} / ${t.title}`, output: `roadmap.json: ${b.moduleId}/${b.taskId} ${JSON.stringify(b)}` };
     }, 300),
+    "/api/plan/submit": async (b) => {
+      let pr = null, autoMerge = true;
+      const r = await tfOp("提交计划修改", () => {
+        if (!s.plan.dirty) return { ok: false, message: "计划没有未提交的修改" };
+        const n = 60 + Math.floor(Math.random() * 30);
+        autoMerge = new URLSearchParams(location.search).get("automerge") !== "0";
+        pr = { number: n, url: `${GHU}/pull/${n}` };
+        s.plan = { dirty: false, files: [], pr: { ...pr, state: "open", autoMerge } };
+        const title = `计划修改：${b.message || "更新 roadmap.json"}`;
+        if (autoMerge) timers.push(setTimeout(() => { if (s.plan.pr && s.plan.pr.number === n) { s.plan.pr.state = "merged"; L("info", "github", `PR #${n} 已自动合并（build 快速通过）`); snapshot(); } }, 12000));
+        return { ok: true, message: autoMerge ? `已开 PR #${n}，CI 通过后自动合并` : `已开 PR #${n}，但仓库未开启自动合并`, output: `git worktree add .state/worktrees/plan-${n}\ngit commit --trailer "Plan-Change: true" -m "${title}"\ngit push origin ${me()}/plan/demo\ngh pr create → #${n}${autoMerge ? "\nenablePullRequestAutoMerge(squash)" : "\n请仓库管理员开启 Allow auto-merge"}` };
+      }, 900);
+      return { ...r, pr, autoMerge };
+    },
     "/api/task/new": (b) => tfOp("新建任务", () => {
       const m = s.modules.find((x) => x.id === b.moduleId); if (!m) return { ok: false, message: "找不到模块" };
       if (!String(b.title || "").trim()) return { ok: false, message: "标题不能为空" };
@@ -375,7 +391,7 @@ export async function mockTransport(opts = {}) {
       tk.status = "done"; tk.approvedBy = me(); tk.approvedAt = nowIso(); say(m, tk, "approve", "确认完成"); tk.issue.state = "closed";
       return { ok: true, message: `已确认完成：${tk.title}（关闭议题 #${tk.issue.number}）` };
     }),
-    "/api/task/meta": (b) => tfOp("修改分类/紧急度", () => { const { tk } = tfFind(b); if (!tk) return { ok: false, message: "找不到任务" }; if (b.type) tk.type = b.type; if (b.priority) tk.priority = b.priority; tk.updatedAt = nowIso(); return { ok: true, message: "已更新分类与紧急度" }; }, 300),
+    "/api/task/meta": (b) => tfOp("修改分类/紧急度", () => { const { tk } = tfFind(b); if (!tk) return { ok: false, message: "找不到任务" }; if (b.type) tk.type = b.type; if (b.priority) tk.priority = b.priority; tk.updatedAt = nowIso(); if (tk.source !== "issue") s.plan = { ...s.plan, dirty: true, files: ["roadmap.json"] }; return { ok: true, message: "已更新分类与紧急度" }; }, 300),
     "/api/run/start": async (b) => {
       let runId = null;
       const r = await tfOp("派给 agent", () => {
@@ -425,10 +441,23 @@ $ git push --dry-run origin main（演示）ok` };
       Object.assign(s.auth, { canPush: can, checkedAt: nowIso(), checkError: can ? null : "remote: Permission denied to teammate-demo.（演示）" });
       return { ok: true, message: can ? "可以读取和推送" : "可以读取，但没有推送权限", output: "$ git ls-remote origin\n$ git push --dry-run origin main（演示）" };
     }, 1200),
+    "/api/auth/use-login": () => runOp("auth", "使用已登录账号开启 GitHub 功能", () => {
+      if (!s.auth.account) return { ok: false, message: "先在第 1 步选择 GitHub 账号" };
+      if (new URLSearchParams(location.search).get("uselogin") === "fail") {
+        s.auth.token = { present: false, source: null, login: null, ok: false, error: "GET /repos → 404", hint: "该账号无权访问这个仓库（请确认是协作者）" };
+        return { ok: false, message: "无法使用已登录账号", output: "git credential fill（GCM_INTERACTIVE=never）\nGET /repos/example-org/DemoPack → 404" };
+      }
+      s.auth.token = { present: true, source: "login", login: s.auth.account, ok: true, error: null, hint: null };
+      setApiMode("token");
+      return { ok: true, message: `已用 ${s.auth.account} 的登录开启 GitHub 功能`, output: "git credential fill（GCM_INTERACTIVE=never）\nGET /user → 200\nGET /repos/example-org/DemoPack → 200（令牌只保存在内存中）" };
+    }, 1200),
     "/api/auth/token": (b) => runOp("auth", b.token ? "保存 GitHub 令牌" : "清除 GitHub 令牌", () => {
+      const bad = (hint, code) => { s.auth.token = { present: false, source: null, login: null, ok: false, error: `GET /user → ${code}`, hint }; return { ok: false, message: hint, output: `GET https://api.github.com/user → ${code}` }; };
+      if (b.token && String(b.token).startsWith("github_pat_")) return bad("个人仓库请使用经典令牌（ghp_）", 404);
+      if (b.token && /norepo/i.test(b.token)) return bad("缺少 repo 权限（请用经典令牌并勾选 repo）", 403);
       if (!b.token) { s.auth.token = { present: false, source: null, login: null, ok: null, error: null }; setApiMode("none"); return { ok: true, message: "已清除令牌", output: "" }; }
-      if (String(b.token).length < 20) { s.auth.token = { present: false, source: null, login: null, ok: false, error: "令牌无效：GET /user 返回 401（演示：至少 20 个字符）" }; return { ok: false, message: "令牌无效", output: "GET https://api.github.com/user → 401" }; }
-      s.auth.token = { present: true, source: "file", login: s.auth.accounts[0] || "demo-user", ok: true, error: null };
+      if (String(b.token).length < 20) return bad("令牌无效或已过期", 401);
+      s.auth.token = { present: true, source: "file", login: s.auth.accounts[0] || "demo-user", ok: true, error: null, hint: null };
       setApiMode("token");
       return { ok: true, message: `令牌有效：${s.auth.token.login}，可访问 ${s.repo.owner}/${s.repo.name}`, output: "GET /user → 200\nGET /repos/example-org/DemoPack → 200" };
     }, 900),
@@ -492,6 +521,8 @@ $ git config --local user.email "${b.email.trim()}"` };
       if (path === "/api/state") return pub();
       if (path === "/api/auth") { derive(s); return clone(s.auth); }
       if (path === "/api/task/comments") return clone(cm(q.moduleId, q.taskId));
+      if (path === "/api/graph") return j("mock/graph.json");
+      if (path === "/api/mechanics") return j("mock/mechanics.json");
       if (path === "/api/runners") return clone(RUNNERS);
       if (path === "/api/run/log") return { runId: q.runId, text: runLogs.get(q.runId) || "", truncated: false };
       if (["/api/items", "/api/recipes", "/api/tabs", "/api/lang", "/api/entities"].includes(path)) return mcj(path.slice(5));

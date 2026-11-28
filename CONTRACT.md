@@ -546,6 +546,32 @@ The user's own branch and working tree are never touched. Token required (Conten
 
 The repo's `build.yml` has a fast path. When a PR changes only `roadmap.json`, `.devconsole.json` or `*.md`, the `build` job still runs and reports success in seconds, without compiling the mods.
 
+## GitHub API setup without friction (v8)
+
+The user said: "GitHub API 怎么设置，那个界面完全没有引导" (how do I set up the GitHub API? that screen gives no guidance at all). There's also a catch: the project repo belongs to a personal GitHub account and teammates are collaborators, so **fine-grained tokens cannot access it**. Only classic tokens with the `repo` scope, or the OAuth token Git Credential Manager already holds, can.
+
+- **`POST /api/auth/use-login {}`**, the recommended path, needing one explicit click.
+  - Gets the GitHub credential for the selected account from Git Credential Manager (`git credential fill` with `protocol=https host=github.com username=<account>`, run with `GCM_INTERACTIVE=never`).
+  - Validates it with `GET /user` and `GET /repos/{o}/{r}`, and uses it as the API token **in memory only**: never written to disk, never returned, never logged.
+  - Persists `"useLoginToken": true` in `local.json` so later starts load it automatically.
+  - `POST /api/auth/token {token:null}` or switching account turns it off.
+- `auth.token` gains `source: "file" | "env" | "login" | null` and `hint: string | null`. The hint is a Chinese explanation of the failure:
+  - 401 → 令牌无效或已过期
+  - 404 → 该账号无权访问这个仓库（请确认是协作者）
+  - 403 or a missing `repo` in `X-OAuth-Scopes` → 缺少 repo 权限（请用经典令牌并勾选 repo）
+  - a fine-grained token (`github_pat_`) on a personal-account repo → 个人仓库请使用经典令牌（ghp_）
+- **UI: 账号与登录 is a guided, numbered setup**, and the first-run welcome screen shows the same steps.
+  1. **选择或登录 GitHub 账号**: pick an existing account, or 登录新账号.
+  2. **开启 GitHub 功能（PR、Issue、任务操作）**: a big primary button 一键使用已登录账号（推荐）. The alternative is 手动填写令牌, which expands to:
+     - a numbered guide
+     - the prefilled link `https://github.com/settings/tokens/new?scopes=repo&description=<repo> DevConsole`
+     - "生成后复制 ghp_ 开头的令牌，粘贴到这里"
+     - a paste box with instant validation and the `hint` shown on failure
+  3. **检查推送权限**
+  4. **提交署名**
+
+  Each step shows ✓ / ⚠ status. A summary card says what works now and what is still disabled, e.g. "当前：仅 git 模式，任务操作不可用".
+
 ## Conventions for contributors and agents
 
 - **Branch names**: `<who>/<moduleId>/<topic>`, e.g. `alice-dev/windmill/sails`. The console maps branches to modules from the name, falling back to the files they change.

@@ -7,7 +7,7 @@ import { morph } from "./morph.js";
 import { icon } from "./icons.js";
 import { esc, avatar, pname, relSpan, abs, taskLabel } from "./util.js";
 import { t, th } from "./t.js";
-import { openAccount } from "./account.js";
+import { openAccount, apiCta } from "./account.js";
 
 export const TYPES = ["feature", "bug", "optimize", "texture", "model", "copy", "audio", "balance", "gameplay", "infra"];
 export const PRIOS = ["P0", "P1", "P2", "P3"];
@@ -86,7 +86,7 @@ function renderDrawer() {
       ${tk.pr ? `<a href="${esc(tk.pr.url)}" target="_blank" rel="noopener">${icon("pr", "inline-ic")}PR #${tk.pr.number} · ${esc(t("tf.prState." + tk.pr.state))}</a>` : ""}
       ${tk.claimedBy ? `<span class="tf-claim">${avatar(tk.claimedBy)}${esc(t("tf.claimedBy", { name: pname(tk.claimedBy) }))}</span>` : `<span class="faint">${esc(t("tf.unclaimed"))}</span>`}
       ${tk.approvedBy ? `<span class="faint" title="${esc(abs(tk.approvedAt))}">${esc(t("tf.approvedBy", { name: pname(tk.approvedBy) }))}</span>` : ""}</div>
-    ${canWrite() ? "" : `<div class="banner warn">${icon("lock")}<div class="b-body">${esc(t("tf.readOnly"))} <a href="#" data-action="tf-open-account">${esc(t("tf.readOnlyLink"))}</a></div></div>`}
+    ${canWrite() ? "" : `<div class="banner warn">${icon("lock")}<div class="b-body">${esc(t("tf.readOnly"))} <a href="#" data-action="tf-open-account">${esc(t("tf.readOnlyLink"))}</a>${apiCta(true)}</div></div>`}
     ${tk.status === "review" ? `<div class="banner attention">${icon("warning")}<div class="b-body"><b>${esc(t("tf.reviewTitle"))}</b><br>${esc(t("tf.reviewHint"))}</div></div>` : ""}
     <div class="tf-actions">
       ${tk.claimedBy === meKey() && tk.status === "doing" ? btn("tf-unclaim", t("tf.act.unclaim"), "discard", G.unclaim) : btn("tf-claim", t("tf.act.claim"), "pin", G.claim, "")}
@@ -156,7 +156,7 @@ function dialog(title, sub, bodyHtml, okLabel, onOk, { danger = false, validate 
 
 registerActions({
   "tf-close": () => closeTaskPanel(),
-  "tf-open-account": (el, ev) => { if (ev) ev.preventDefault(); closeTaskPanel(); openAccount(); },
+  "tf-open-account": (el, ev) => { if (ev) ev.preventDefault(); closeTaskPanel(); openAccount(2); },
   "tf-open": (el) => openTaskPanel(el.dataset.mod, el.dataset.task),
   "tf-claim": () => { const { m, tk } = cur(); return act("/api/task/claim", { moduleId: m.id, taskId: tk.id }, t("tf.op.claim", { task: tk.title })); },
   "tf-unclaim": () => { const { m, tk } = cur(); return act("/api/task/unclaim", { moduleId: m.id, taskId: tk.id }, t("tf.op.unclaim", { task: tk.title })); },

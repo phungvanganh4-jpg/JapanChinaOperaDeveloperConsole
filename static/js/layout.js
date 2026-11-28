@@ -7,7 +7,7 @@ import { t, th } from "./t.js";
 
 export const views = {};   // id -> { title, icon, order, badge?(), actions?(), render() }
 export function registerView(id, def) { views[id] = { id, ...def }; }
-const ORDER = ["modules", "scm", "team", "branches", "activity", "assets", "game", "github"];
+const ORDER = ["modules", "scm", "team", "branches", "graph", "activity", "assets", "game", "mechanics", "github"];
 
 export function showView(id, { toggle = false } = {}) {
   if (toggle && app.ui.view === id && app.ui.sidebarOpen) app.ui.sidebarOpen = false;

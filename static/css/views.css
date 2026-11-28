@@ -407,3 +407,18 @@
 .runs-title { font-size: 11px; color: var(--fg-dim); text-transform: uppercase; letter-spacing: .03em; }
 .run-row { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 4px; cursor: pointer; font-size: 12px; }
 .run-row:hover { background: var(--bg-hover); }
+
+/* ---------- plan changes (v7) + project graph host ---------- */
+.plan-banner { align-items: flex-start; }
+.scm-box .plan-banner { flex-direction: column; gap: 6px; font-size: 12px; }
+.scm-box .plan-banner .btn { align-self: stretch; }
+.modview > .plan-banner { margin-bottom: 2px; }
+.plan-pr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; }
+.plan-hint { color: #e5c07b; }
+.graph-host { position: absolute; inset: 0; }
+
+/* mechanics host + source viewer */
+.mx-host { position: absolute; inset: 0; }
+.diff.src .dl { grid-template-columns: 56px 6px 1fr; }
+.diff.src .dl .n:nth-child(1) { }
+.diff.src .dl.hit { background: rgba(255, 213, 0, .12); box-shadow: inset 2px 0 0 #e5c07b; }

@@ -140,9 +140,10 @@ export function makeT(ctx) {
   const ext = ctx && typeof ctx.t === "function" ? ctx.t : null;
   const fill = (s, vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)) : s);
   /** Returns null only when neither ctx.t nor FALLBACK knows the key (used for optional glosses). */
+  // Data-derived keys (e.g. mechanics.goal.<CustomGoal>) are only looked up locally, so the app's t() never warns about them.
   return (key, vars) => {
     let s = null;
-    if (ext) { try { s = ext(key, vars); } catch { s = null; } }
+    if (ext && key in FALLBACK) { try { s = ext(key, vars); } catch { s = null; } }
     if (typeof s === "string" && s && s !== key) return s;
     return key in FALLBACK ? fill(FALLBACK[key], vars) : null;
   };
@@ -324,11 +325,43 @@ export function condLabel(t, raw) {
   if (/random_chance/.test(name) && /^[\d.]+$/.test(args)) args = fmtPct(args);
   return { label: g ? `${g}${args ? " " + args : ""}` : str, raw };
 }
-/** "minecraft:speed 30s I" -> { name: "速度", rest: "30s I", harmful } */
+// Java MobEffects field names that differ from the registry id; the rest are just lower-cased.
+const EFFECT_FIELDS = { MOVEMENT_SPEED: "speed", MOVEMENT_SLOWDOWN: "slowness", DIG_SPEED: "haste", DIG_SLOWDOWN: "mining_fatigue",
+  DAMAGE_BOOST: "strength", HEAL: "instant_health", HARM: "instant_damage", JUMP: "jump_boost", CONFUSION: "nausea", DAMAGE_RESISTANCE: "resistance" };
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+const INT = /^\d+$/;
+function effRest(dur, amp, prob) {
+  const d = dur == null ? null : INT.test(String(dur).trim()) ? `${fmtNum(+dur / 20)}s` : String(dur).trim();
+  const a = amp == null ? null : INT.test(String(amp).trim()) ? ROMAN[+amp] || String(+amp + 1) : String(amp).trim();
+  const p = prob != null && Number.isFinite(+prob) && +prob < 1 ? fmtPct(+prob) : null;
+  return [d, a, p].filter(Boolean).join(" ");
+}
+/** Accepts the extractor's three shapes and returns { name: "速度", rest: "30s I", harmful }:
+ *  JSON food component `{"effect":{"id":"minecraft:speed","duration":600,"amplifier":0},"probability":1}`,
+ *  Java builder args `() -> new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 600, 0), 1.0F`, or plain `minecraft:speed 30s I`. */
 export function effectLabel(t, raw) {
-  const [id, ...rest] = String(raw || "").trim().split(/\s+/);
-  const key = pathOf(id.includes(":") ? id : `minecraft:${id}`);
-  return { name: t(`mechanics.effect.${key}`) || key, rest: rest.join(" "), harmful: HARMFUL.has(key), raw };
+  const str = String(raw ?? "").trim();
+  let key = null, rest = "";
+  if (str.startsWith("{")) {
+    try {
+      const o = JSON.parse(str), e = o.effect && typeof o.effect === "object" ? o.effect : o;
+      const id = typeof o.effect === "string" ? o.effect : e.id || e.type;
+      if (id) { key = pathOf(String(id)); rest = effRest(e.duration, e.amplifier ?? 0, o.probability); }
+    } catch { key = null; }
+  }
+  const java = !key && /MobEffects\.([A-Z0-9_]+)/.exec(str);
+  if (java) {
+    key = EFFECT_FIELDS[java[1]] || java[1].toLowerCase();
+    const after = str.slice(java.index + java[0].length), close = after.indexOf(")");
+    const args = (close >= 0 ? after.slice(0, close) : after).split(",").slice(1).map((x) => x.trim());
+    const prob = close >= 0 ? /,\s*([\d.]+)\s*[fFdD]?\s*\)?\s*$/.exec(after.slice(close + 1)) : null;
+    rest = effRest(args[0] || null, args[1] ?? 0, prob && prob[1]);
+  }
+  if (!key) {
+    const [id, ...more] = str.split(/\s+/);
+    key = pathOf(id.includes(":") ? id : `minecraft:${id}`); rest = more.join(" ");
+  }
+  return { name: t(`mechanics.effect.${key}`) || key, rest, harmful: HARMFUL.has(key), raw };
 }
 /** "MAX_HEALTH" | "generic.max_health" | "minecraft:generic.max_health" -> "max_health" */
 export const attrKey = (name) => String(name || "").toLowerCase().replace(/^.*:/, "").replace(/^(generic|attributes|player)\./, "").replace(/[^a-z0-9]+/g, "_");

@@ -68,14 +68,17 @@
     if (q.get("selftest")) {
       const root = view.root, input = root.querySelector(".mx-search-in"), sel = root.querySelector(".mx-select");
       sel.value = "ns:democore"; sel.dispatchEvent(new Event("change"));
+      input.value = "democore"; input.dispatchEvent(new Event("input"));
+      const shown = () => root.querySelectorAll(".mx-mech").length;
+      const cards = shown();
       root.scrollTop = 300;
       const before = root.scrollTop;
       const next = structuredClone(mech);
       next.configs[0].default = "0.25";
       view.update(next);
       const ok = root.scrollTop === before && sel.value === "ns:democore" && input === root.querySelector(".mx-search-in")
-        && root.querySelector(".mx-val").textContent === "0.25";
-      errBox.textContent += `selftest ${ok ? "PASS" : "FAIL"}: scrollTop ${before}→${root.scrollTop}, filter=${sel.value}\n`;
+        && input.value === "democore" && shown() === cards && root.querySelector(".mx-val").textContent === "0.25";
+      errBox.textContent += `selftest ${ok ? "PASS" : "FAIL"}: scrollTop ${before}→${root.scrollTop}, filter=${sel.value}, q=${input.value}, cards ${cards}→${shown()}\n`;
     }
   } catch (e) { fail(e); }
 </script>

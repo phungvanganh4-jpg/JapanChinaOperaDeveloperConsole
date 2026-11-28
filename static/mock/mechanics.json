@@ -8,19 +8,61 @@
         {
           "rolls": "1",
           "entries": [
-            { "item": "minecraft:wheat", "tag": null, "weight": 6, "chance": 0.6, "count": "1–3", "conditions": [], "functions": ["minecraft:set_count(1–3)", "minecraft:enchanted_count_increase(0–1)"] },
-            { "item": "minecraft:stick", "tag": null, "weight": 3, "chance": 0.3, "count": "1–2", "conditions": [], "functions": ["minecraft:set_count(1–2)"] },
-            { "item": "democore:seed_pouch", "tag": null, "weight": 1, "chance": 0.1, "count": "1", "conditions": [], "functions": [] }
+            {
+              "item": "minecraft:wheat",
+              "tag": null,
+              "weight": 6,
+              "chance": 0.6,
+              "count": "1–3",
+              "conditions": [],
+              "functions": [
+                "set_count 1–3",
+                "enchanted_count_increase"
+              ]
+            },
+            {
+              "item": "minecraft:stick",
+              "tag": null,
+              "weight": 3,
+              "chance": 0.3,
+              "count": "1–2",
+              "conditions": [],
+              "functions": [
+                "set_count 1–2"
+              ]
+            },
+            {
+              "item": "democore:seed_pouch",
+              "tag": null,
+              "weight": 1,
+              "chance": 0.1,
+              "count": "1",
+              "conditions": [],
+              "functions": []
+            }
           ]
         },
         {
           "rolls": "1",
           "entries": [
-            { "item": "minecraft:carved_pumpkin", "tag": null, "weight": 1, "chance": 0.05, "count": "1", "conditions": ["minecraft:killed_by_player", "minecraft:random_chance(0.05)"], "functions": [] }
+            {
+              "item": "minecraft:carved_pumpkin",
+              "tag": null,
+              "weight": 1,
+              "chance": 0.05,
+              "count": "1",
+              "conditions": [
+                "killed_by_player",
+                "random_chance 5%"
+              ],
+              "functions": []
+            }
           ]
         }
       ],
-      "modules": ["scarecrow"]
+      "modules": [
+        "scarecrow"
+      ]
     },
     {
       "id": "demomobs:entities/postman",
@@ -30,18 +72,51 @@
         {
           "rolls": "1",
           "entries": [
-            { "item": "demomobs:letter", "tag": null, "weight": 3, "chance": 0.75, "count": "1–2", "conditions": [], "functions": ["minecraft:set_count(1–2)"] },
-            { "item": "minecraft:paper", "tag": null, "weight": 1, "chance": 0.25, "count": "1–3", "conditions": [], "functions": ["minecraft:set_count(1–3)"] }
+            {
+              "item": "demomobs:letter",
+              "tag": null,
+              "weight": 3,
+              "chance": 0.75,
+              "count": "1–2",
+              "conditions": [],
+              "functions": [
+                "set_count 1–2"
+              ]
+            },
+            {
+              "item": "minecraft:paper",
+              "tag": null,
+              "weight": 1,
+              "chance": 0.25,
+              "count": "1–3",
+              "conditions": [],
+              "functions": [
+                "set_count 1–3"
+              ]
+            }
           ]
         },
         {
           "rolls": "1",
           "entries": [
-            { "item": "minecraft:emerald", "tag": null, "weight": 1, "chance": 0.08, "count": "1", "conditions": ["minecraft:killed_by_player", "minecraft:random_chance_with_enchanted_bonus(0.08)"], "functions": [] }
+            {
+              "item": "minecraft:emerald",
+              "tag": null,
+              "weight": 1,
+              "chance": 0.08,
+              "count": "1",
+              "conditions": [
+                "killed_by_player",
+                "random_chance_with_enchanted_bonus 8%"
+              ],
+              "functions": []
+            }
           ]
         }
       ],
-      "modules": ["postman"]
+      "modules": [
+        "postman"
+      ]
     },
     {
       "id": "democore:chests/windmill_loft",
@@ -51,23 +126,97 @@
         {
           "rolls": "2–4",
           "entries": [
-            { "item": "minecraft:wheat", "tag": null, "weight": 18, "chance": 0.36, "count": "2–6", "conditions": [], "functions": ["minecraft:set_count(2–6)"] },
-            { "item": "minecraft:bread", "tag": null, "weight": 10, "chance": 0.2, "count": "1–3", "conditions": [], "functions": ["minecraft:set_count(1–3)"] },
-            { "item": "democore:jam_jar", "tag": null, "weight": 8, "chance": 0.16, "count": "1", "conditions": [], "functions": [] },
-            { "item": "minecraft:paper", "tag": null, "weight": 6, "chance": 0.12, "count": "1–4", "conditions": [], "functions": ["minecraft:set_count(1–4)"] },
-            { "item": "democore:seed_pouch", "tag": null, "weight": 5, "chance": 0.1, "count": "1", "conditions": [], "functions": [] },
-            { "item": null, "tag": "c:seeds", "weight": 3, "chance": 0.06, "count": "2–5", "conditions": [], "functions": ["minecraft:set_count(2–5)"] }
+            {
+              "item": "minecraft:wheat",
+              "tag": null,
+              "weight": 18,
+              "chance": 0.36,
+              "count": "2–6",
+              "conditions": [],
+              "functions": [
+                "set_count 2–6"
+              ]
+            },
+            {
+              "item": "minecraft:bread",
+              "tag": null,
+              "weight": 10,
+              "chance": 0.2,
+              "count": "1–3",
+              "conditions": [],
+              "functions": [
+                "set_count 1–3"
+              ]
+            },
+            {
+              "item": "democore:jam_jar",
+              "tag": null,
+              "weight": 8,
+              "chance": 0.16,
+              "count": "1",
+              "conditions": [],
+              "functions": []
+            },
+            {
+              "item": "minecraft:paper",
+              "tag": null,
+              "weight": 6,
+              "chance": 0.12,
+              "count": "1–4",
+              "conditions": [],
+              "functions": [
+                "set_count 1–4"
+              ]
+            },
+            {
+              "item": "democore:seed_pouch",
+              "tag": null,
+              "weight": 5,
+              "chance": 0.1,
+              "count": "1",
+              "conditions": [],
+              "functions": []
+            },
+            {
+              "item": null,
+              "tag": "c:seeds",
+              "weight": 3,
+              "chance": 0.06,
+              "count": "2–5",
+              "conditions": [],
+              "functions": [
+                "set_count 2–5"
+              ]
+            }
           ]
         },
         {
           "rolls": "1",
           "entries": [
-            { "item": null, "tag": null, "weight": 3, "chance": 0.75, "count": null, "conditions": [], "functions": [] },
-            { "item": "democore:copper_lantern", "tag": null, "weight": 1, "chance": 0.25, "count": "1", "conditions": [], "functions": [] }
+            {
+              "item": null,
+              "tag": null,
+              "weight": 3,
+              "chance": 0.75,
+              "count": null,
+              "conditions": [],
+              "functions": []
+            },
+            {
+              "item": "democore:copper_lantern",
+              "tag": null,
+              "weight": 1,
+              "chance": 0.25,
+              "count": "1",
+              "conditions": [],
+              "functions": []
+            }
           ]
         }
       ],
-      "modules": ["windmill"]
+      "modules": [
+        "windmill"
+      ]
     },
     {
       "id": "democore:blocks/copper_lantern",
@@ -77,11 +226,23 @@
         {
           "rolls": "1",
           "entries": [
-            { "item": "democore:copper_lantern", "tag": null, "weight": 1, "chance": 1, "count": "1", "conditions": ["minecraft:survives_explosion"], "functions": [] }
+            {
+              "item": "democore:copper_lantern",
+              "tag": null,
+              "weight": 1,
+              "chance": 1,
+              "count": "1",
+              "conditions": [
+                "survives_explosion"
+              ],
+              "functions": []
+            }
           ]
         }
       ],
-      "modules": ["copper-lantern"]
+      "modules": [
+        "copper-lantern"
+      ]
     }
   ],
   "codeMechanics": [
@@ -91,18 +252,45 @@
       "event": "BlockEvent.BreakEvent",
       "summary": "破坏成熟小麦时 10% 掉落 种子袋",
       "facts": [
-        { "label": "概率", "value": "10%" },
-        { "label": "方块", "value": "minecraft:wheat" },
-        { "label": "条件", "value": "作物已成熟（age = 7）" },
-        { "label": "数量", "value": "1" },
-        { "label": "排除", "value": "创造模式" },
-        { "label": "配置", "value": "harvest.seedPouchChance" }
+        {
+          "label": "概率",
+          "value": "10%"
+        },
+        {
+          "label": "方块",
+          "value": "minecraft:wheat"
+        },
+        {
+          "label": "条件",
+          "value": "作物已成熟（age = 7）"
+        },
+        {
+          "label": "数量",
+          "value": "1"
+        },
+        {
+          "label": "排除",
+          "value": "创造模式"
+        },
+        {
+          "label": "配置",
+          "value": "harvest.seedPouchChance"
+        }
       ],
-      "items": ["democore:seed_pouch"],
-      "blocks": ["minecraft:wheat"],
+      "items": [
+        "democore:seed_pouch"
+      ],
+      "blocks": [
+        "minecraft:wheat"
+      ],
       "entities": [],
-      "source": { "path": "demo-core/src/main/java/com/example/democore/event/HarvestEvents.java", "line": 42 },
-      "modules": ["seed-pouch"]
+      "source": {
+        "path": "demo-core/src/main/java/com/example/democore/event/HarvestEvents.java",
+        "line": 42
+      },
+      "modules": [
+        "seed-pouch"
+      ]
     },
     {
       "id": "cm-51be07",
@@ -110,16 +298,38 @@
       "event": "PlayerInteractEvent.EntityInteract",
       "summary": "手持信件右键邮差：交付信件并获得 1–3 个绿宝石",
       "facts": [
-        { "label": "物品", "value": "demomobs:letter" },
-        { "label": "生物", "value": "demomobs:postman" },
-        { "label": "奖励", "value": "minecraft:emerald ×1–3" },
-        { "label": "冷却", "value": "200 tick（10 秒）" }
+        {
+          "label": "物品",
+          "value": "demomobs:letter"
+        },
+        {
+          "label": "生物",
+          "value": "demomobs:postman"
+        },
+        {
+          "label": "奖励",
+          "value": "minecraft:emerald ×1–3"
+        },
+        {
+          "label": "冷却",
+          "value": "200 tick（10 秒）"
+        }
       ],
-      "items": ["demomobs:letter", "minecraft:emerald"],
+      "items": [
+        "demomobs:letter",
+        "minecraft:emerald"
+      ],
       "blocks": [],
-      "entities": ["demomobs:postman"],
-      "source": { "path": "demo-mobs/src/main/java/com/example/demomobs/event/PostmanEvents.java", "line": 31 },
-      "modules": ["postman"]
+      "entities": [
+        "demomobs:postman"
+      ],
+      "source": {
+        "path": "demo-mobs/src/main/java/com/example/demomobs/event/PostmanEvents.java",
+        "line": 31
+      },
+      "modules": [
+        "postman"
+      ]
     },
     {
       "id": "cm-8c01d4",
@@ -127,16 +337,37 @@
       "event": "LivingDropsEvent",
       "summary": "邮差被击杀时 100% 掉落背包中的全部信件",
       "facts": [
-        { "label": "概率", "value": "100%" },
-        { "label": "生物", "value": "demomobs:postman" },
-        { "label": "物品", "value": "demomobs:letter" },
-        { "label": "数量", "value": "背包内全部" }
+        {
+          "label": "概率",
+          "value": "100%"
+        },
+        {
+          "label": "生物",
+          "value": "demomobs:postman"
+        },
+        {
+          "label": "物品",
+          "value": "demomobs:letter"
+        },
+        {
+          "label": "数量",
+          "value": "背包内全部"
+        }
       ],
-      "items": ["demomobs:letter"],
+      "items": [
+        "demomobs:letter"
+      ],
       "blocks": [],
-      "entities": ["demomobs:postman"],
-      "source": { "path": "demo-mobs/src/main/java/com/example/demomobs/event/PostmanEvents.java", "line": 57 },
-      "modules": ["postman"]
+      "entities": [
+        "demomobs:postman"
+      ],
+      "source": {
+        "path": "demo-mobs/src/main/java/com/example/demomobs/event/PostmanEvents.java",
+        "line": 57
+      },
+      "modules": [
+        "postman"
+      ]
     },
     {
       "id": "cm-a7d310",
@@ -144,16 +375,37 @@
       "event": "BlockEvent.FarmlandTrampleEvent",
       "summary": "稻草人 8 格范围内的耕地不会被踩坏",
       "facts": [
-        { "label": "半径", "value": "8 格" },
-        { "label": "方块", "value": "minecraft:farmland" },
-        { "label": "生物", "value": "demomobs:scarecrow" },
-        { "label": "处理", "value": "取消事件" }
+        {
+          "label": "半径",
+          "value": "8 格"
+        },
+        {
+          "label": "方块",
+          "value": "minecraft:farmland"
+        },
+        {
+          "label": "生物",
+          "value": "demomobs:scarecrow"
+        },
+        {
+          "label": "处理",
+          "value": "取消事件"
+        }
       ],
       "items": [],
-      "blocks": ["minecraft:farmland"],
-      "entities": ["demomobs:scarecrow"],
-      "source": { "path": "demo-mobs/src/main/java/com/example/demomobs/event/ScarecrowEvents.java", "line": 24 },
-      "modules": ["scarecrow"]
+      "blocks": [
+        "minecraft:farmland"
+      ],
+      "entities": [
+        "demomobs:scarecrow"
+      ],
+      "source": {
+        "path": "demo-mobs/src/main/java/com/example/demomobs/event/ScarecrowEvents.java",
+        "line": 24
+      },
+      "modules": [
+        "scarecrow"
+      ]
     },
     {
       "id": "cm-0e9b62",
@@ -161,17 +413,39 @@
       "event": null,
       "summary": "风车每 40 tick 检查一次风力，Y ≥ 80 时转速 ×2",
       "facts": [
-        { "label": "间隔", "value": "40 tick（2 秒）" },
-        { "label": "高度", "value": "Y ≥ 80" },
-        { "label": "倍率", "value": "×2" },
-        { "label": "雷雨", "value": "停转" },
-        { "label": "配置", "value": "windmill.tickInterval" }
+        {
+          "label": "间隔",
+          "value": "40 tick（2 秒）"
+        },
+        {
+          "label": "高度",
+          "value": "Y ≥ 80"
+        },
+        {
+          "label": "倍率",
+          "value": "×2"
+        },
+        {
+          "label": "雷雨",
+          "value": "停转"
+        },
+        {
+          "label": "配置",
+          "value": "windmill.tickInterval"
+        }
       ],
       "items": [],
-      "blocks": ["democore:windmill"],
+      "blocks": [
+        "democore:windmill"
+      ],
       "entities": [],
-      "source": { "path": "demo-core/src/main/java/com/example/democore/block/entity/WindmillBlockEntity.java", "line": 66 },
-      "modules": ["windmill"]
+      "source": {
+        "path": "demo-core/src/main/java/com/example/democore/block/entity/WindmillBlockEntity.java",
+        "line": 66
+      },
+      "modules": [
+        "windmill"
+      ]
     },
     {
       "id": "cm-c4f8e5",
@@ -179,15 +453,32 @@
       "event": "LivingEntityUseItemEvent.Finish",
       "summary": "吃完果酱罐后返还 1 个玻璃瓶",
       "facts": [
-        { "label": "物品", "value": "democore:jam_jar" },
-        { "label": "返还", "value": "minecraft:glass_bottle ×1" },
-        { "label": "排除", "value": "创造模式" }
+        {
+          "label": "物品",
+          "value": "democore:jam_jar"
+        },
+        {
+          "label": "返还",
+          "value": "minecraft:glass_bottle ×1"
+        },
+        {
+          "label": "排除",
+          "value": "创造模式"
+        }
       ],
-      "items": ["democore:jam_jar", "minecraft:glass_bottle"],
+      "items": [
+        "democore:jam_jar",
+        "minecraft:glass_bottle"
+      ],
       "blocks": [],
       "entities": [],
-      "source": { "path": "demo-core/src/main/java/com/example/democore/event/FoodEvents.java", "line": 19 },
-      "modules": ["jam-jar"]
+      "source": {
+        "path": "demo-core/src/main/java/com/example/democore/event/FoodEvents.java",
+        "line": 19
+      },
+      "modules": [
+        "jam-jar"
+      ]
     }
   ],
   "entities": [
@@ -195,103 +486,367 @@
       "id": "demomobs:scarecrow",
       "name": "稻草人",
       "attributes": [
-        { "name": "MAX_HEALTH", "value": 24 },
-        { "name": "MOVEMENT_SPEED", "value": 0.18 },
-        { "name": "ATTACK_DAMAGE", "value": 2 },
-        { "name": "ARMOR", "value": 4 },
-        { "name": "FOLLOW_RANGE", "value": 16 },
-        { "name": "KNOCKBACK_RESISTANCE", "value": 0.6 }
+        {
+          "name": "MAX_HEALTH",
+          "value": 24
+        },
+        {
+          "name": "MOVEMENT_SPEED",
+          "value": 0.18
+        },
+        {
+          "name": "ATTACK_DAMAGE",
+          "value": 2
+        },
+        {
+          "name": "ARMOR",
+          "value": 4
+        },
+        {
+          "name": "FOLLOW_RANGE",
+          "value": 16
+        },
+        {
+          "name": "KNOCKBACK_RESISTANCE",
+          "value": 0.6
+        }
       ],
       "goals": [
-        { "selector": "goal", "priority": 6, "goal": "LookAtPlayerGoal", "args": "this, Player.class, 8.0F" },
-        { "selector": "target", "priority": 2, "goal": "NearestAttackableTargetGoal", "args": "this, Rabbit.class, true" },
-        { "selector": "goal", "priority": 0, "goal": "FloatGoal", "args": "this" },
-        { "selector": "goal", "priority": 3, "goal": "GuardCropsGoal", "args": "this, 8" },
-        { "selector": "target", "priority": 1, "goal": "HurtByTargetGoal", "args": "this" },
-        { "selector": "goal", "priority": 2, "goal": "MeleeAttackGoal", "args": "this, 1.0D, false" }
+        {
+          "selector": "goal",
+          "priority": 6,
+          "goal": "LookAtPlayerGoal",
+          "args": "this, Player.class, 8.0F"
+        },
+        {
+          "selector": "target",
+          "priority": 2,
+          "goal": "NearestAttackableTargetGoal",
+          "args": "this, Rabbit.class, true"
+        },
+        {
+          "selector": "goal",
+          "priority": 0,
+          "goal": "FloatGoal",
+          "args": "this"
+        },
+        {
+          "selector": "goal",
+          "priority": 3,
+          "goal": "GuardCropsGoal",
+          "args": "this, 8"
+        },
+        {
+          "selector": "target",
+          "priority": 1,
+          "goal": "HurtByTargetGoal",
+          "args": "this"
+        },
+        {
+          "selector": "goal",
+          "priority": 2,
+          "goal": "MeleeAttackGoal",
+          "args": "this, 1.0D, false"
+        }
       ],
       "spawn": "刷怪蛋 demomobs:scarecrow_spawn_egg；生物群系修饰器：平原、向日葵平原（权重 4）",
-      "source": { "path": "demo-mobs/src/main/java/com/example/demomobs/entity/Scarecrow.java", "line": 48 },
-      "modules": ["scarecrow"]
+      "source": {
+        "path": "demo-mobs/src/main/java/com/example/demomobs/entity/Scarecrow.java",
+        "line": 48
+      },
+      "modules": [
+        "scarecrow"
+      ]
     },
     {
       "id": "demomobs:postman",
       "name": "邮差",
       "attributes": [
-        { "name": "MAX_HEALTH", "value": 20 },
-        { "name": "MOVEMENT_SPEED", "value": 0.32 },
-        { "name": "ARMOR", "value": 0 },
-        { "name": "FOLLOW_RANGE", "value": 24 },
-        { "name": "neoforge:swim_speed", "value": 1.2 }
+        {
+          "name": "MAX_HEALTH",
+          "value": 20
+        },
+        {
+          "name": "MOVEMENT_SPEED",
+          "value": 0.32
+        },
+        {
+          "name": "ARMOR",
+          "value": 0
+        },
+        {
+          "name": "FOLLOW_RANGE",
+          "value": 24
+        },
+        {
+          "name": "neoforge:swim_speed",
+          "value": 1.2
+        }
       ],
       "goals": [
-        { "selector": "goal", "priority": 0, "goal": "FloatGoal", "args": "this" },
-        { "selector": "goal", "priority": 1, "goal": "PanicGoal", "args": "this, 1.4D" },
-        { "selector": "goal", "priority": 2, "goal": "DeliverLetterGoal", "args": "this, 1.1D" },
-        { "selector": "goal", "priority": 3, "goal": "AvoidEntityGoal", "args": "this, Wolf.class, 8.0F, 1.0D, 1.2D" },
-        { "selector": "goal", "priority": 5, "goal": "WaterAvoidingRandomStrollGoal", "args": "this, 0.8D" }
+        {
+          "selector": "goal",
+          "priority": 0,
+          "goal": "FloatGoal",
+          "args": "this"
+        },
+        {
+          "selector": "goal",
+          "priority": 1,
+          "goal": "PanicGoal",
+          "args": "this, 1.4D"
+        },
+        {
+          "selector": "goal",
+          "priority": 2,
+          "goal": "DeliverLetterGoal",
+          "args": "this, 1.1D"
+        },
+        {
+          "selector": "goal",
+          "priority": 3,
+          "goal": "AvoidEntityGoal",
+          "args": "this, Wolf.class, 8.0F, 1.0D, 1.2D"
+        },
+        {
+          "selector": "goal",
+          "priority": 5,
+          "goal": "WaterAvoidingRandomStrollGoal",
+          "args": "this, 0.8D"
+        }
       ],
       "spawn": "刷怪蛋 demomobs:postman_spawn_egg；村庄内生成，每 1200 tick 尝试一次",
-      "source": { "path": "demo-mobs/src/main/java/com/example/demomobs/entity/Postman.java", "line": 52 },
-      "modules": ["postman"]
+      "source": {
+        "path": "demo-mobs/src/main/java/com/example/demomobs/entity/Postman.java",
+        "line": 52
+      },
+      "modules": [
+        "postman"
+      ]
     }
   ],
   "foods": [
     {
-      "item": "democore:jam_jar", "nutrition": 5, "saturation": 0.6,
-      "effects": ["minecraft:speed 30s I"], "alwaysEdible": false,
-      "source": { "path": "demo-core/src/main/java/com/example/democore/item/DemoFoods.java", "line": 12 }
+      "item": "democore:jam_jar",
+      "nutrition": 5,
+      "saturation": 0.6,
+      "effects": [
+        "() -> new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 600, 0), 1.0F"
+      ],
+      "alwaysEdible": false,
+      "source": {
+        "path": "demo-core/src/main/java/com/example/democore/item/DemoFoods.java",
+        "line": 12
+      }
     },
     {
-      "item": "democore:toasted_seeds", "nutrition": 3, "saturation": 0.3,
-      "effects": ["minecraft:hunger 5s I 10%"], "alwaysEdible": false,
-      "source": { "path": "demo-core/src/main/java/com/example/democore/item/DemoFoods.java", "line": 18 }
+      "item": "democore:toasted_seeds",
+      "nutrition": 3,
+      "saturation": 1.8,
+      "effects": [
+        "{\"effect\": {\"id\": \"minecraft:hunger\", \"duration\": 100, \"amplifier\": 0}, \"probability\": 0.1}"
+      ],
+      "alwaysEdible": false,
+      "source": {
+        "path": "demo-core/src/main/resources/data/democore/item/toasted_seeds.json",
+        "line": 1
+      }
     },
     {
-      "item": "democore:jam_toast", "nutrition": 8, "saturation": 0.8,
-      "effects": ["minecraft:regeneration 5s I", "minecraft:absorption 60s I"], "alwaysEdible": true,
-      "source": { "path": "demo-core/src/main/java/com/example/democore/item/DemoFoods.java", "line": 24 }
+      "item": "democore:jam_toast",
+      "nutrition": 8,
+      "saturation": 0.8,
+      "effects": [
+        "() -> new MobEffectInstance(MobEffects.REGENERATION, 100, 0), 1.0F",
+        "() -> new MobEffectInstance(MobEffects.ABSORPTION, 1200, 0), 1.0F"
+      ],
+      "alwaysEdible": true,
+      "source": {
+        "path": "demo-core/src/main/java/com/example/democore/item/DemoFoods.java",
+        "line": 24
+      }
     }
   ],
   "tags": [
     {
-      "id": "c:seeds", "kind": "item",
-      "values": ["minecraft:wheat_seeds", "minecraft:beetroot_seeds", "#democore:pouch_seeds"],
-      "resolved": ["minecraft:wheat_seeds", "minecraft:beetroot_seeds", "minecraft:melon_seeds", "minecraft:pumpkin_seeds"],
-      "path": "demo-core/src/main/resources/data/c/tags/item/seeds.json", "modules": ["seed-pouch"]
+      "id": "c:seeds",
+      "kind": "item",
+      "values": [
+        "minecraft:wheat_seeds",
+        "minecraft:beetroot_seeds",
+        "#democore:pouch_seeds"
+      ],
+      "resolved": [
+        "minecraft:wheat_seeds",
+        "minecraft:beetroot_seeds",
+        "minecraft:melon_seeds",
+        "minecraft:pumpkin_seeds"
+      ],
+      "path": "demo-core/src/main/resources/data/c/tags/item/seeds.json",
+      "modules": [
+        "seed-pouch"
+      ]
     },
     {
-      "id": "democore:pouch_seeds", "kind": "item",
-      "values": ["minecraft:melon_seeds", "minecraft:pumpkin_seeds"],
-      "resolved": ["minecraft:melon_seeds", "minecraft:pumpkin_seeds"],
-      "path": "demo-core/src/main/resources/data/democore/tags/item/pouch_seeds.json", "modules": ["seed-pouch"]
+      "id": "democore:pouch_seeds",
+      "kind": "item",
+      "values": [
+        "minecraft:melon_seeds",
+        "minecraft:pumpkin_seeds"
+      ],
+      "resolved": [
+        "minecraft:melon_seeds",
+        "minecraft:pumpkin_seeds"
+      ],
+      "path": "demo-core/src/main/resources/data/democore/tags/item/pouch_seeds.json",
+      "modules": [
+        "seed-pouch"
+      ]
     },
     {
-      "id": "democore:lantern_hangable", "kind": "block",
-      "values": ["#minecraft:fences", "minecraft:chain", "minecraft:iron_bars"],
-      "resolved": ["minecraft:oak_fence", "minecraft:spruce_fence", "minecraft:birch_fence", "minecraft:nether_brick_fence", "minecraft:chain", "minecraft:iron_bars"],
-      "path": "demo-core/src/main/resources/data/democore/tags/block/lantern_hangable.json", "modules": ["copper-lantern"]
+      "id": "democore:lantern_hangable",
+      "kind": "block",
+      "values": [
+        "#minecraft:fences",
+        "minecraft:chain",
+        "minecraft:iron_bars"
+      ],
+      "resolved": [
+        "minecraft:oak_fence",
+        "minecraft:spruce_fence",
+        "minecraft:birch_fence",
+        "minecraft:nether_brick_fence",
+        "minecraft:chain",
+        "minecraft:iron_bars"
+      ],
+      "path": "demo-core/src/main/resources/data/democore/tags/block/lantern_hangable.json",
+      "modules": [
+        "copper-lantern"
+      ]
     },
     {
-      "id": "demomobs:scared_by_scarecrow", "kind": "entity_type",
-      "values": ["minecraft:rabbit", "minecraft:chicken", "minecraft:parrot"],
-      "resolved": ["minecraft:rabbit", "minecraft:chicken", "minecraft:parrot"],
-      "path": "demo-mobs/src/main/resources/data/demomobs/tags/entity_type/scared_by_scarecrow.json", "modules": ["scarecrow"]
+      "id": "demomobs:scared_by_scarecrow",
+      "kind": "entity_type",
+      "values": [
+        "minecraft:rabbit",
+        "minecraft:chicken",
+        "minecraft:parrot"
+      ],
+      "resolved": [
+        "minecraft:rabbit",
+        "minecraft:chicken",
+        "minecraft:parrot"
+      ],
+      "path": "demo-mobs/src/main/resources/data/demomobs/tags/entity_type/scared_by_scarecrow.json",
+      "modules": [
+        "scarecrow"
+      ]
     }
   ],
   "advancements": [
-    { "id": "democore:root", "parent": null, "title": "乡野工坊", "icon": "democore:windmill", "criteria": ["has_planks"], "path": "demo-core/src/main/resources/data/democore/advancement/root.json" },
-    { "id": "democore:craft_lantern", "parent": "democore:root", "title": "照亮乡间", "icon": "democore:copper_lantern", "criteria": ["has_copper_lantern"], "path": "demo-core/src/main/resources/data/democore/advancement/craft_lantern.json" },
-    { "id": "democore:build_windmill", "parent": "democore:craft_lantern", "title": "迎风而立", "icon": "democore:windmill", "criteria": ["placed_windmill"], "path": "demo-core/src/main/resources/data/democore/advancement/build_windmill.json" },
-    { "id": "democore:lucky_harvest", "parent": "democore:root", "title": "意外收获", "icon": "democore:seed_pouch", "criteria": ["seed_pouch_from_wheat"], "path": "demo-core/src/main/resources/data/democore/advancement/lucky_harvest.json" },
-    { "id": "democore:toast_seeds", "parent": "democore:lucky_harvest", "title": "炉边小食", "icon": "democore:toasted_seeds", "criteria": ["ate_toasted_seeds"], "path": "demo-core/src/main/resources/data/democore/advancement/toast_seeds.json" },
-    { "id": "democore:jam_session", "parent": "democore:root", "title": "果酱时光", "icon": "democore:jam_jar", "criteria": ["ate_jam_jar", "ate_jam_toast"], "path": "demo-core/src/main/resources/data/democore/advancement/jam_session.json" },
-    { "id": "demomobs:deliver_letter", "parent": "democore:root", "title": "使命必达", "icon": "demomobs:letter", "criteria": ["gave_letter_to_postman"], "path": "demo-mobs/src/main/resources/data/demomobs/advancement/deliver_letter.json" }
+    {
+      "id": "democore:root",
+      "parent": null,
+      "title": "乡野工坊",
+      "icon": "democore:windmill",
+      "criteria": [
+        "has_planks"
+      ],
+      "path": "demo-core/src/main/resources/data/democore/advancement/root.json"
+    },
+    {
+      "id": "democore:craft_lantern",
+      "parent": "democore:root",
+      "title": "照亮乡间",
+      "icon": "democore:copper_lantern",
+      "criteria": [
+        "has_copper_lantern"
+      ],
+      "path": "demo-core/src/main/resources/data/democore/advancement/craft_lantern.json"
+    },
+    {
+      "id": "democore:build_windmill",
+      "parent": "democore:craft_lantern",
+      "title": "迎风而立",
+      "icon": "democore:windmill",
+      "criteria": [
+        "placed_windmill"
+      ],
+      "path": "demo-core/src/main/resources/data/democore/advancement/build_windmill.json"
+    },
+    {
+      "id": "democore:lucky_harvest",
+      "parent": "democore:root",
+      "title": "意外收获",
+      "icon": "democore:seed_pouch",
+      "criteria": [
+        "seed_pouch_from_wheat"
+      ],
+      "path": "demo-core/src/main/resources/data/democore/advancement/lucky_harvest.json"
+    },
+    {
+      "id": "democore:toast_seeds",
+      "parent": "democore:lucky_harvest",
+      "title": "炉边小食",
+      "icon": "democore:toasted_seeds",
+      "criteria": [
+        "ate_toasted_seeds"
+      ],
+      "path": "demo-core/src/main/resources/data/democore/advancement/toast_seeds.json"
+    },
+    {
+      "id": "democore:jam_session",
+      "parent": "democore:root",
+      "title": "果酱时光",
+      "icon": "democore:jam_jar",
+      "criteria": [
+        "ate_jam_jar",
+        "ate_jam_toast"
+      ],
+      "path": "demo-core/src/main/resources/data/democore/advancement/jam_session.json"
+    },
+    {
+      "id": "demomobs:deliver_letter",
+      "parent": "democore:root",
+      "title": "使命必达",
+      "icon": "demomobs:letter",
+      "criteria": [
+        "gave_letter_to_postman"
+      ],
+      "path": "demo-mobs/src/main/resources/data/demomobs/advancement/deliver_letter.json"
+    }
   ],
   "configs": [
-    { "file": "democore-common.toml", "key": "harvest.seedPouchChance", "default": "0.1", "comment": "破坏成熟小麦时掉落种子袋的概率（0–1）", "source": { "path": "demo-core/src/main/java/com/example/democore/config/CoreConfig.java", "line": 18 } },
-    { "file": "democore-common.toml", "key": "windmill.tickInterval", "default": "40", "comment": "风车检查风力的间隔（tick），越小越耗性能", "source": { "path": "demo-core/src/main/java/com/example/democore/config/CoreConfig.java", "line": 26 } },
-    { "file": "demomobs-server.toml", "key": "postman.deliveryCooldown", "default": "200", "comment": null, "source": { "path": "demo-mobs/src/main/java/com/example/demomobs/config/MobsConfig.java", "line": 14 } }
+    {
+      "file": "democore-common.toml",
+      "key": "harvest.seedPouchChance",
+      "default": "0.1",
+      "comment": "破坏成熟小麦时掉落种子袋的概率（0–1）",
+      "source": {
+        "path": "demo-core/src/main/java/com/example/democore/config/CoreConfig.java",
+        "line": 18
+      }
+    },
+    {
+      "file": "democore-common.toml",
+      "key": "windmill.tickInterval",
+      "default": "40",
+      "comment": "风车检查风力的间隔（tick），越小越耗性能",
+      "source": {
+        "path": "demo-core/src/main/java/com/example/democore/config/CoreConfig.java",
+        "line": 26
+      }
+    },
+    {
+      "file": "demomobs-server.toml",
+      "key": "postman.deliveryCooldown",
+      "default": "200",
+      "comment": null,
+      "source": {
+        "path": "demo-mobs/src/main/java/com/example/demomobs/config/MobsConfig.java",
+        "line": 14
+      }
+    }
   ],
   "warnings": [
     "demo-core/src/main/java/com/example/democore/event/WindmillEvents.java:88 — 概率来自运行时变量，无法静态提取，已跳过",

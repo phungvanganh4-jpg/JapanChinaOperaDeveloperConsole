@@ -86,6 +86,7 @@ const P = {
   keyboard: '<rect x="1.5" y="4" width="13" height="8" rx="1"/><path d="M4 6.5h.5M6.5 6.5H7M9 6.5h.5M11.5 6.5h.5M4 9.5h8"/>',
   pin: '<path d="M10 1.8 14.2 6l-2.4.8-2.6 2.6.3 3.1-1 1L5.8 10.8 2.3 14.3M5.2 10.2 1.7 6.7l1-1 3.1.3L8.4 3.4Z"/>',
   comment: '<path d="M2.5 3.5h11v7.5H7l-3 2.5V11H2.5z"/>',
+  gear: '<circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v1.8M8 12.4v1.8M1.8 8h1.8M12.4 8h1.8M3.6 3.6l1.3 1.3M11.1 11.1l1.3 1.3M3.6 12.4l1.3-1.3M11.1 4.9l1.3-1.3"/><circle cx="8" cy="8" r="4.4"/>',
   craft: '<rect x="1.5" y="3" width="8" height="8" rx=".5"/><path d="M4.2 3v8M6.8 3v8M1.5 5.7h8M1.5 8.3h8"/><path d="M11 7h3.2M12.8 5.6 14.3 7l-1.5 1.4"/>',
   creative: '<rect x="1.8" y="4" width="12.4" height="9.6" rx=".8"/><path d="M1.8 4V2.4h3.4V4M6.3 4V2.4h3.4V4"/><path d="M4 7h2v2H4zM7 7h2v2H7zM10 7h2v2h-2zM4 10h2v2H4z"/>',
   entity: '<rect x="5" y="1.5" width="6" height="5" rx=".6"/><path d="M5.5 7.5h5v4.5h-5zM5.5 12v2.5M10.5 12v2.5M5.5 8 3 11M10.5 8 13 11"/>',

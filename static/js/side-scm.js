@@ -7,6 +7,7 @@ import { openDiff, openCommit, openPush } from "./commands.js";
 import { icon } from "./icons.js";
 import { esc, basename, dirname, KIND_LETTER, kindLabel, pname } from "./util.js";
 import { pairAvatar } from "./members.js";
+import { planBanner } from "./plan.js";
 import { t, th } from "./t.js";
 
 let busy = false;
@@ -60,7 +61,7 @@ registerView("scm", {
       <div class="scm-sync" data-fx="sync-ab">
         <button class="btn secondary" data-action="git-pull" ${l.behind ? "" : "disabled"} title="${esc(t("scm.pullTip", { n: l.behind, upstream: l.upstream || "—" }))}">${icon("pull")}${esc(t("scm.pullBtn", { n: l.behind }))}</button>
         <button class="btn secondary" data-action="open-push" title="${esc(t("scm.pushTip", { n: l.ahead, upstream: l.upstream || "—" }))}">${icon("push")}${esc(t("scm.pushBtn", { n: l.ahead }))}</button></div>
-      ${s.roadmap.dirty ? `<div class="faint" style="font-size:11.5px">${icon("info", "inline-ic")}${esc(t("scm.roadmapDirty", { file: s.roadmap.path }))}</div>` : ""}
+      ${planBanner()}${!s.plan && s.roadmap.dirty ? `<div class="faint" style="font-size:11.5px">${icon("info", "inline-ic")}${esc(t("scm.roadmapDirty", { file: s.roadmap.path }))}</div>` : ""}
     </div>`;
     const stagedPane = pane("scm-staged", t("scm.staged"), staged.map((c) => fileRow(c, true)).join("") || `<div class="empty" style="padding:4px 20px">${esc(t("scm.stagedEmpty"))}</div>`,
       { count: staged.length, actions: staged.length ? `<button class="icon-btn" data-action="scm-unstage-all" title="${esc(t("scm.unstageAll"))}">${icon("minus")}</button>` : "" });

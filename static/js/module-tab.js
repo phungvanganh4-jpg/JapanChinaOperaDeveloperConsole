@@ -7,10 +7,12 @@ import { openDiff } from "./commands.js";
 import { icon } from "./icons.js";
 import { esc, avatar, relSpan, regionChip, statusBadge, byline, pname, TASK_ORDER, taskLabel, statusLabel, ms, basename, KIND_LETTER, kindLabel, pctOf, shaChip } from "./util.js";
 import { t, th } from "./t.js";
+import { apiCta } from "./account.js";
 import { taskSegs } from "./dashboard.js";
 import { ensureAssets, thumb } from "./side-assets.js";
 import { pairAvatar, ownersOf, agentSquares, moduleAgents } from "./members.js";
 import { typeChip, prioBadge, prioRank, runPulse, canWrite } from "./taskflow.js";
+import { planBanner } from "./plan.js";
 
 function taskCard(m, tk) {
   const claimer = tk.claimedBy || tk.owner;
@@ -84,7 +86,7 @@ function render(tab) {
   const changeList = changes.length ? `<ul class="mlist">${changes.map((c) => { const L = KIND_LETTER[c.kind] || "M"; return `<li data-key="ch-${esc(c.path)}" data-action="mod-open-diff" data-path="${esc(c.path)}" data-staged="${c.staged && !c.unstaged ? 1 : 0}" tabindex="0" title="${esc(c.path)}">
       <span class="git-letter git-${L}" title="${esc(kindLabel(c.kind))}">${L}</span><span class="grow mono" style="font-size:12px">${esc(c.path)}</span>${c.staged ? `<span class="badge plain">${esc(t("module.staged"))}</span>` : ""}</li>`; }).join("")}</ul>` : "";
   const pulls = (s.pulls || []).filter((p) => m.pulls.includes(p.number));
-  const prList = s.sync.api.mode === "none" ? `<div class="faint">${esc(t("module.apiOff"))}</div>` : pulls.length ? `<ul class="mlist">${pulls.map((p) => `<li data-key="pr-${p.number}" data-action="open-url" data-url="${esc(p.url)}" tabindex="0" title="${esc(p.url)}">
+  const prList = s.sync.api.mode === "none" ? `<div class="faint">${esc(t("module.apiOff"))}${apiCta(true)}</div>` : pulls.length ? `<ul class="mlist">${pulls.map((p) => `<li data-key="pr-${p.number}" data-action="open-url" data-url="${esc(p.url)}" tabindex="0" title="${esc(p.url)}">
       <span class="gh-ic ${p.state === "merged" ? "merged" : p.state === "closed" ? "closed" : p.draft ? "draft" : "open"}">${icon(p.state === "merged" ? "merge" : "pr")}</span><span class="grow">${esc(p.title)} <span class="faint">#${p.number}</span></span>${relSpan(p.updatedAt, "", "sub")}</li>`).join("")}</ul>`
     : `<div class="faint">${esc(t("module.noPulls"))}</div>`;
   ensureAssets();
@@ -92,7 +94,7 @@ function render(tab) {
   const texStrip = texs == null ? `<div class="faint">${esc(app.assetsErr ? t("common.loadFailed", { error: app.assetsErr }) : t("common.loading"))}</div>`
     : texs.length ? `<div class="tex-strip">${texs.map((x) => thumb(x)).join("")}</div>` : `<div class="faint">${esc(t("module.noTextures"))}</div>`;
 
-  return `<div class="modview">
+  return `<div class="modview">${planBanner()}
     <header class="mod-head" data-fx="mod:${esc(m.id)}"><div class="grow">
       <h1>${esc(m.name)} ${statusBadge(m.status)}</h1>
       <div class="mh-desc">${esc(m.description)}</div>
@@ -105,7 +107,7 @@ function render(tab) {
     </header>
     <section><div class="card-head"><h2>${th("module.tasks")}</h2><span class="faint" style="font-size:12px">${th("tf.boardHint")}</span>
       <button class="btn sm" data-action="tf-new" data-mod="${esc(m.id)}" ${canWrite() ? "" : `disabled title="${esc(t("tf.guard.token"))}"`}>${icon("plus")}${esc(t("tf.act.new"))}</button></div>
-      ${canWrite() ? "" : `<div class="banner warn" style="margin-bottom:8px">${icon("lock")}<div class="b-body">${esc(t("tf.readOnly"))} <a href="#" data-action="tf-open-account">${esc(t("tf.readOnlyLink"))}</a></div></div>`}<div class="kanban">${cols}</div></section>
+      ${canWrite() ? "" : `<div class="banner warn" style="margin-bottom:8px">${icon("lock")}<div class="b-body">${esc(t("tf.readOnly"))} <a href="#" data-action="tf-open-account">${esc(t("tf.readOnlyLink"))}</a>${apiCta(true)}</div></div>`}<div class="kanban">${cols}</div></section>
     <div class="mod-grid">
       ${card(t("module.contributors"), contrib)}
       ${card(t("module.branches"), branches)}

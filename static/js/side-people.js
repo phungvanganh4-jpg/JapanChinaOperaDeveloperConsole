@@ -5,6 +5,7 @@ import { registerActions, requestRender } from "./core.js";
 import { icon } from "./icons.js";
 import { esc, avatar, relSpan, moduleChip, byline, pname, dayKey, ms, taskLabel, emptyState, abs } from "./util.js";
 import { t, th } from "./t.js";
+import { apiCta } from "./account.js";
 import { actIcon } from "./dashboard.js";
 import { membersOf, pairAvatar } from "./members.js";
 import { agentCard, unassignedHint } from "./dashboard.js";
@@ -95,7 +96,7 @@ registerView("github", {
   badge: () => { const s = app.state; if (s.sync.api.mode === "none") return null; const n = s.pulls.filter((p) => p.state === "open").length; return n ? { text: String(n) } : null; },
   render() {
     const s = app.state, api = s.sync.api;
-    if (api.mode === "none") return emptyState("github", t("github.disabled"), th("github.disabledBody"));
+    if (api.mode === "none") return emptyState("github", t("github.disabled"), esc(t("github.disabledBody")) + apiCta());
     const err = !api.ok ? `<div class="banner error" style="margin:8px 12px">${icon("error")}<div class="b-body">${esc(t("github.apiError"))}<br><span class="faint">${esc(api.error || "")}</span></div></div>` : "";
     const pulls = [...s.pulls].sort((a, b) => (a.state === "open" ? 0 : 1) - (b.state === "open" ? 0 : 1) || ms(b.updatedAt) - ms(a.updatedAt));
     const prs = pulls.map((p) => { const [ic, cls] = PR_ICON(p); return `<div class="gh-item" data-key="pr-${p.number}" data-fx="pr:${p.number}" data-action="open-url" data-url="${esc(p.url)}" tabindex="0" title="${esc(t("github.openTip", { url: p.url }))}">

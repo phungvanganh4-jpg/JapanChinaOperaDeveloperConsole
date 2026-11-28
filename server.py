@@ -51,6 +51,8 @@ class ConsoleHTTPServer(ThreadingHTTPServer):
 
 
 def load_token(base: Path, cfg: dict) -> tuple[str | None, str | None]:
+    if cfg.get("useLoginToken") and cfg.get("gitCredentialUser"):
+        return None, None
     path = base / ".secrets" / "github_token"
     if path.is_file():
         lines = path.read_text("utf-8").strip().splitlines()
@@ -134,6 +136,7 @@ def make_handler(app: App):
     auth_ops = {
         "/api/auth/select": ("选择账号", eng.select_account, ("account",)),
         "/api/auth/login": ("登录 GitHub", eng.login, ()),
+        "/api/auth/use-login": ("使用已登录账号", eng.use_login, ()),
         "/api/auth/check": ("检查仓库权限", eng.check_access, ()),
         "/api/auth/token": ("设置令牌", eng.set_token, ("token",)),
         "/api/identity": ("提交署名", eng.set_identity, ("name", "email")),
@@ -413,11 +416,13 @@ def make_handler(app: App):
             try:
                 body = self._body()
                 action = path.rsplit("/", 1)[-1]
-                if path == "/api/task/" + action and action in (
-                        "new", "comment", "claim", "unclaim", "submit", "reject", "approve", "meta"):
+                if path == "/api/plan/submit" or (path == "/api/task/" + action and action in (
+                        "new", "comment", "claim", "unclaim", "submit", "reject", "approve", "meta")):
                     with eng.op_lock:
                         if eng.api is None:
                             return self._json({"ok": False, "error": "需要 GitHub 令牌"}, 412)
+                        if path == "/api/plan/submit":
+                            return self._json(eng.submit_plan(body.get("message", "")))
                         return self._json(eng.workflow_op(action, body))
                 if path == "/api/run/" + action and action in ("start", "cancel", "push", "discard"):
                     with eng.op_lock:

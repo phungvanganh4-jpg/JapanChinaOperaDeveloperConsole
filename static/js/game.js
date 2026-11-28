@@ -38,7 +38,7 @@ export const openCreative = (selected) => openTab({ id: "creative", kind: "creat
 registerView("game", {
   title: t("game.title"), icon: "craft",
   onShow: () => loadAll(),
-  actions: () => `<button class="icon-btn" data-action="open-creative" title="${esc(t("game.openCreative"))}">${icon("creative")}</button>`,
+  actions: () => `<button class="icon-btn" data-action="open-mechanics" title="${esc(t("mechanics.title"))}">${icon("gear")}</button><button class="icon-btn" data-action="open-creative" title="${esc(t("game.openCreative"))}">${icon("creative")}</button>`,
   render() {
     loadAll();
     if (!mc.recipes && !mc.tabs) return `<div class="empty">${esc(mc.err ? t("common.loadFailed", { error: mc.err }) : t("common.loading"))}</div>`;

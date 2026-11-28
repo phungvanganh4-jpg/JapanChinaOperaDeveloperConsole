@@ -21,6 +21,9 @@ import "./js/asset-tab.js";
 import "./js/account.js";
 import "./js/game.js";
 import "./js/taskflow.js";
+import "./js/graph-tab.js";
+import "./js/plan.js";
+import "./js/mechanics-tab.js";
 
 function setState(next) {
   const prev = app.state;

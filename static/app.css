@@ -1,6 +1,8 @@
 /* DevConsole — workbench chrome, modeled on VS Code "Dark Modern". */
 @import url("css/views.css");
 @import url("css/assets.css");
+@import url("css/graph.css");
+@import url("css/mechanics.css");
 
 :root {
   --font: -apple-system, BlinkMacSystemFont, "Segoe WPC", "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
@@ -429,3 +431,26 @@ svg.ic { width: 16px; height: 16px; flex: none; display: block; }
 .welcome-token summary { cursor: pointer; color: var(--link); font-size: 12.5px; margin: 2px 0 8px; }
 .welcome-token[open] { display: flex; flex-direction: column; gap: 8px; }
 .welcome-foot { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--border); padding-top: 14px; font-size: 12px; }
+
+/* guided GitHub setup (v8) */
+.setup-sum { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 6px; border: 1px solid; margin: 6px 0 2px; }
+.setup-sum.ok { background: rgba(115, 201, 145, .08); border-color: rgba(115, 201, 145, .4); }
+.setup-sum.warn { background: rgba(204, 167, 0, .08); border-color: rgba(204, 167, 0, .45); }
+.setup-sum.err { background: rgba(241, 76, 76, .08); border-color: rgba(241, 76, 76, .45); }
+.setup-sum > svg.ic { margin-top: 2px; } .setup-sum.ok > svg.ic { color: var(--ok); } .setup-sum.warn > svg.ic { color: #e5c07b; } .setup-sum.err > svg.ic { color: var(--err); }
+.setup-sum .b-body { flex: 1; } .setup-sum b { color: var(--fg-strong); }
+.caps { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 12px; }
+.cap.on { color: var(--ok); } .cap.off { color: var(--fg-faint); text-decoration: line-through; }
+.gstep { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid var(--border); }
+.gs-n { width: 26px; height: 26px; border-radius: 50%; flex: none; display: grid; place-items: center; font-weight: 600; font-size: 12px; background: #3a3a3a; color: var(--fg); }
+.gstep.ok .gs-n { background: rgba(115, 201, 145, .2); color: var(--ok); } .gstep.warn .gs-n { background: rgba(229, 160, 59, .2); color: #f0b35a; }
+.gs-n svg.ic { width: 15px; height: 15px; }
+.gs-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.gs-body h2 { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--fg-strong); }
+.api-cta { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.api-cta .btn.lg svg.ic { width: 16px; height: 16px; }
+.api-manual summary { cursor: pointer; color: var(--link); font-size: 12.5px; }
+.api-manual[open] { display: flex; flex-direction: column; gap: 8px; }
+.guide { margin: 4px 0 0; padding-left: 20px; font-size: 12.5px; line-height: 1.7; }
+.api-hint b { color: #ffb1b1; }
+.welcome-card .gstep { padding: 12px 0; }

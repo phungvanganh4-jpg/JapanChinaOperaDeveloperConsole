@@ -4,6 +4,7 @@ import { registerKind } from "./tabs.js";
 import { icon } from "./icons.js";
 import { esc, relSpan, avatar, avatarStack, regionChip, moduleChip, statusBadge, pname, person, TASK_ORDER, taskLabel, statusLabel, ms, byline, shaChip, abs } from "./util.js";
 import { t, th } from "./t.js";
+import { apiCta } from "./account.js";
 import { syncInfo } from "./statusbar.js";
 import { membersOf, pairAvatar, pairStack, moduleEntries, agentSquares } from "./members.js";
 import { registerActions, requestRender } from "./core.js";
@@ -37,7 +38,7 @@ function syncCard(s) {
     ${row(t("dashboard.sync.lastCheck"), relSpan(sy.lastRemoteCheckAt))}
     ${row(t("dashboard.sync.lastFetch"), relSpan(sy.lastFetchAt))}
     ${row(t("dashboard.sync.poll"), esc(t("dashboard.sync.pollValue", { n: sy.pollSeconds })))}
-    ${row(t("dashboard.sync.api"), esc(sy.api.mode === "none" ? t("dashboard.sync.apiNone") : sy.api.rateLimit ? t("dashboard.sync.apiToken", { remaining: sy.api.rateLimit.remaining, limit: sy.api.rateLimit.limit }) : t("dashboard.sync.apiOn")))}
+    ${row(t("dashboard.sync.api"), esc(sy.api.mode === "none" ? t("dashboard.sync.apiNone") : sy.api.rateLimit ? t("dashboard.sync.apiToken", { remaining: sy.api.rateLimit.remaining, limit: sy.api.rateLimit.limit }) : t("dashboard.sync.apiOn")) + (sy.api.mode === "none" ? apiCta(true) : ""))}
     ${row(t("dashboard.sync.roadmap"), esc(t("dashboard.sync.roadmap." + s.roadmap.source)) + (s.roadmap.dirty ? ` <span class="dirty-ind" title="${esc(t("dashboard.sync.roadmapDirty"))}"></span>` : ""))}
     ${sy.lastError ? `<div class="sync-err">${esc(sy.lastError)}</div>` : ""}
     <div class="card-actions"><button class="btn secondary" data-action="git-fetch">${icon("fetch")}${th("dashboard.sync.fetch")}</button></div>
@@ -152,7 +153,7 @@ registerKind("dashboard", {
     return `<div class="dash">
       <header class="dash-head"><div class="dh-title"><h1>${esc(s.repo.name)} <span>${th("dashboard.title")}</span></h1>
         <div class="dh-sub"><a href="${esc(s.repo.url)}" target="_blank" rel="noopener">${icon("github")}${esc(s.repo.owner)}/${esc(s.repo.name)}</a>
-        <span>${icon("branch")}${esc(s.repo.defaultBranch)}</span><span title="${esc(abs(s.generatedAt))}">${esc(t("dashboard.version", { v: s.version }))}</span></div></div></header>
+        <span>${icon("branch")}${esc(s.repo.defaultBranch)}</span><span title="${esc(abs(s.generatedAt))}">${esc(t("dashboard.version", { v: s.version }))}</span><a href="#" data-action="open-graph">${icon("branch")}${esc(t("graph.title"))}</a></div></div></header>
       ${kpis(s)}
       <div class="dash-row">
         <section class="card who"><div class="card-head"><h2>${th("dashboard.who.title")}</h2><span class="faint">${th("dashboard.who.sub")}</span></div>

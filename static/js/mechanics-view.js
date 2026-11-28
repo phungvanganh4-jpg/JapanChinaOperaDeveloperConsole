@@ -266,8 +266,10 @@ export function renderMechanics(container, mechanics, ctx = {}, opts = {}) {
     return { count: list.length, total: st.m.foods.length, note: unf, el: list.length ? h("div", { class: "mx-grid mx-grid-food" }, list.map(foodCard)) : null };
   }
   function foodCard(f) {
-    const n = f.nutrition, m = f.saturation;
-    const sat = n != null && m != null ? n * m * 2 : null;
+    // A JSON food component stores absolute saturation; FoodProperties.Builder in Java stores saturationModifier.
+    const absolute = /\.json$/i.test(String((f.source && f.source.path) || ""));
+    const n = f.nutrition, m = absolute ? null : f.saturation;
+    const sat = absolute ? f.saturation ?? null : n != null && m != null ? n * m * 2 : null;
     const effects = arr(f.effects).map((e) => {
       const L = effectLabel(t, e);
       return h("span", { class: `mx-chip eff ${L.harmful ? "bad" : "good"}`, title: L.raw }, h("i", { class: "mx-dot" }), L.name, L.rest ? h("span", { class: "mx-eff-rest", text: L.rest }) : null);
@@ -276,7 +278,7 @@ export function renderMechanics(container, mechanics, ctx = {}, opts = {}) {
       h("div", { class: "mx-food-head" }, icons.el(f.item, 32, "big"), itemLabel(f.item, { cls: "lg" }), h("span", { class: "mx-grow" }),
         f.alwaysEdible ? h("span", { class: "mx-chip flag", text: t("mechanics.food.alwaysEdible") }) : null),
       h("div", { class: "mx-food-stat" }, h("span", { class: "mx-lbl", text: t("mechanics.food.nutrition") }), shanks(n || 0), h("b", { text: n == null ? "—" : fmtNum(n) })),
-      h("div", { class: "mx-food-stat", title: sat != null ? t("mechanics.food.satTip", { m: fmtNum(m), n: fmtNum(n), s: fmtNum(sat) }) : null },
+      h("div", { class: "mx-food-stat", title: sat != null && m != null ? t("mechanics.food.satTip", { m: fmtNum(m), n: fmtNum(n), s: fmtNum(sat) }) : null },
         h("span", { class: "mx-lbl", text: t("mechanics.food.saturation") }),
         h("span", { class: "mx-sat", style: `width:${SPRITE_BAR_PX}px` }, meter(sat == null ? 0 : sat / 20, { cls: "sat" })),
         h("b", {}, sat == null ? "—" : fmtNum(sat), m != null ? h("span", { class: "mx-dim", text: ` ${t("mechanics.food.modifier", { m: fmtNum(m) })}` }) : null)),

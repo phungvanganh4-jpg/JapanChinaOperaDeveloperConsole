@@ -18,14 +18,26 @@
 <div id="host"></div>
 <div id="log"></div>
 <script type="module">
-// Standalone harness for js/graph-view.js. Query options:
-//   ?filter=demo-mobs[,infra]   initial group filter      ?merged=0 / ?stale=0   hide merged / stale branches
-//   ?stress=16                  add N synthetic active lanes (layout stress test)
-//   ?update=1                   call update() with a new commit + branch after 500 ms (flash highlight)
-//   ?scrollx=200 / ?scrolly=600 initial scroll offsets (sticky trunk check)
-import { renderProjectGraph } from "./js/graph-view.js";
+// Standalone harness for js/graph-view.js (fictional DemoPack data from mock/graph.json + mock/state.json). Query options:
+//   ?mode=tree (default) | history     which renderer; the in-page 结构树|提交历史 switch flips it too
+//   ?filter=demo-mobs[,infra]          initial group filter (both modes)
+//   tree:    ?expand=<branch>[,<branch>]  expanded cards   ?active=1 只看进行中   ?q=text search   ?stress=tree 6×25×15 case
+//            ?collapse=<group>            start with that group collapsed
+//   history: ?merged=0 / ?stale=0  ?stress=16  ?edge=1  ?update=1  ?scrollx= / ?scrolly=  ?hover=N  ?clicks=1
+//   ?seedApp=1                         store a UI state that opens the 工程视图 tab, then load the real app (./)
+import { renderProjectGraph, renderProjectTree } from "./js/graph-view.js";
 
 const q = new URLSearchParams(location.search);
+if (q.get("seedApp")) {
+  let ui = {};
+  try { ui = JSON.parse(localStorage.getItem("dc.ui") || "{}"); } catch { ui = {}; }
+  const tree = { expanded: (q.get("expand") || "").split(",").filter(Boolean) };
+  Object.assign(ui, { view: "graph", sidebarOpen: true, active: "graph", graphMode: q.get("mode") === "history" ? "history" : "tree", graphTree: tree,
+                      tabs: [{ id: "graph", kind: "graph", title: "", params: {}, preview: false }] });
+  try { localStorage.setItem("dc.ui", JSON.stringify(ui)); } catch { /* ignore */ }
+  location.replace("./" + (q.get("app") ? "?" + q.get("app") : ""));
+  throw new Error("redirecting");
+}
 const people = {
   "alice-dev": { key: "alice-dev", display: "Alice", kind: "human", color: "#4fc1ff", avatar: null },
   "bob-dev":   { key: "bob-dev",   display: "Bob",   kind: "human", color: "#c586c0", avatar: null },
@@ -38,7 +50,7 @@ const people = {
 };
 const NOW = Date.parse("2026-11-28T06:00:00Z");
 const logs = [];
-const log = (s) => { logs.push(s); document.getElementById("log").textContent = logs.slice(-8).join("\n"); };
+const log = (s) => { logs.push(s); document.getElementById("log").textContent = logs.slice(-16).join("\n"); };
 
 function fakeSha(str) {
   let h = 0x811c9dc5, out = "";
@@ -113,27 +125,97 @@ function addEdges(g) {   // ?edge=1: data the real backend can send (null owner,
 }
 
 const graph = await (await fetch("mock/graph.json")).json();
-if (q.get("stress")) addStress(graph, Math.max(1, +q.get("stress") || 16));
+if (q.get("stress") && q.get("stress") !== "tree") addStress(graph, Math.max(1, +q.get("stress") || 16));
 if (q.get("edge")) addEdges(graph);
-const filter = {
-  groups: (q.get("filter") || "").split(",").map((s) => s.trim()).filter(Boolean),
-  showMerged: q.get("merged") !== "0",
-  showStale: q.get("stale") !== "0",
-};
-const view = renderProjectGraph(document.getElementById("host"), graph, {
-  people,
+// ---------- state.json, derived the same way js/mock.js does for the app ----------
+const state = await (await fetch("mock/state.json")).json();
+function deriveState(s) {
+  const status = (ts) => { const st = ts.map((x) => x.status); return st.length && st.every((x) => x === "done") ? "done" : st.includes("blocked") ? "blocked"
+    : st.includes("doing") ? "active" : st.includes("review") ? "review" : st.includes("done") ? "active" : "planned"; };
+  for (const m of s.modules) {
+    const done = m.tasks.filter((x) => x.status === "done").length;
+    m.progress = { done, total: m.tasks.length, pct: m.tasks.length ? Math.round((100 * done) / m.tasks.length) : 0 };
+    m.status = status(m.tasks);
+  }
+  for (const g of s.groups) {
+    const ms = s.modules.filter((m) => m.group === g.id), d = ms.reduce((a, m) => a + m.progress.done, 0), t = ms.reduce((a, m) => a + m.progress.total, 0);
+    g.progress = { done: d, total: t, pct: t ? Math.round((100 * d) / t) : 0 };
+  }
+}
+function stressTree(s, g) {   // 6 groups × 25 modules × 15 active branches (+2 stale, 1 unmapped in a group, 1 with no group)
+  const extra = [["demo-world", "DemoWorld", "#d28e05"], ["demo-ui", "界面", "#e24d8b"], ["demo-audio", "音效", "#9887ef"]];
+  for (const [id, name, color] of extra) { s.groups.push({ id, name, path: id + "/", description: "", moduleIds: [] }); g.groups.push({ id, name, color }); }
+  const names = { "demo-core": ["风车磨坊", "蜂箱", "酒桶", "南瓜灯"], "demo-mobs": ["渔夫", "牧羊犬", "乌鸦"], infra: ["发布脚本"],
+    "demo-world": ["灯塔", "吊桥", "钟楼", "稻田"], "demo-ui": ["背包界面", "任务日志", "设置菜单"], "demo-audio": ["环境音", "脚步声", "风铃"] };
+  const pat = [["done", "done", "doing"], ["done", "done", "done"], ["todo", "todo"], ["review", "doing", "done"], ["done", "blocked"], ["doing", "todo", "todo", "done"]];
+  let k = 0;
+  for (const [gid, list] of Object.entries(names)) for (const name of list) {
+    const id = "m" + (++k), ts = pat[k % pat.length];
+    s.modules.push({ id, group: gid, name, description: "", regions: [], paths: [], status: "planned", progress: { done: 0, total: 0, pct: 0 },
+      tasks: ts.map((st, i) => ({ id: "t" + i, title: name + " 任务 " + (i + 1), status: st, owner: st === "todo" ? null : ["alice-dev", "bob-dev", "carol-dev"][(k + i) % 3],
+        agent: st === "doing" || st === "review" ? ["codex", "opus", "neon", "claude", "astra"][(k + i) % 5] : null, source: "roadmap", number: null, url: null, updatedAt: null })),
+      owners: [], contributors: [], activeBranches: [], localChanges: 0, lastCommit: null, lastActivityAt: null, pulls: [] });
+  }
+  const who = [["alice-dev", "opus"], ["bob-dev", "codex"], ["carol-dev", "neon"], ["alice-dev", "claude"], ["bob-dev", "astra"]];
+  const tasks = ["doing", "review", "blocked", "doing", "todo"], cis = ["success", "failure", "pending", null];
+  const mods = s.modules.filter((m) => m.status !== "done");
+  for (let i = 0; i < 15; i++) {
+    const [person, agent] = who[i % who.length], m = mods[(i * 3) % mods.length], gid = m.group;
+    const name = `${person}/${m.id}/s${i + 1}`, sha = fakeSha(name), base = g.main[3 + i];
+    const mods2 = i === 4 ? [m.id, mods[(i * 3 + 5) % mods.length].id] : i === 13 ? [] : [m.id];
+    const groups = i === 14 ? [] : [gid];
+    const stale = i === 11 || i === 12;
+    g.branches.push({ name: i === 13 ? `${person}/tidy-up` : i === 14 ? "codex/experiment" : name, sha, base: base.sha, baseDate: base.date, mergedAt: null, mergeSha: null,
+      ahead: 1 + (i % 4), behind: 3 + i, state: stale ? "stale" : "active", person: i === 14 ? null : person, agent, agents: [agent],
+      groups, modules: mods2,
+      commits: [{ sha, short: sha.slice(0, 7), subject: `${m.name}：第 ${i + 1} 轮调整`, date: isoAt(NOW - (stale ? 20 : 1 + i) * 3600e3 * (stale ? 24 : 1)), person, agent,
+                  groups, modules: mods2, parents: [base.sha], isMerge: false, mergedBranch: null, mergedPr: null }],
+      pr: i % 3 === 2 ? null : { number: 30 + i, url: "#", state: "open", ci: cis[i % 4] },
+      task: mods2.length ? { moduleId: m.id, taskId: "t0", status: tasks[i % tasks.length] } : null,
+      run: i % 6 === 0 ? { runId: "run-t" + i, moduleId: m.id, taskId: "t0", runner: agent, status: "running", branch: name, worktree: "", startedAt: isoAt(NOW - 900e3), endedAt: null, commits: 0 } : null });
+  }
+}
+if (q.get("stress") === "tree") stressTree(state, graph);
+deriveState(state);
+state.people = people;
+
+const list = (k) => (q.get(k) || "").split(",").map((s) => s.trim()).filter(Boolean);
+const filter = { groups: list("filter"), showMerged: q.get("merged") !== "0", showStale: q.get("stale") !== "0" };
+const treeView = { groups: list("filter"), activeOnly: q.get("active") === "1", expanded: list("expand"), q: q.get("q") || "",
+                   collapsed: Object.fromEntries(list("collapse").map((g) => [g, true])) };
+const host = document.getElementById("host");
+const base = {
   t: (key) => key,            // like js/t.js with no entries yet: returns the key, so the module's fallbacks are used
   now: NOW,
-  filter,
-  onFilterChange: (f) => log("filter " + JSON.stringify(f)),
   openBranch: (name) => log("openBranch(" + name + ")"),
   openCommit: (sha) => log("openCommit(" + sha.slice(0, 7) + ")"),
   openTask: (m, t) => log("openTask(" + m + ", " + t + ")"),
-});
+  openModule: (id) => log("openModule(" + id + ")"),
+  onModeChange: (m) => mount(m),
+};
+let view = null, mode = q.get("mode") === "history" ? "history" : "tree";
+function mount(m) {
+  if (view) view.destroy();
+  mode = m;
+  view = m === "tree"
+    ? renderProjectTree(host, { graph, state }, { ...base, view: treeView, onViewChange: (v) => { Object.assign(treeView, v); log("view " + JSON.stringify(v)); } })
+    : renderProjectGraph(host, graph, { ...base, people, filter, onFilterChange: (f) => log("filter " + JSON.stringify(f)) });
+  window.__graphView = view;
+}
+mount(mode);
 const sc = document.querySelector(".gv-scroll");
 if (q.get("scrollx")) sc.scrollLeft = +q.get("scrollx");
 if (q.get("scrolly")) sc.scrollTop = +q.get("scrolly");
-if (q.get("update")) setTimeout(() => {   // also checks that the first visible row keeps its screen offset
+if (q.get("update") && mode === "tree") setTimeout(() => view.update({ graph: withNews(graph), state }), 500);
+if (q.get("tclicks")) setTimeout(() => {   // ?tclicks=1: exercise the tree's click targets, results land in #log
+  const click = (sel) => { const el = document.querySelector(sel); if (!el) return log("missing " + sel); el.dispatchEvent(new MouseEvent("click", { bubbles: true })); };
+  click(".pt-card .gv-task"); click("button.pt-mname"); click(".pt-mchip"); click(".pt-mainname");
+  click(".pt-card"); log("expanded=" + document.querySelectorAll(".pt-exp").length);
+  click(".pt-crow"); click(".pt-acts .pt-btn");
+  click(".pt-ghead[data-gtoggle]"); log("collapsed=" + document.querySelectorAll(".pt-collapsed").length);
+  click('.gv-toggle[data-act="active"]');
+}, 300);
+if (q.get("update") && mode === "history") setTimeout(() => {   // also checks that the first visible row keeps its screen offset
   const rowKey = (r) => r.firstChild && (r.firstChild.dataset.sha || r.firstChild.dataset.branch);
   const a = [...document.querySelectorAll(".gv-r")].find((r) => r.offsetTop + r.offsetHeight > sc.scrollTop && rowKey(r));
   const id = a && rowKey(a), off = a ? a.offsetTop - sc.scrollTop : 0;

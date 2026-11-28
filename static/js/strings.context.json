@@ -1727,9 +1727,280 @@
   "max": 14,
   "vars": []
  },
+ "account.cta.use": {
+  "where": "primary button in API-off states",
+  "max": 12,
+  "vars": []
+ },
+ "account.cta.pick": {
+  "where": "primary button when no account selected",
+  "max": 14,
+  "vars": []
+ },
+ "account.cta.manual": {
+  "where": "secondary link opening account step 2",
+  "max": 8,
+  "vars": []
+ },
+ "account.cta.willUse": {
+  "where": "line above button in GitHub side view",
+  "max": 26,
+  "vars": [
+   "name"
+  ]
+ },
+ "account.cta.noAccount": {
+  "where": "line above button when no account",
+  "max": 16,
+  "vars": []
+ },
+ "tree.mode.tree": {
+  "where": "structure tree / history mode switch",
+  "max": 5,
+  "vars": []
+ },
+ "tree.mode.history": {
+  "where": "structure tree / history mode switch",
+  "max": 5,
+  "vars": []
+ },
+ "tree.search": {
+  "where": "tree search placeholder",
+  "max": 12,
+  "vars": []
+ },
+ "tree.activeOnly": {
+  "where": "tree filter toggle",
+  "max": 7,
+  "vars": []
+ },
+ "tree.activeOnlyTip": {
+  "where": "tree filter toggle tooltip",
+  "max": 18,
+  "vars": []
+ },
+ "tree.main.default": {
+  "where": "tree main branch row",
+  "max": 5,
+  "vars": []
+ },
+ "tree.main.meta": {
+  "where": "tree main branch row",
+  "max": 20,
+  "vars": [
+   "n",
+   "time"
+  ]
+ },
+ "tree.group.tasks": {
+  "where": "tree project group header",
+  "max": 15,
+  "vars": [
+   "done",
+   "total"
+  ]
+ },
+ "tree.group.modules": {
+  "where": "tree project group header",
+  "max": 9,
+  "vars": [
+   "n"
+  ]
+ },
+ "tree.group.branches": {
+  "where": "tree project group header",
+  "max": 9,
+  "vars": [
+   "n"
+  ]
+ },
+ "tree.group.review": {
+  "where": "tree project group header",
+  "max": 13,
+  "vars": [
+   "n"
+  ]
+ },
+ "tree.group.running": {
+  "where": "tree project group header",
+  "max": 11,
+  "vars": [
+   "n"
+  ]
+ },
+ "tree.group.done": {
+  "where": "tree project group header",
+  "max": 5,
+  "vars": []
+ },
+ "tree.group.toggle": {
+  "where": "tree project group header",
+  "max": 13,
+  "vars": [
+   "name"
+  ]
+ },
+ "tree.mod.active": {
+  "where": "tree module row",
+  "max": 5,
+  "vars": []
+ },
+ "tree.mod.done": {
+  "where": "tree module row",
+  "max": 5,
+  "vars": []
+ },
+ "tree.mod.planned": {
+  "where": "tree module row",
+  "max": 5,
+  "vars": []
+ },
+ "tree.mod.review": {
+  "where": "tree module row",
+  "max": 7,
+  "vars": []
+ },
+ "tree.mod.blocked": {
+  "where": "tree module row",
+  "max": 5,
+  "vars": []
+ },
+ "tree.mod.progressTip": {
+  "where": "tree module row",
+  "max": 19,
+  "vars": [
+   "done",
+   "total"
+  ]
+ },
+ "tree.mod.open": {
+  "where": "tree module row",
+  "max": 12,
+  "vars": [
+   "name"
+  ]
+ },
+ "tree.agentTip": {
+  "where": "tree agent chip tooltip",
+  "max": 15,
+  "vars": [
+   "agent",
+   "person"
+  ]
+ },
+ "tree.agentTipUnassigned": {
+  "where": "tree agent chip tooltip",
+  "max": 11,
+  "vars": [
+   "agent"
+  ]
+ },
+ "tree.quiet": {
+  "where": "tree folded modules row",
+  "max": 13,
+  "vars": [
+   "n"
+  ]
+ },
+ "tree.uncat": {
+  "where": "tree uncategorized branches group",
+  "max": 7,
+  "vars": []
+ },
+ "tree.uncatTip": {
+  "where": "tree uncategorized group tooltip",
+  "max": 15,
+  "vars": []
+ },
+ "tree.br.moreMods": {
+  "where": "tree branch card",
+  "max": 11,
+  "vars": [
+   "n"
+  ]
+ },
+ "tree.br.moreModsTip": {
+  "where": "tree branch card",
+  "max": 9,
+  "vars": [
+   "names"
+  ]
+ },
+ "tree.br.expandTip": {
+  "where": "tree branch card",
+  "max": 14,
+  "vars": [
+   "name"
+  ]
+ },
+ "tree.br.reviewHint": {
+  "where": "tree branch card",
+  "max": 21,
+  "vars": [
+   "module",
+   "task"
+  ]
+ },
+ "tree.br.noCommits": {
+  "where": "tree branch card",
+  "max": 14,
+  "vars": []
+ },
+ "tree.br.moreCommits": {
+  "where": "tree branch card",
+  "max": 16,
+  "vars": [
+   "n"
+  ]
+ },
+ "tree.act.commit": {
+  "where": "tree branch card action",
+  "max": 5,
+  "vars": []
+ },
+ "tree.act.task": {
+  "where": "tree branch card action",
+  "max": 5,
+  "vars": []
+ },
+ "tree.act.pr": {
+  "where": "tree branch card action",
+  "max": 7,
+  "vars": []
+ },
+ "tree.merged.title": {
+  "where": "tree recently merged section",
+  "max": 5,
+  "vars": []
+ },
+ "tree.merged.none": {
+  "where": "tree recently merged section",
+  "max": 11,
+  "vars": []
+ },
+ "tree.merged.tip": {
+  "where": "tree recently merged section",
+  "max": 24,
+  "vars": [
+   "branch",
+   "date"
+  ]
+ },
+ "tree.merged.more": {
+  "where": "tree recently merged section",
+  "max": 9,
+  "vars": [
+   "n"
+  ]
+ },
+ "tree.empty": {
+  "where": "tree empty state",
+  "max": 14,
+  "vars": []
+ },
  "github.disabledBody": {
   "where": "empty state body",
-  "max": 60,
+  "max": 40,
   "vars": []
  },
  "github.apiError": {
@@ -2610,11 +2881,6 @@
   "max": 24,
   "vars": []
  },
- "account.needsSetup": {
-  "where": "banner on the settings page",
-  "max": 32,
-  "vars": []
- },
  "account.refreshFailed": {
   "where": "toast",
   "max": 10,
@@ -2651,11 +2917,6 @@
  "account.sb.tipNone": {
   "where": "status bar account tooltip line",
   "max": 20,
-  "vars": []
- },
- "account.gcm.title": {
-  "where": "settings section title",
-  "max": 9,
   "vars": []
  },
  "account.gcm.hint": {
@@ -2708,11 +2969,6 @@
   "max": 44,
   "vars": []
  },
- "account.check.title": {
-  "where": "settings section title",
-  "max": 6,
-  "vars": []
- },
  "account.check.never": {
   "where": "status line",
   "max": 10,
@@ -2757,24 +3013,6 @@
   "max": 13,
   "vars": []
  },
- "account.token.absent": {
-  "where": "token status",
-  "max": 18,
-  "vars": []
- },
- "account.token.ok": {
-  "where": "token status",
-  "max": 10,
-  "vars": [
-   "login",
-   "source"
-  ]
- },
- "account.token.bad": {
-  "where": "token status",
-  "max": 14,
-  "vars": []
- },
  "account.token.source.file": {
   "where": "token source suffix",
   "max": 8,
@@ -2803,18 +3041,6 @@
  "account.token.empty": {
   "where": "toast",
   "max": 8,
-  "vars": []
- },
- "account.token.hint": {
-  "where": "hint",
-  "max": 50,
-  "vars": [
-   "dir"
-  ]
- },
- "account.identity.title": {
-  "where": "settings section title",
-  "max": 6,
   "vars": []
  },
  "account.identity.hint": {
@@ -2901,26 +3127,6 @@
   "max": 56,
   "vars": []
  },
- "welcome.step1": {
-  "where": "first-run step title",
-  "max": 12,
-  "vars": []
- },
- "welcome.step1Hint": {
-  "where": "step hint",
-  "max": 50,
-  "vars": []
- },
- "welcome.tokenInstead": {
-  "where": "expandable link",
-  "max": 10,
-  "vars": []
- },
- "welcome.step2": {
-  "where": "first-run step title",
-  "max": 8,
-  "vars": []
- },
  "welcome.identity": {
   "where": "identity line",
   "max": 12,
@@ -2932,11 +3138,6 @@
  "welcome.change": {
   "where": "link to the account tab",
   "max": 4,
-  "vars": []
- },
- "welcome.privacy": {
-  "where": "footer note",
-  "max": 22,
   "vars": []
  },
  "welcome.skip": {
@@ -3778,6 +3979,1236 @@
  "tf.run.runningTitle": {
   "where": "team view sub heading",
   "max": 4,
+  "vars": []
+ },
+ "graph.title": {
+  "where": "project graph view (title)",
+  "max": 4,
+  "vars": []
+ },
+ "graph.summary": {
+  "where": "project graph view (summary)",
+  "max": 12,
+  "vars": [
+   "branches",
+   "active"
+  ]
+ },
+ "graph.summary.review": {
+  "where": "project graph view (summary.review)",
+  "max": 7,
+  "vars": [
+   "n"
+  ]
+ },
+ "graph.summary.running": {
+  "where": "project graph view (summary.running)",
+  "max": 12,
+  "vars": [
+   "n"
+  ]
+ },
+ "graph.filter.all": {
+  "where": "project graph view (filter.all)",
+  "max": 4,
+  "vars": []
+ },
+ "graph.filter.groupTip": {
+  "where": "project graph view (filter.groupTip)",
+  "max": 14,
+  "vars": [
+   "name"
+  ]
+ },
+ "graph.toggle.merged": {
+  "where": "project graph view (toggle.merged)",
+  "max": 5,
+  "vars": []
+ },
+ "graph.toggle.stale": {
+  "where": "project graph view (toggle.stale)",
+  "max": 6,
+  "vars": []
+ },
+ "graph.legend.commit": {
+  "where": "project graph view (legend.commit)",
+  "max": 4,
+  "vars": []
+ },
+ "graph.legend.merge": {
+  "where": "project graph view (legend.merge)",
+  "max": 4,
+  "vars": []
+ },
+ "graph.legend.squash": {
+  "where": "project graph view (legend.squash)",
+  "max": 4,
+  "vars": []
+ },
+ "graph.legend.lane": {
+  "where": "project graph view (legend.lane)",
+  "max": 8,
+  "vars": []
+ },
+ "graph.legend.agent": {
+  "where": "project graph view (legend.agent)",
+  "max": 5,
+  "vars": []
+ },
+ "graph.main.default": {
+  "where": "project graph view (main.default)",
+  "max": 4,
+  "vars": []
+ },
+ "graph.main.count": {
+  "where": "project graph view (main.count)",
+  "max": 4,
+  "vars": [
+   "n"
+  ]
+ },
+ "graph.main.older": {
+  "where": "project graph view (main.older)",
+  "max": 8,
+  "vars": []
+ },
+ "graph.aheadBehind.tip": {
+  "where": "project graph view (aheadBehind.tip)",
+  "max": 14,
+  "vars": [
+   "base",
+   "ahead",
+   "behind"
+  ]
+ },
+ "graph.pr.open": {
+  "where": "project graph view (pr.open)",
+  "max": 4,
+  "vars": []
+ },
+ "graph.pr.merged": {
+  "where": "project graph view (pr.merged)",
+  "max": 4,
+  "vars": []
+ },
+ "graph.pr.closed": {
+  "where": "project graph view (pr.closed)",
+  "max": 4,
+  "vars": []
+ },
+ "graph.pr.badge": {
+  "where": "project graph view (pr.badge)",
+  "max": 5,
+  "vars": [
+   "n",
+   "state"
+  ]
+ },
+ "graph.pr.short": {
+  "where": "project graph view (pr.short)",
+  "max": 4,
+  "vars": [
+   "n"
+  ]
+ },
+ "graph.ci.label": {
+  "where": "project graph view (ci.label)",
+  "max": 4,
+  "vars": []
+ },
+ "graph.ci.success": {
+  "where": "project graph view (ci.success)",
+  "max": 5,
+  "vars": []
+ },
+ "graph.ci.failure": {
+  "where": "project graph view (ci.failure)",
+  "max": 5,
+  "vars": []
+ },
+ "graph.ci.pending": {
+  "where": "project graph view (ci.pending)",
+  "max": 6,
+  "vars": []
+ },
+ "graph.task.review": {
+  "where": "project graph view (task.review)",
+  "max": 5,
+  "vars": []
+ },
+ "graph.task.doing": {
+  "where": "project graph view (task.doing)",
+  "max": 4,
+  "vars": []
+ },
+ "graph.task.todo": {
+  "where": "project graph view (task.todo)",
+  "max": 4,
+  "vars": []
+ },
+ "graph.task.blocked": {
+  "where": "project graph view (task.blocked)",
+  "max": 4,
+  "vars": []
+ },
+ "graph.task.done": {
+  "where": "project graph view (task.done)",
+  "max": 4,
+  "vars": []
+ },
+ "graph.task.badge": {
+  "where": "project graph view (task.badge)",
+  "max": 4,
+  "vars": [
+   "status"
+  ]
+ },
+ "graph.task.tip": {
+  "where": "project graph view (task.tip)",
+  "max": 11,
+  "vars": [
+   "module",
+   "task",
+   "status"
+  ]
+ },
+ "graph.run.running": {
+  "where": "project graph view (run.running)",
+  "max": 4,
+  "vars": [
+   "runner"
+  ]
+ },
+ "graph.run.failed": {
+  "where": "project graph view (run.failed)",
+  "max": 5,
+  "vars": [
+   "runner"
+  ]
+ },
+ "graph.run.tip": {
+  "where": "project graph view (run.tip)",
+  "max": 17,
+  "vars": [
+   "id",
+   "time"
+  ]
+ },
+ "graph.state.merged": {
+  "where": "project graph view (state.merged)",
+  "max": 4,
+  "vars": [
+   "date"
+  ]
+ },
+ "graph.state.stale": {
+  "where": "project graph view (state.stale)",
+  "max": 10,
+  "vars": [
+   "days"
+  ]
+ },
+ "graph.state.deleted": {
+  "where": "project graph view (state.deleted)",
+  "max": 5,
+  "vars": []
+ },
+ "graph.unassigned": {
+  "where": "project graph view (unassigned)",
+  "max": 4,
+  "vars": []
+ },
+ "graph.unassignedTip": {
+  "where": "project graph view (unassignedTip)",
+  "max": 15,
+  "vars": []
+ },
+ "graph.agentTip": {
+  "where": "project graph view (agentTip)",
+  "max": 7,
+  "vars": [
+   "name"
+  ]
+ },
+ "graph.merge.row": {
+  "where": "project graph view (merge.row)",
+  "max": 4,
+  "vars": []
+ },
+ "graph.squash.chip": {
+  "where": "project graph view (squash.chip)",
+  "max": 4,
+  "vars": []
+ },
+ "graph.base.older": {
+  "where": "project graph view (base.older)",
+  "max": 9,
+  "vars": []
+ },
+ "graph.lastCommit": {
+  "where": "project graph view (lastCommit)",
+  "max": 5,
+  "vars": [
+   "time"
+  ]
+ },
+ "graph.branchTip": {
+  "where": "project graph view (branchTip)",
+  "max": 10,
+  "vars": [
+   "name"
+  ]
+ },
+ "graph.today": {
+  "where": "project graph view (today)",
+  "max": 4,
+  "vars": []
+ },
+ "graph.yesterday": {
+  "where": "project graph view (yesterday)",
+  "max": 4,
+  "vars": []
+ },
+ "graph.weekdays": {
+  "where": "project graph view (weekdays)",
+  "max": 7,
+  "vars": []
+ },
+ "graph.date.md": {
+  "where": "project graph view (date.md)",
+  "max": 4,
+  "vars": [
+   "m",
+   "d"
+  ]
+ },
+ "graph.date.day": {
+  "where": "project graph view (date.day)",
+  "max": 4,
+  "vars": [
+   "date",
+   "wd"
+  ]
+ },
+ "graph.time.now": {
+  "where": "project graph view (time.now)",
+  "max": 4,
+  "vars": []
+ },
+ "graph.time.min": {
+  "where": "project graph view (time.min)",
+  "max": 4,
+  "vars": [
+   "n"
+  ]
+ },
+ "graph.time.hour": {
+  "where": "project graph view (time.hour)",
+  "max": 4,
+  "vars": [
+   "n"
+  ]
+ },
+ "graph.time.day": {
+  "where": "project graph view (time.day)",
+  "max": 4,
+  "vars": [
+   "n"
+  ]
+ },
+ "graph.empty": {
+  "where": "project graph view (empty)",
+  "max": 11,
+  "vars": []
+ },
+ "graph.side.hint": {
+  "where": "side bar text of the graph view",
+  "max": 36,
+  "vars": []
+ },
+ "graph.side.open": {
+  "where": "side bar button",
+  "max": 6,
+  "vars": []
+ },
+ "plan.dirty": {
+  "where": "banner title in SCM view and module tab",
+  "max": 14,
+  "vars": [
+   "files"
+  ]
+ },
+ "plan.dirtyHint": {
+  "where": "banner hint",
+  "max": 48,
+  "vars": []
+ },
+ "plan.submit": {
+  "where": "banner / dialog button",
+  "max": 6,
+  "vars": []
+ },
+ "plan.pr": {
+  "where": "link to the plan PR",
+  "max": 7,
+  "vars": [
+   "n"
+  ]
+ },
+ "plan.prState.open": {
+  "where": "plan PR state",
+  "max": 3,
+  "vars": []
+ },
+ "plan.prState.merged": {
+  "where": "plan PR state",
+  "max": 3,
+  "vars": []
+ },
+ "plan.prState.closed": {
+  "where": "plan PR state",
+  "max": 3,
+  "vars": []
+ },
+ "plan.autoMerge": {
+  "where": "plan PR note",
+  "max": 7,
+  "vars": []
+ },
+ "plan.noAutoMerge": {
+  "where": "plan PR hint",
+  "max": 34,
+  "vars": []
+ },
+ "plan.sb": {
+  "where": "status bar item while the plan PR is open",
+  "max": 11,
+  "vars": [
+   "n"
+  ]
+ },
+ "plan.sbTipAuto": {
+  "where": "status bar tooltip",
+  "max": 20,
+  "vars": [
+   "n"
+  ]
+ },
+ "plan.sbTipManual": {
+  "where": "status bar tooltip",
+  "max": 27,
+  "vars": [
+   "n"
+  ]
+ },
+ "plan.dlgTitle": {
+  "where": "dialog title",
+  "max": 6,
+  "vars": []
+ },
+ "plan.dlgMessage": {
+  "where": "dialog field label",
+  "max": 4,
+  "vars": []
+ },
+ "plan.dlgPlaceholder": {
+  "where": "dialog placeholder",
+  "max": 18,
+  "vars": []
+ },
+ "plan.dlgNote": {
+  "where": "dialog note",
+  "max": 53,
+  "vars": [
+   "trailer"
+  ]
+ },
+ "plan.op": {
+  "where": "op title",
+  "max": 6,
+  "vars": []
+ },
+ "mechanics.title": {
+  "where": "gameplay mechanics view (title)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.subtitle": {
+  "where": "gameplay mechanics view (subtitle)",
+  "max": 28,
+  "vars": []
+ },
+ "mechanics.search": {
+  "where": "gameplay mechanics view (search)",
+  "max": 17,
+  "vars": []
+ },
+ "mechanics.filter.all": {
+  "where": "gameplay mechanics view (filter.all)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.filter.modules": {
+  "where": "gameplay mechanics view (filter.modules)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.filter.namespaces": {
+  "where": "gameplay mechanics view (filter.namespaces)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.filter.title": {
+  "where": "gameplay mechanics view (filter.title)",
+  "max": 10,
+  "vars": []
+ },
+ "mechanics.sec.loot": {
+  "where": "gameplay mechanics view (sec.loot)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.sec.code": {
+  "where": "gameplay mechanics view (sec.code)",
+  "max": 5,
+  "vars": []
+ },
+ "mechanics.sec.mobs": {
+  "where": "gameplay mechanics view (sec.mobs)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.sec.food": {
+  "where": "gameplay mechanics view (sec.food)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.sec.tags": {
+  "where": "gameplay mechanics view (sec.tags)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.sec.adv": {
+  "where": "gameplay mechanics view (sec.adv)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.sec.config": {
+  "where": "gameplay mechanics view (sec.config)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.hint.loot": {
+  "where": "gameplay mechanics view (hint.loot)",
+  "max": 36,
+  "vars": []
+ },
+ "mechanics.hint.code": {
+  "where": "gameplay mechanics view (hint.code)",
+  "max": 22,
+  "vars": []
+ },
+ "mechanics.hint.mobs": {
+  "where": "gameplay mechanics view (hint.mobs)",
+  "max": 44,
+  "vars": []
+ },
+ "mechanics.hint.food": {
+  "where": "gameplay mechanics view (hint.food)",
+  "max": 35,
+  "vars": []
+ },
+ "mechanics.hint.tags": {
+  "where": "gameplay mechanics view (hint.tags)",
+  "max": 12,
+  "vars": []
+ },
+ "mechanics.hint.adv": {
+  "where": "gameplay mechanics view (hint.adv)",
+  "max": 21,
+  "vars": []
+ },
+ "mechanics.hint.config": {
+  "where": "gameplay mechanics view (hint.config)",
+  "max": 21,
+  "vars": []
+ },
+ "mechanics.empty": {
+  "where": "gameplay mechanics view (empty)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.noData": {
+  "where": "gameplay mechanics view (noData)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.unfiltered": {
+  "where": "gameplay mechanics view (unfiltered)",
+  "max": 18,
+  "vars": []
+ },
+ "mechanics.countOf": {
+  "where": "gameplay mechanics view (countOf)",
+  "max": 4,
+  "vars": [
+   "n",
+   "total"
+  ]
+ },
+ "mechanics.openSource": {
+  "where": "gameplay mechanics view (openSource)",
+  "max": 5,
+  "vars": [
+   "loc"
+  ]
+ },
+ "mechanics.source": {
+  "where": "gameplay mechanics view (source)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.loot.pool": {
+  "where": "gameplay mechanics view (loot.pool)",
+  "max": 4,
+  "vars": [
+   "n"
+  ]
+ },
+ "mechanics.loot.rolls": {
+  "where": "gameplay mechanics view (loot.rolls)",
+  "max": 5,
+  "vars": [
+   "rolls"
+  ]
+ },
+ "mechanics.loot.totalWeight": {
+  "where": "gameplay mechanics view (loot.totalWeight)",
+  "max": 4,
+  "vars": [
+   "w"
+  ]
+ },
+ "mechanics.loot.weightTip": {
+  "where": "gameplay mechanics view (loot.weightTip)",
+  "max": 6,
+  "vars": [
+   "w",
+   "total"
+  ]
+ },
+ "mechanics.loot.chanceTip": {
+  "where": "gameplay mechanics view (loot.chanceTip)",
+  "max": 8,
+  "vars": [
+   "p"
+  ]
+ },
+ "mechanics.loot.empty": {
+  "where": "gameplay mechanics view (loot.empty)",
+  "max": 6,
+  "vars": []
+ },
+ "mechanics.loot.code": {
+  "where": "gameplay mechanics view (loot.code)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.loot.codeTag": {
+  "where": "gameplay mechanics view (loot.codeTag)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.loot.noChance": {
+  "where": "gameplay mechanics view (loot.noChance)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.loot.type.entity": {
+  "where": "gameplay mechanics view (loot.type.entity)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.loot.type.block": {
+  "where": "gameplay mechanics view (loot.type.block)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.loot.type.chest": {
+  "where": "gameplay mechanics view (loot.type.chest)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.loot.type.fishing": {
+  "where": "gameplay mechanics view (loot.type.fishing)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.loot.type.gift": {
+  "where": "gameplay mechanics view (loot.type.gift)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.loot.type.archaeology": {
+  "where": "gameplay mechanics view (loot.type.archaeology)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.loot.type.equipment": {
+  "where": "gameplay mechanics view (loot.type.equipment)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.loot.type.shearing": {
+  "where": "gameplay mechanics view (loot.type.shearing)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.kind.event": {
+  "where": "gameplay mechanics view (kind.event)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.kind.drop": {
+  "where": "gameplay mechanics view (kind.drop)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.kind.interaction": {
+  "where": "gameplay mechanics view (kind.interaction)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.kind.tick": {
+  "where": "gameplay mechanics view (kind.tick)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.kind.other": {
+  "where": "gameplay mechanics view (kind.other)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.mob.preview": {
+  "where": "gameplay mechanics view (mob.preview)",
+  "max": 5,
+  "vars": []
+ },
+ "mechanics.mob.spawn": {
+  "where": "gameplay mechanics view (mob.spawn)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.mob.goals": {
+  "where": "gameplay mechanics view (mob.goals)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.mob.targets": {
+  "where": "gameplay mechanics view (mob.targets)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.mob.noTargets": {
+  "where": "gameplay mechanics view (mob.noTargets)",
+  "max": 6,
+  "vars": []
+ },
+ "mechanics.mob.noGoals": {
+  "where": "gameplay mechanics view (mob.noGoals)",
+  "max": 9,
+  "vars": []
+ },
+ "mechanics.mob.hearts": {
+  "where": "gameplay mechanics view (mob.hearts)",
+  "max": 4,
+  "vars": [
+   "n"
+  ]
+ },
+ "mechanics.mob.blocks": {
+  "where": "gameplay mechanics view (mob.blocks)",
+  "max": 4,
+  "vars": [
+   "v"
+  ]
+ },
+ "mechanics.mob.ref": {
+  "where": "gameplay mechanics view (mob.ref)",
+  "max": 6,
+  "vars": [
+   "v"
+  ]
+ },
+ "mechanics.mob.priority": {
+  "where": "gameplay mechanics view (mob.priority)",
+  "max": 4,
+  "vars": [
+   "n"
+  ]
+ },
+ "mechanics.attr.max_health": {
+  "where": "gameplay mechanics view (attr.max_health)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.attr.movement_speed": {
+  "where": "gameplay mechanics view (attr.movement_speed)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.attr.attack_damage": {
+  "where": "gameplay mechanics view (attr.attack_damage)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.attr.armor": {
+  "where": "gameplay mechanics view (attr.armor)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.attr.armor_toughness": {
+  "where": "gameplay mechanics view (attr.armor_toughness)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.attr.follow_range": {
+  "where": "gameplay mechanics view (attr.follow_range)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.attr.knockback_resistance": {
+  "where": "gameplay mechanics view (attr.knockback_resistance)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.attr.attack_knockback": {
+  "where": "gameplay mechanics view (attr.attack_knockback)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.attr.attack_speed": {
+  "where": "gameplay mechanics view (attr.attack_speed)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.attr.flying_speed": {
+  "where": "gameplay mechanics view (attr.flying_speed)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.attr.swim_speed": {
+  "where": "gameplay mechanics view (attr.swim_speed)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.attr.step_height": {
+  "where": "gameplay mechanics view (attr.step_height)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.attr.scale": {
+  "where": "gameplay mechanics view (attr.scale)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.attr.gravity": {
+  "where": "gameplay mechanics view (attr.gravity)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.attr.jump_strength": {
+  "where": "gameplay mechanics view (attr.jump_strength)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.attr.luck": {
+  "where": "gameplay mechanics view (attr.luck)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.food.nutrition": {
+  "where": "gameplay mechanics view (food.nutrition)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.food.saturation": {
+  "where": "gameplay mechanics view (food.saturation)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.food.satTip": {
+  "where": "gameplay mechanics view (food.satTip)",
+  "max": 19,
+  "vars": [
+   "m",
+   "n",
+   "s"
+  ]
+ },
+ "mechanics.food.modifier": {
+  "where": "gameplay mechanics view (food.modifier)",
+  "max": 4,
+  "vars": [
+   "m"
+  ]
+ },
+ "mechanics.food.alwaysEdible": {
+  "where": "gameplay mechanics view (food.alwaysEdible)",
+  "max": 5,
+  "vars": []
+ },
+ "mechanics.food.noEffects": {
+  "where": "gameplay mechanics view (food.noEffects)",
+  "max": 5,
+  "vars": []
+ },
+ "mechanics.tag.kind.item": {
+  "where": "gameplay mechanics view (tag.kind.item)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.tag.kind.block": {
+  "where": "gameplay mechanics view (tag.kind.block)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.tag.kind.entity_type": {
+  "where": "gameplay mechanics view (tag.kind.entity_type)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.tag.kind.other": {
+  "where": "gameplay mechanics view (tag.kind.other)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.tag.count": {
+  "where": "gameplay mechanics view (tag.count)",
+  "max": 4,
+  "vars": [
+   "n"
+  ]
+ },
+ "mechanics.tag.raw": {
+  "where": "gameplay mechanics view (tag.raw)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.adv.criteria": {
+  "where": "gameplay mechanics view (adv.criteria)",
+  "max": 4,
+  "vars": [
+   "list"
+  ]
+ },
+ "mechanics.cfg.key": {
+  "where": "gameplay mechanics view (cfg.key)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.cfg.default": {
+  "where": "gameplay mechanics view (cfg.default)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.cfg.comment": {
+  "where": "gameplay mechanics view (cfg.comment)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.warnings": {
+  "where": "gameplay mechanics view (warnings)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.cond.killed_by_player": {
+  "where": "gameplay mechanics view (cond.killed_by_player)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.cond.random_chance": {
+  "where": "gameplay mechanics view (cond.random_chance)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.cond.random_chance_with_looting": {
+  "where": "gameplay mechanics view (cond.random_chance_with_looting)",
+  "max": 7,
+  "vars": []
+ },
+ "mechanics.cond.random_chance_with_enchanted_bonus": {
+  "where": "gameplay mechanics view (cond.random_chance_with_enchanted_bonus)",
+  "max": 7,
+  "vars": []
+ },
+ "mechanics.cond.survives_explosion": {
+  "where": "gameplay mechanics view (cond.survives_explosion)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.cond.match_tool": {
+  "where": "gameplay mechanics view (cond.match_tool)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.cond.table_bonus": {
+  "where": "gameplay mechanics view (cond.table_bonus)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.cond.block_state_property": {
+  "where": "gameplay mechanics view (cond.block_state_property)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.cond.entity_properties": {
+  "where": "gameplay mechanics view (cond.entity_properties)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.cond.damage_source_properties": {
+  "where": "gameplay mechanics view (cond.damage_source_properties)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.cond.location_check": {
+  "where": "gameplay mechanics view (cond.location_check)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.cond.weather_check": {
+  "where": "gameplay mechanics view (cond.weather_check)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.cond.time_check": {
+  "where": "gameplay mechanics view (cond.time_check)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.cond.inverted": {
+  "where": "gameplay mechanics view (cond.inverted)",
+  "max": 4,
+  "vars": []
+ },
+ "mechanics.side.hint": {
+  "where": "side bar text of the mechanics view",
+  "max": 35,
+  "vars": []
+ },
+ "mechanics.side.open": {
+  "where": "side bar button",
+  "max": 6,
+  "vars": []
+ },
+ "mechanics.fileLine": {
+  "where": "source viewer badge",
+  "max": 4,
+  "vars": [
+   "n"
+  ]
+ },
+ "mechanics.fileReadOnly": {
+  "where": "source viewer note",
+  "max": 10,
+  "vars": []
+ },
+ "mechanics.fileMissing": {
+  "where": "source viewer error",
+  "max": 12,
+  "vars": [
+   "error"
+  ]
+ },
+ "mechanics.fileDemo": {
+  "where": "source viewer message in demo mode",
+  "max": 10,
+  "vars": []
+ },
+ "account.step.n": {
+  "where": "step number label",
+  "max": 4,
+  "vars": [
+   "n"
+  ]
+ },
+ "account.step.state.ok": {
+  "where": "step state tooltip",
+  "max": 3,
+  "vars": []
+ },
+ "account.step.state.warn": {
+  "where": "step state tooltip",
+  "max": 4,
+  "vars": []
+ },
+ "account.step.state.todo": {
+  "where": "step state tooltip",
+  "max": 3,
+  "vars": []
+ },
+ "account.step1": {
+  "where": "step title",
+  "max": 15,
+  "vars": []
+ },
+ "account.step2": {
+  "where": "step title",
+  "max": 27,
+  "vars": []
+ },
+ "account.step3": {
+  "where": "step title",
+  "max": 6,
+  "vars": []
+ },
+ "account.step4": {
+  "where": "step title",
+  "max": 4,
+  "vars": []
+ },
+ "account.sum.none": {
+  "where": "summary card",
+  "max": 24,
+  "vars": []
+ },
+ "account.sum.gitOnly": {
+  "where": "summary card",
+  "max": 36,
+  "vars": []
+ },
+ "account.sum.noPush": {
+  "where": "summary card",
+  "max": 25,
+  "vars": []
+ },
+ "account.sum.full": {
+  "where": "summary card",
+  "max": 26,
+  "vars": []
+ },
+ "account.sum.goto": {
+  "where": "summary card button",
+  "max": 5,
+  "vars": [
+   "n"
+  ]
+ },
+ "account.cap.git": {
+  "where": "capability chip",
+  "max": 5,
+  "vars": []
+ },
+ "account.cap.tasks": {
+  "where": "capability chip",
+  "max": 4,
+  "vars": []
+ },
+ "account.cap.prs": {
+  "where": "capability chip",
+  "max": 10,
+  "vars": []
+ },
+ "account.cap.push": {
+  "where": "capability chip",
+  "max": 3,
+  "vars": []
+ },
+ "account.api.why": {
+  "where": "step 2 intro",
+  "max": 57,
+  "vars": []
+ },
+ "account.api.useLogin": {
+  "where": "big primary button",
+  "max": 13,
+  "vars": []
+ },
+ "account.api.useLoginTip": {
+  "where": "button tooltip",
+  "max": 26,
+  "vars": [
+   "name"
+  ]
+ },
+ "account.api.useLoginNote": {
+  "where": "note under the button",
+  "max": 37,
+  "vars": [
+   "name"
+  ]
+ },
+ "account.api.needAccount": {
+  "where": "tooltip / note when no account",
+  "max": 23,
+  "vars": []
+ },
+ "account.api.manual": {
+  "where": "expander",
+  "max": 6,
+  "vars": []
+ },
+ "account.api.g1": {
+  "where": "manual guide step",
+  "max": 19,
+  "vars": [
+   "link"
+  ]
+ },
+ "account.api.g1Link": {
+  "where": "manual guide link text",
+  "max": 13,
+  "vars": []
+ },
+ "account.api.g2": {
+  "where": "manual guide step",
+  "max": 22,
+  "vars": []
+ },
+ "account.api.g3": {
+  "where": "manual guide step",
+  "max": 31,
+  "vars": []
+ },
+ "account.api.g4": {
+  "where": "manual guide step",
+  "max": 20,
+  "vars": []
+ },
+ "account.api.classicOnly": {
+  "where": "manual guide note",
+  "max": 45,
+  "vars": [
+   "repo"
+  ]
+ },
+ "account.api.failed": {
+  "where": "hint banner title",
+  "max": 4,
+  "vars": []
+ },
+ "account.api.on": {
+  "where": "step 2 status when active",
+  "max": 12,
+  "vars": [
+   "login",
+   "source"
+  ]
+ },
+ "account.api.offLogin": {
+  "where": "button to turn off use-login",
+  "max": 6,
+  "vars": []
+ },
+ "account.token.source.login": {
+  "where": "token source label",
+  "max": 4,
+  "vars": []
+ },
+ "account.op.useLogin": {
+  "where": "op title",
+  "max": 19,
   "vars": []
  }
 }

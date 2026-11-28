@@ -44,8 +44,17 @@ class GitHubAPI:
     def get(self, path: str):
         return self._request("GET", path)
 
+    def get_with_headers(self, path):
+        return self._request("GET", path, with_headers=True)
+
     def post(self, path, body):
         return self._request("POST", path, body)
+
+    def graphql(self, query, variables):
+        result = self.post("/graphql", dict(query=query, variables=variables))
+        if result.get("errors"):
+            raise APIError(result["errors"][0]["message"])
+        return result["data"]
 
     def patch(self, path, body):
         return self._request("PATCH", path, body)
@@ -53,7 +62,7 @@ class GitHubAPI:
     def delete(self, path):
         return self._request("DELETE", path)
 
-    def _request(self, method, path, body=None):
+    def _request(self, method, path, body=None, with_headers=False):
         url = self.base + path
         payload = json.dumps(body).encode() if body is not None else None
         req = urllib.request.Request(url, method=method, data=payload, headers={
@@ -63,7 +72,7 @@ class GitHubAPI:
             "User-Agent": "regionmemes-devconsole",
         })
         req.add_unredirected_header("Authorization", f"Bearer {self._token}")
-        if method == "GET" and url in self._etag:
+        if method == "GET" and not with_headers and url in self._etag:
             req.add_header("If-None-Match", self._etag[url])
         try:
             with urllib.request.urlopen(req, timeout=20) as resp:
@@ -73,19 +82,19 @@ class GitHubAPI:
                 if method == "GET" and etag:
                     self._etag[url] = etag
                     self._cache[url] = data
-                return data
+                return (data, resp.headers) if with_headers else data
         except urllib.error.HTTPError as e:
             self._note_rate(e.headers)
             if e.code == 304 and url in self._cache:
                 return self._cache[url]
             if e.code == 401:
-                raise APIError("GitHub 令牌无效或已过期") from None
+                raise APIError("GitHub 令牌无效或已过期", e.code) from None
             if e.code in (403, 429):
                 if self.rate_limit and self.rate_limit["remaining"] == 0:
-                    raise APIError(f"GitHub API 额度已用完，{self.rate_limit['resetAt']} 恢复") from None
-                raise APIError("令牌没有访问该仓库的权限（需要 Contents/Issues/Pull requests 读取权限）") from None
+                    raise APIError(f"GitHub API 额度已用完，{self.rate_limit['resetAt']} 恢复", e.code) from None
+                raise APIError("令牌没有访问该仓库的权限（需要 Contents/Issues/Pull requests 读取权限）", e.code) from None
             if e.code == 404:
-                raise APIError("找不到仓库，或令牌无权访问这个私有仓库") from None
+                raise APIError("找不到仓库，或令牌无权访问这个私有仓库", e.code) from None
             raise APIError(f"GitHub API 返回 HTTP {e.code}", e.code) from None
         except urllib.error.URLError as e:
             raise APIError(f"无法连接 GitHub API：{e.reason}") from None

@@ -331,7 +331,52 @@ export const S = {
   // ---------- GitHub ----------
   "github.title": "GitHub", // side bar title and activity tooltip | 6
   "github.disabled": "GitHub API 未启用", // empty state title when api.mode is none | 14
-  "github.disabledBody": "为控制台后端配置 GitHub 令牌后，这里会显示拉取请求与议题。获取、拉取和推送等 Git 同步不受影响。", // empty state body | 60
+  "github.disabledBody": "开启后这里会显示 PR 和 Issue，也能在任务上认领、讨论、确认。", // empty state body | 34
+  "account.cta.use": "一键使用已登录账号", // primary button in API-off states | 9
+  "account.cta.pick": "选择 GitHub 账号", // primary button when no account selected | 11
+  "account.cta.manual": "手动填写令牌…", // secondary link opening account step 2 | 7
+  "account.cta.willUse": "将使用账号 {name}", // line above button in GitHub side view | 22
+  "account.cta.noAccount": "还没有选择 GitHub 账号", // line above button when no account | 13
+  "tree.mode.tree": "结构树", // structure tree / history mode switch | 5
+  "tree.mode.history": "提交历史", // structure tree / history mode switch | 5
+  "tree.search": "搜索模块、分支、成员", // tree search placeholder | 12
+  "tree.activeOnly": "只看进行中", // tree filter toggle | 7
+  "tree.activeOnlyTip": "隐藏没有分支的已完成和未开始模块", // tree filter toggle tooltip | 18
+  "tree.main.default": "默认分支", // tree main branch row | 5
+  "tree.main.meta": "{n} 个提交 · 最新 {time}", // tree main branch row | 20
+  "tree.group.tasks": "{done}/{total} 个任务", // tree project group header | 15
+  "tree.group.modules": "{n} 个模块", // tree project group header | 9
+  "tree.group.branches": "{n} 个分支", // tree project group header | 9
+  "tree.group.review": "{n} 个待人工确认", // tree project group header | 13
+  "tree.group.running": "{n} 个运行中", // tree project group header | 11
+  "tree.group.done": "完成", // tree project group header | 5
+  "tree.group.toggle": "展开或折叠「{name}」", // tree project group header | 13
+  "tree.mod.active": "进行中", // tree module row | 5
+  "tree.mod.done": "完成", // tree module row | 5
+  "tree.mod.planned": "未开始", // tree module row | 5
+  "tree.mod.review": "待人工确认", // tree module row | 7
+  "tree.mod.blocked": "受阻", // tree module row | 5
+  "tree.mod.progressTip": "已完成 {done}/{total} 个任务", // tree module row | 19
+  "tree.mod.open": "打开模块「{name}」", // tree module row | 12
+  "tree.agentTip": "{agent}（{person} 在用）", // tree agent chip tooltip | 15
+  "tree.agentTipUnassigned": "{agent}（未归属）", // tree agent chip tooltip | 11
+  "tree.quiet": "其余 {n} 个模块", // tree folded modules row | 13
+  "tree.uncat": "未归类分支", // tree uncategorized branches group | 7
+  "tree.uncatTip": "这些分支没有对应到任何模块", // tree uncategorized group tooltip | 15
+  "tree.br.moreMods": "+{n} 个模块", // tree branch card | 11
+  "tree.br.moreModsTip": "也涉及：{names}", // tree branch card | 9
+  "tree.br.expandTip": "{name}（点击展开提交）", // tree branch card | 14
+  "tree.br.reviewHint": "任务 {module}/{task} 等待人工确认", // tree branch card | 21
+  "tree.br.noCommits": "这个分支还没有自己的提交", // tree branch card | 14
+  "tree.br.moreCommits": "还有 {n} 个更早的提交", // tree branch card | 16
+  "tree.act.commit": "查看提交", // tree branch card action | 5
+  "tree.act.task": "打开任务", // tree branch card action | 5
+  "tree.act.pr": "打开 PR", // tree branch card action | 7
+  "tree.merged.title": "最近合并", // tree recently merged section | 5
+  "tree.merged.none": "30 天内没有合并", // tree recently merged section | 11
+  "tree.merged.tip": "{branch} · {date} 合并（点击查看提交）", // tree recently merged section | 24
+  "tree.merged.more": "另 {n} 个", // tree recently merged section | 9
+  "tree.empty": "没有符合条件的模块或分支", // tree empty state | 14
   "github.apiError": "GitHub API 调用失败，以下显示的可能是旧数据。", // banner | 30
   "github.pulls": "拉取请求", // pane title | 5
   "github.issues": "议题", // pane title | 4
@@ -507,7 +552,6 @@ export const S = {
   "account.title": "账号与登录", // settings page heading | 6
   "account.sub": "这些设置只保存在本机（local.json 与 .secrets/），不会提交到仓库。", // settings page sub heading | 43
   "account.unsupported": "后端没有提供账号信息（State.auth）。", // when the backend predates v2 | 24
-  "account.needsSetup": "还没有选择 GitHub 账号或令牌，获取、拉取和推送会失败。", // banner on the settings page | 32
   "account.refreshFailed": "刷新账号列表失败", // toast | 10
   "account.method.gcm": "Git 凭据管理器", // auth method badge | 9
   "account.method.token": "令牌", // auth method badge | 4
@@ -515,7 +559,6 @@ export const S = {
   "account.sb.none": "未登录", // status bar account item when nothing is set | 4
   "account.sb.tipAccount": "GitHub 账号：{name}（{method}）", // status bar account tooltip line | 24
   "account.sb.tipNone": "还没有选择 GitHub 账号，点击设置", // status bar account tooltip line | 20
-  "account.gcm.title": "GitHub 账号", // settings section title | 9
   "account.gcm.hint": "选择本机 Git 凭据管理器里已登录的账号，控制台的所有 git 操作都会以它的身份访问 GitHub。", // section hint | 52
   "account.gcm.none": "凭据管理器里还没有已登录的 GitHub 账号。", // empty account list | 24
   "account.gcm.current": "当前使用中", // account row sub text | 6
@@ -526,7 +569,6 @@ export const S = {
   "account.login.button": "登录新账号…", // button (opens a browser) | 7
   "account.login.waiting": "正在等待浏览器中的 GitHub 登录…", // waiting banner title | 20
   "account.login.waitingHint": "已打开 GitHub 授权页面，完成后此处会自动更新；关闭浏览器窗口会取消登录。", // waiting banner hint | 44
-  "account.check.title": "推送权限", // settings section title | 6
   "account.check.never": "尚未检查推送权限", // status line | 10
   "account.check.ok": "可以读取并推送到 {repo}", // status line | 14
   "account.check.denied": "不能推送到这个仓库", // status line | 10
@@ -535,17 +577,12 @@ export const S = {
   "account.check.button": "检查权限", // button | 5
   "account.check.hint": "只运行 ls-remote 与 push --dry-run，不会改动远端。", // hint next to button | 38
   "account.token.title": "GitHub 令牌（可选）", // settings section title | 13
-  "account.token.absent": "未设置令牌：拉取请求与议题不可用", // token status | 18
-  "account.token.ok": "令牌有效：{login}{source}", // token status | 10
-  "account.token.bad": "令牌无效或无法访问此仓库", // token status | 14
-  "account.token.source.file": "（保存在本机）", // token source suffix | 8
-  "account.token.source.env": "（来自环境变量）", // token source suffix | 8
+  "account.token.source.file": "令牌文件", // token source suffix | 8
+  "account.token.source.env": "环境变量", // token source suffix | 8
   "account.token.placeholder": "粘贴 GitHub 个人访问令牌（ghp_… 或 github_pat_…）", // token input placeholder | 38
   "account.token.save": "验证并保存", // button | 6
   "account.token.clear": "清除令牌", // button | 5
   "account.token.empty": "请先粘贴令牌", // toast | 8
-  "account.token.hint": "令牌只保存在本机 {dir}，界面不会再显示它。需要 repo 读取权限；用于拉取请求、议题与额度显示。", // hint | 50
-  "account.identity.title": "提交身份", // settings section title | 6
   "account.identity.hint": "提交时写入的作者名字与邮箱，只对这个仓库生效。邮箱需要与 config.json 中的成员对应，提交才能正确归属。", // hint | 60
   "account.identity.name": "名字", // field label | 4
   "account.identity.email": "邮箱", // field label | 4
@@ -562,13 +599,8 @@ export const S = {
   "panel.ops.kind.auth": "账号", // op kind label | 4
   "welcome.title": "欢迎使用 {repo} 开发控制台", // first-run heading | 16
   "welcome.sub": "开始之前，请选择你在这台电脑上用于 GitHub 的账号。控制台用它获取、拉取和推送；密码不会经过控制台。", // first-run sub heading | 56
-  "welcome.step1": "选择 GitHub 账号", // first-run step title | 12
-  "welcome.step1Hint": "下面是 Git 凭据管理器中已登录的账号。没有你的账号时，点「登录新账号」在浏览器中授权。", // step hint | 50
-  "welcome.tokenInstead": "或者使用个人访问令牌", // expandable link | 10
-  "welcome.step2": "确认提交身份", // first-run step title | 8
   "welcome.identity": "提交将署名为 {name} <{email}>。", // identity line | 12
   "welcome.change": "修改", // link to the account tab | 4
-  "welcome.privacy": "账号设置只保存在本机，不会提交到仓库。", // footer note | 22
   "welcome.skip": "稍后设置", // dismiss button | 5
   "welcome.done": "已连接 GitHub", // toast after setup completes | 10
 
@@ -731,4 +763,234 @@ export const S = {
   "tf.run.noSubmit": "运行失败或没有产生提交，任务保持「进行中」；查看下面的日志了解原因。", // banner | 36
   "tf.run.truncated": "…（前面的日志已省略）", // log prefix when truncated | 12
   "tf.run.runningTitle": "正在运行", // team view sub heading | 4
+
+  // ---------- project graph (graph-view.js) ----------
+  "graph.title": "工程视图", // project graph view (title) | 4
+  "graph.summary": "{branches} 个分支 · {active} 个进行中", // project graph view (summary) | 12
+  "graph.summary.review": "{n} 个待人工确认", // project graph view (summary.review) | 7
+  "graph.summary.running": "{n} 个 agent 运行中", // project graph view (summary.running) | 12
+  "graph.filter.all": "全部工程", // project graph view (filter.all) | 4
+  "graph.filter.groupTip": "只看涉及「{name}」的分支（可多选）", // project graph view (filter.groupTip) | 14
+  "graph.toggle.merged": "显示已合并", // project graph view (toggle.merged) | 5
+  "graph.toggle.stale": "显示陈旧分支", // project graph view (toggle.stale) | 6
+  "graph.legend.commit": "提交", // project graph view (legend.commit) | 4
+  "graph.legend.merge": "合并提交", // project graph view (legend.merge) | 4
+  "graph.legend.squash": "压缩合并", // project graph view (legend.squash) | 4
+  "graph.legend.lane": "线色 = 主工程", // project graph view (legend.lane) | 8
+  "graph.legend.agent": "Agent", // project graph view (legend.agent) | 5
+  "graph.main.default": "默认分支", // project graph view (main.default) | 4
+  "graph.main.count": "{n} 个提交", // project graph view (main.count) | 4
+  "graph.main.older": "更早的历史未显示", // project graph view (main.older) | 8
+  "graph.aheadBehind.tip": "领先 {base} {ahead} 个提交，落后 {behind} 个", // project graph view (aheadBehind.tip) | 14
+  "graph.pr.open": "待合并", // project graph view (pr.open) | 4
+  "graph.pr.merged": "已合并", // project graph view (pr.merged) | 4
+  "graph.pr.closed": "已关闭", // project graph view (pr.closed) | 4
+  "graph.pr.badge": "PR #{n} {state}", // project graph view (pr.badge) | 5
+  "graph.pr.short": "PR #{n}", // project graph view (pr.short) | 4
+  "graph.ci.label": "CI", // project graph view (ci.label) | 4
+  "graph.ci.success": "CI 通过", // project graph view (ci.success) | 5
+  "graph.ci.failure": "CI 失败", // project graph view (ci.failure) | 5
+  "graph.ci.pending": "CI 运行中", // project graph view (ci.pending) | 6
+  "graph.task.review": "待人工确认", // project graph view (task.review) | 5
+  "graph.task.doing": "进行中", // project graph view (task.doing) | 4
+  "graph.task.todo": "待办", // project graph view (task.todo) | 4
+  "graph.task.blocked": "受阻", // project graph view (task.blocked) | 4
+  "graph.task.done": "已完成", // project graph view (task.done) | 4
+  "graph.task.badge": "任务{status}", // project graph view (task.badge) | 4
+  "graph.task.tip": "任务 {module}/{task}：{status}（点击查看）", // project graph view (task.tip) | 11
+  "graph.run.running": "{runner} 运行中", // project graph view (run.running) | 4
+  "graph.run.failed": "{runner} 运行失败", // project graph view (run.failed) | 5
+  "graph.run.tip": "本机 agent 运行 {id}，开始于 {time}", // project graph view (run.tip) | 17
+  "graph.state.merged": "已合并 {date}", // project graph view (state.merged) | 4
+  "graph.state.stale": "陈旧 · {days} 天无提交", // project graph view (state.stale) | 10
+  "graph.state.deleted": "分支已删除", // project graph view (state.deleted) | 5
+  "graph.unassigned": "未归属", // project graph view (unassigned) | 4
+  "graph.unassignedTip": "无法确定是谁运行的 agent", // project graph view (unassignedTip) | 15
+  "graph.agentTip": "{name}（Agent）", // project graph view (agentTip) | 7
+  "graph.merge.row": "合并", // project graph view (merge.row) | 4
+  "graph.squash.chip": "压缩合并", // project graph view (squash.chip) | 4
+  "graph.base.older": "分叉点早于显示范围", // project graph view (base.older) | 9
+  "graph.lastCommit": "最近提交 {time}", // project graph view (lastCommit) | 5
+  "graph.branchTip": "{name}（点击查看分支详情）", // project graph view (branchTip) | 10
+  "graph.today": "今天", // project graph view (today) | 4
+  "graph.yesterday": "昨天", // project graph view (yesterday) | 4
+  "graph.weekdays": "日一二三四五六", // project graph view (weekdays) | 7
+  "graph.date.md": "{m}月{d}日", // project graph view (date.md) | 4
+  "graph.date.day": "{date} 周{wd}", // project graph view (date.day) | 4
+  "graph.time.now": "刚刚", // project graph view (time.now) | 4
+  "graph.time.min": "{n} 分钟前", // project graph view (time.min) | 4
+  "graph.time.hour": "{n} 小时前", // project graph view (time.hour) | 4
+  "graph.time.day": "{n} 天前", // project graph view (time.day) | 4
+  "graph.empty": "没有符合筛选条件的分支", // project graph view (empty) | 11
+  "graph.side.hint": "工程视图用分支图展示 main 与各分支涉及哪些工程、PR 与任务状态。", // side bar text of the graph view | 36
+  "graph.side.open": "打开工程视图", // side bar button | 6
+  // ---------- plan changes (v7) ----------
+  "plan.dirty": "计划有未提交的修改（{files}）", // banner title in SCM view and module tab | 14
+  "plan.dirtyHint": "main 只接受 PR：计划修改会在独立分支上开 PR，CI 通过后自动合并，不会动你的工作区。", // banner hint | 48
+  "plan.submit": "提交计划修改", // banner / dialog button | 6
+  "plan.pr": "计划 PR #{n}", // link to the plan PR | 7
+  "plan.prState.open": "待合并", // plan PR state | 3
+  "plan.prState.merged": "已合并", // plan PR state | 3
+  "plan.prState.closed": "已关闭", // plan PR state | 3
+  "plan.autoMerge": "已开启自动合并", // plan PR note | 7
+  "plan.noAutoMerge": "未能开启自动合并：请仓库管理员开启 Allow auto-merge", // plan PR hint | 34
+  "plan.sb": "计划 PR #{n} 待合并", // status bar item while the plan PR is open | 11
+  "plan.sbTipAuto": "计划修改 PR #{n}：CI 通过后自动合并", // status bar tooltip | 20
+  "plan.sbTipManual": "计划修改 PR #{n}：需要手动合并（仓库未开启自动合并）", // status bar tooltip | 27
+  "plan.dlgTitle": "提交计划修改", // dialog title | 6
+  "plan.dlgMessage": "说明", // dialog field label | 4
+  "plan.dlgPlaceholder": "可选：例如「调整风车任务的紧急度」", // dialog placeholder | 18
+  "plan.dlgNote": "会从 GitHub 上的 main 新建临时分支，只带上计划文件，提交时附加 {trailer}，开 PR 并开启自动合并。", // dialog note | 53
+  "plan.op": "提交计划修改", // op title | 6
+
+  // ---------- gameplay mechanics (mechanics-view.js) ----------
+  "mechanics.title": "玩法机制", // gameplay mechanics view (title) | 4
+  "mechanics.subtitle": "从数据文件与 Java 代码静态提取，只列出能确定的事实", // gameplay mechanics view (subtitle) | 28
+  "mechanics.search": "搜索物品、事件、生物、标签、配置…", // gameplay mechanics view (search) | 17
+  "mechanics.filter.all": "全部模块", // gameplay mechanics view (filter.all) | 4
+  "mechanics.filter.modules": "模块", // gameplay mechanics view (filter.modules) | 4
+  "mechanics.filter.namespaces": "命名空间", // gameplay mechanics view (filter.namespaces) | 4
+  "mechanics.filter.title": "按模块或命名空间筛选", // gameplay mechanics view (filter.title) | 10
+  "mechanics.sec.loot": "掉落", // gameplay mechanics view (sec.loot) | 4
+  "mechanics.sec.code": "事件与机制", // gameplay mechanics view (sec.code) | 5
+  "mechanics.sec.mobs": "生物", // gameplay mechanics view (sec.mobs) | 4
+  "mechanics.sec.food": "食物", // gameplay mechanics view (sec.food) | 4
+  "mechanics.sec.tags": "标签", // gameplay mechanics view (sec.tags) | 4
+  "mechanics.sec.adv": "进度", // gameplay mechanics view (sec.adv) | 4
+  "mechanics.sec.config": "配置项", // gameplay mechanics view (sec.config) | 4
+  "mechanics.hint.loot": "概率为每次抽取的最终概率，已计入权重与 random_chance 条件", // gameplay mechanics view (hint.loot) | 36
+  "mechanics.hint.code": "来自 Java 事件处理器与 tick 逻辑", // gameplay mechanics view (hint.code) | 22
+  "mechanics.hint.mobs": "属性来自 createAttributes()，AI 目标按优先级排序（数字越小越优先）", // gameplay mechanics view (hint.mobs) | 44
+  "mechanics.hint.food": "1 个鸡腿 = 2 点饥饿值；饱和度 = 饥饿值 × 饱和系数 × 2", // gameplay mechanics view (hint.food) | 35
+  "mechanics.hint.tags": "展开查看解析后的全部成员", // gameplay mechanics view (hint.tags) | 12
+  "mechanics.hint.adv": "父进度 → 子进度，点击节点打开 JSON", // gameplay mechanics view (hint.adv) | 21
+  "mechanics.hint.config": "ModConfigSpec 中声明的默认值", // gameplay mechanics view (hint.config) | 21
+  "mechanics.empty": "无匹配项", // gameplay mechanics view (empty) | 4
+  "mechanics.noData": "暂无数据", // gameplay mechanics view (noData) | 4
+  "mechanics.unfiltered": "此分区数据不含模块信息，未按模块筛选", // gameplay mechanics view (unfiltered) | 18
+  "mechanics.countOf": "{n}/{total}", // gameplay mechanics view (countOf) | 4
+  "mechanics.openSource": "打开源码 {loc}", // gameplay mechanics view (openSource) | 5
+  "mechanics.source": "源码", // gameplay mechanics view (source) | 4
+  "mechanics.loot.pool": "池 {n}", // gameplay mechanics view (loot.pool) | 4
+  "mechanics.loot.rolls": "抽取 {rolls} 次", // gameplay mechanics view (loot.rolls) | 5
+  "mechanics.loot.totalWeight": "总权重 {w}", // gameplay mechanics view (loot.totalWeight) | 4
+  "mechanics.loot.weightTip": "权重 {w} / {total}", // gameplay mechanics view (loot.weightTip) | 6
+  "mechanics.loot.chanceTip": "每次抽取的概率 {p}", // gameplay mechanics view (loot.chanceTip) | 8
+  "mechanics.loot.empty": "空（不掉落）", // gameplay mechanics view (loot.empty) | 6
+  "mechanics.loot.code": "代码掉落", // gameplay mechanics view (loot.code) | 4
+  "mechanics.loot.codeTag": "Java", // gameplay mechanics view (loot.codeTag) | 4
+  "mechanics.loot.noChance": "概率未知", // gameplay mechanics view (loot.noChance) | 4
+  "mechanics.loot.type.entity": "生物", // gameplay mechanics view (loot.type.entity) | 4
+  "mechanics.loot.type.block": "方块", // gameplay mechanics view (loot.type.block) | 4
+  "mechanics.loot.type.chest": "箱子", // gameplay mechanics view (loot.type.chest) | 4
+  "mechanics.loot.type.fishing": "钓鱼", // gameplay mechanics view (loot.type.fishing) | 4
+  "mechanics.loot.type.gift": "赠礼", // gameplay mechanics view (loot.type.gift) | 4
+  "mechanics.loot.type.archaeology": "考古", // gameplay mechanics view (loot.type.archaeology) | 4
+  "mechanics.loot.type.equipment": "装备", // gameplay mechanics view (loot.type.equipment) | 4
+  "mechanics.loot.type.shearing": "剪毛", // gameplay mechanics view (loot.type.shearing) | 4
+  "mechanics.kind.event": "事件", // gameplay mechanics view (kind.event) | 4
+  "mechanics.kind.drop": "掉落", // gameplay mechanics view (kind.drop) | 4
+  "mechanics.kind.interaction": "交互", // gameplay mechanics view (kind.interaction) | 4
+  "mechanics.kind.tick": "定时", // gameplay mechanics view (kind.tick) | 4
+  "mechanics.kind.other": "其他", // gameplay mechanics view (kind.other) | 4
+  "mechanics.mob.preview": "3D 预览", // gameplay mechanics view (mob.preview) | 5
+  "mechanics.mob.spawn": "生成", // gameplay mechanics view (mob.spawn) | 4
+  "mechanics.mob.goals": "行为目标", // gameplay mechanics view (mob.goals) | 4
+  "mechanics.mob.targets": "攻击目标", // gameplay mechanics view (mob.targets) | 4
+  "mechanics.mob.noTargets": "无目标选择器", // gameplay mechanics view (mob.noTargets) | 6
+  "mechanics.mob.noGoals": "未找到 AI 目标", // gameplay mechanics view (mob.noGoals) | 9
+  "mechanics.mob.hearts": "{n} 颗心", // gameplay mechanics view (mob.hearts) | 4
+  "mechanics.mob.blocks": "{v} 格", // gameplay mechanics view (mob.blocks) | 4
+  "mechanics.mob.ref": "参考 僵尸：{v}", // gameplay mechanics view (mob.ref) | 6
+  "mechanics.mob.priority": "优先级 {n}", // gameplay mechanics view (mob.priority) | 4
+  "mechanics.attr.max_health": "生命值", // gameplay mechanics view (attr.max_health) | 4
+  "mechanics.attr.movement_speed": "移动速度", // gameplay mechanics view (attr.movement_speed) | 4
+  "mechanics.attr.attack_damage": "攻击伤害", // gameplay mechanics view (attr.attack_damage) | 4
+  "mechanics.attr.armor": "护甲", // gameplay mechanics view (attr.armor) | 4
+  "mechanics.attr.armor_toughness": "护甲韧性", // gameplay mechanics view (attr.armor_toughness) | 4
+  "mechanics.attr.follow_range": "追踪范围", // gameplay mechanics view (attr.follow_range) | 4
+  "mechanics.attr.knockback_resistance": "击退抗性", // gameplay mechanics view (attr.knockback_resistance) | 4
+  "mechanics.attr.attack_knockback": "攻击击退", // gameplay mechanics view (attr.attack_knockback) | 4
+  "mechanics.attr.attack_speed": "攻击速度", // gameplay mechanics view (attr.attack_speed) | 4
+  "mechanics.attr.flying_speed": "飞行速度", // gameplay mechanics view (attr.flying_speed) | 4
+  "mechanics.attr.swim_speed": "游泳速度", // gameplay mechanics view (attr.swim_speed) | 4
+  "mechanics.attr.step_height": "跨越高度", // gameplay mechanics view (attr.step_height) | 4
+  "mechanics.attr.scale": "体型", // gameplay mechanics view (attr.scale) | 4
+  "mechanics.attr.gravity": "重力", // gameplay mechanics view (attr.gravity) | 4
+  "mechanics.attr.jump_strength": "跳跃力度", // gameplay mechanics view (attr.jump_strength) | 4
+  "mechanics.attr.luck": "幸运", // gameplay mechanics view (attr.luck) | 4
+  "mechanics.food.nutrition": "饥饿值", // gameplay mechanics view (food.nutrition) | 4
+  "mechanics.food.saturation": "饱和度", // gameplay mechanics view (food.saturation) | 4
+  "mechanics.food.satTip": "饱和系数 {m} × 饥饿值 {n} × 2 = {s}", // gameplay mechanics view (food.satTip) | 19
+  "mechanics.food.modifier": "系数 {m}", // gameplay mechanics view (food.modifier) | 4
+  "mechanics.food.alwaysEdible": "饱食也可吃", // gameplay mechanics view (food.alwaysEdible) | 5
+  "mechanics.food.noEffects": "无附加效果", // gameplay mechanics view (food.noEffects) | 5
+  "mechanics.tag.kind.item": "物品", // gameplay mechanics view (tag.kind.item) | 4
+  "mechanics.tag.kind.block": "方块", // gameplay mechanics view (tag.kind.block) | 4
+  "mechanics.tag.kind.entity_type": "实体", // gameplay mechanics view (tag.kind.entity_type) | 4
+  "mechanics.tag.kind.other": "其他", // gameplay mechanics view (tag.kind.other) | 4
+  "mechanics.tag.count": "{n} 项", // gameplay mechanics view (tag.count) | 4
+  "mechanics.tag.raw": "声明", // gameplay mechanics view (tag.raw) | 4
+  "mechanics.adv.criteria": "条件：{list}", // gameplay mechanics view (adv.criteria) | 4
+  "mechanics.cfg.key": "键", // gameplay mechanics view (cfg.key) | 4
+  "mechanics.cfg.default": "默认值", // gameplay mechanics view (cfg.default) | 4
+  "mechanics.cfg.comment": "说明", // gameplay mechanics view (cfg.comment) | 4
+  "mechanics.warnings": "提取警告", // gameplay mechanics view (warnings) | 4
+  "mechanics.cond.killed_by_player": "玩家击杀", // gameplay mechanics view (cond.killed_by_player) | 4
+  "mechanics.cond.random_chance": "随机", // gameplay mechanics view (cond.random_chance) | 4
+  "mechanics.cond.random_chance_with_looting": "随机·抢夺加成", // gameplay mechanics view (cond.random_chance_with_looting) | 7
+  "mechanics.cond.random_chance_with_enchanted_bonus": "随机·附魔加成", // gameplay mechanics view (cond.random_chance_with_enchanted_bonus) | 7
+  "mechanics.cond.survives_explosion": "未被炸毁", // gameplay mechanics view (cond.survives_explosion) | 4
+  "mechanics.cond.match_tool": "工具匹配", // gameplay mechanics view (cond.match_tool) | 4
+  "mechanics.cond.table_bonus": "附魔加成", // gameplay mechanics view (cond.table_bonus) | 4
+  "mechanics.cond.block_state_property": "方块状态", // gameplay mechanics view (cond.block_state_property) | 4
+  "mechanics.cond.entity_properties": "实体属性", // gameplay mechanics view (cond.entity_properties) | 4
+  "mechanics.cond.damage_source_properties": "伤害来源", // gameplay mechanics view (cond.damage_source_properties) | 4
+  "mechanics.cond.location_check": "位置", // gameplay mechanics view (cond.location_check) | 4
+  "mechanics.cond.weather_check": "天气", // gameplay mechanics view (cond.weather_check) | 4
+  "mechanics.cond.time_check": "时间", // gameplay mechanics view (cond.time_check) | 4
+  "mechanics.cond.inverted": "取反", // gameplay mechanics view (cond.inverted) | 4
+  "mechanics.side.hint": "从数据文件与 Java 代码静态提取掉落、生物、食物、标签等玩法事实。", // side bar text of the mechanics view | 35
+  "mechanics.side.open": "打开玩法机制", // side bar button | 6
+  "mechanics.fileLine": "第 {n} 行", // source viewer badge | 4
+  "mechanics.fileReadOnly": "只读：工作区中的文件", // source viewer note | 10
+  "mechanics.fileMissing": "无法读取这个文件：{error}", // source viewer error | 12
+
+  "mechanics.fileDemo": "演示数据不包含源文件", // source viewer message in demo mode | 10
+
+  // ---------- guided GitHub setup (v8) ----------
+  "account.step.n": "第 {n} 步", // step number label | 4
+  "account.step.state.ok": "已完成", // step state tooltip | 3
+  "account.step.state.warn": "需要处理", // step state tooltip | 4
+  "account.step.state.todo": "未完成", // step state tooltip | 3
+  "account.step1": "选择或登录 GitHub 账号", // step title | 15
+  "account.step2": "开启 GitHub 功能（PR、Issue、任务操作）", // step title | 27
+  "account.step3": "检查推送权限", // step title | 6
+  "account.step4": "提交署名", // step title | 4
+  "account.sum.none": "尚未连接 GitHub：获取、拉取和推送都不可用", // summary card | 24
+  "account.sum.gitOnly": "当前：仅 git 模式——任务认领/讨论/确认、PR、Issue 不可用", // summary card | 36
+  "account.sum.noPush": "GitHub 功能已开启，但这个账号不能推送到仓库", // summary card | 25
+  "account.sum.full": "全部可用：git 同步、PR、Issue 与任务操作", // summary card | 26
+  "account.sum.goto": "去第 {n} 步", // summary card button | 5
+  "account.cap.git": "获取/拉取", // capability chip | 5
+  "account.cap.tasks": "任务操作", // capability chip | 4
+  "account.cap.prs": "PR 与 Issue", // capability chip | 10
+  "account.cap.push": "推送", // capability chip | 3
+  "account.api.why": "任务认领、讨论、确认完成，以及 PR 和 Issue 都需要 GitHub API。推荐直接复用第 1 步的登录。", // step 2 intro | 57
+  "account.api.useLogin": "一键使用已登录账号（推荐）", // big primary button | 13
+  "account.api.useLoginTip": "从 Git 凭据管理器取出 {name} 的登录，只保存在内存中", // button tooltip | 26
+  "account.api.useLoginNote": "复用 {name} 在本机的 GitHub 登录，不需要复制任何令牌；令牌不写入磁盘。", // note under the button | 37
+  "account.api.needAccount": "先完成第 1 步：选择一个 GitHub 账号", // tooltip / note when no account | 23
+  "account.api.manual": "手动填写令牌", // expander | 6
+  "account.api.g1": "打开 {link}（已预填 repo 权限与说明）", // manual guide step | 19
+  "account.api.g1Link": "GitHub 新建令牌页面", // manual guide link text | 13
+  "account.api.g2": "保持「repo」勾选，有效期按团队约定选择。", // manual guide step | 22
+  "account.api.g3": "选 Generate token，复制 ghp_ 开头的令牌。", // manual guide step | 31
+  "account.api.g4": "粘贴到下面的框里，格式正确时会立即验证。", // manual guide step | 20
+  "account.api.classicOnly": "{repo} 属于个人账号，细粒度令牌（github_pat_）无法访问，请使用经典令牌（ghp_）。", // manual guide note | 45
+  "account.api.failed": "开启失败", // hint banner title | 4
+  "account.api.on": "已开启：{login}（来源：{source}）", // step 2 status when active | 12
+  "account.api.offLogin": "停止使用登录", // button to turn off use-login | 6
+  "account.token.source.login": "登录账号", // token source label | 4
+  "account.op.useLogin": "使用已登录账号开启 GitHub 功能", // op title | 19
 };

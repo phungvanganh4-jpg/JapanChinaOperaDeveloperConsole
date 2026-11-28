@@ -216,6 +216,7 @@ class Engine:
         self._compose_error = None
         self._identity = ({}, 0.0)
         self._roadmap_cache = (None, None)
+        self._plan_cache = (None, {})
         self._attr_cache = (None, {})
         self._graph_cache = (None, {})
         self._api_version = self._runs_version = 0
@@ -234,12 +235,16 @@ class Engine:
         self.api = GitHubAPI(self.owner, self.name, token, self.cfg.get("apiBase", API)) if token and self.owner else None
         self.accounts = []
         self._accounts_at = float("-inf")
-        self.token_info = {"present": bool(token), "source": token_source, "login": None, "ok": None, "error": None}
+        self.token_info = {"present": bool(token), "source": token_source, "login": None, "ok": None, "error": None, "hint": None}
         self._configure_hooks(None if token else cfg.get("gitCredentialUser"), startup=True)
         self.access = {"canPush": None, "checkedAt": None, "checkError": None}
         self.api_data = {"pulls": [], "issues": [], "ok": False, "error": None}
         self.sync = {"status": "syncing", "lastRemoteCheckAt": None, "lastFetchAt": None, "lastError": None,
                      "pollSeconds": cfg.get("remotePollSeconds", 10), "remoteHead": None, "localTrackingHead": None}
+        if cfg.get("useLoginToken") and cfg.get("gitCredentialUser"):
+            ok, message, _ = self.use_login(startup=True)
+            if not ok:
+                self.log("warn", "github", message)
 
     # ------------------------------------------------------------------ pub/sub
     def subscribe(self) -> Subscriber:
@@ -351,9 +356,7 @@ class Engine:
         login = self.token_info["login"]
         try:
             if not login:
-                candidate = api.get("/user")["login"]
-                api.get(f"/repos/{api.owner}/{api.name}")
-                login = candidate
+                login = self._validate_token(api)
             pulls, issues = api.poll()
             ci = {}
             for p in pulls:
@@ -372,7 +375,8 @@ class Engine:
                 return
             if login and not self.token_info["login"]:
                 self._configure_hooks(login, startup=True)
-            self.token_info = dict(self.token_info, login=login, ok=not error, error=error)
+            hint = self.token_info["hint"] if self.token_info["login"] else (None if login else error)
+            self.token_info = dict(self.token_info, login=login, ok=not error, error=error, hint=hint)
             if not error:
                 if (pulls, issues) != (self.api_data["pulls"], self.api_data["issues"]):
                     self._api_version += 1
@@ -794,6 +798,7 @@ class Engine:
                         for m in mdefs for t in m.get("tasks", []) if "id" in t}
         branch_by_name = {b["name"]: b for b in branches}
         pulls_by_issue, pulls_by_number = {}, {}
+        plan_pr = None
         repo_slug = re.escape(f"{self.owner}/{self.name}")
         references = re.compile(rf"(?<![\w/])(?:{repo_slug}#|https://github\.com/{repo_slug}/issues/|#)(\d+)\b", re.I)
         for p in self.api_data["pulls"]:
@@ -809,6 +814,10 @@ class Engine:
                           "updatedAt": iso_utc(p["updated_at"])[0], "createdAt": iso_utc(p["created_at"])[0],
                           "mergedAt": iso_utc(p["merged_at"])[0] if p.get("merged_at") else None, "modules": mods})
             pulls_by_number[p["number"]] = pulls[-1]
+            if (re.fullmatch(r"[^/]+/plan/.+", head) and self.token_info["login"]
+                    and (p.get("user") or {}).get("login", "").lower() == self.token_info["login"].lower()
+                    and (plan_pr is None or p["number"] > plan_pr["number"])):
+                plan_pr = dict(number=p["number"], url=p["html_url"], state=state, autoMerge=bool(p.get("auto_merge")))
             for number in references.findall(p.get("body") or ""):
                 pulls_by_issue.setdefault(int(number), pulls[-1])
         for i in self.api_data["issues"]:
@@ -967,8 +976,9 @@ class Engine:
         sync = {**self.sync, "localTrackingHead": rm["trackingHead"], "statusText": SYNC_TEXT[self.sync["status"]],
                 "api": {"mode": "token" if self.api else "none", "ok": self.api_data["ok"],
                         "error": self.api_data["error"], "rateLimit": self.api.rate_limit if self.api else None}}
+        files = list(self.plan_changes(loc["head"]))
         return {
-            "runs": runs, "auth": self.auth(),
+            "runs": runs, "auth": self.auth(), "plan": dict(files=files, dirty=bool(files), pr=plan_pr),
             "repo": {"path": str(self.repo), "owner": self.owner, "name": self.name,
                      "url": f"https://github.com/{self.owner}/{self.name}" if self.owner else "",
                      "defaultBranch": self.default_branch},
@@ -993,6 +1003,104 @@ class Engine:
         }
 
     # ------------------------------------------------------------------ operations
+    def plan_changes(self, sha):
+        paths = [self.repo / name for name in ("roadmap.json", ".devconsole.json")]
+        stamps = tuple(path.stat().st_mtime_ns if path.is_file() else None for path in paths)
+        cached, changes = self._plan_cache
+        if (sha, stamps) != cached:
+            changes = {}
+            names = [path.name for path in paths]
+            tracked = ["diff", "--no-renames", "--name-only", sha] if sha else ["ls-files", "--cached"]
+            dirty = set()
+            for args in (tracked, ["ls-files", "--others"]):
+                result = self.git.run([*args, "--", *names])
+                if not result.ok:
+                    raise ValueError(result.err)
+                dirty.update(result.out.splitlines())
+            for path, stamp in zip(paths, stamps):
+                if path.name not in dirty:
+                    continue
+                blob = self.git.run(["show", f"{sha}:{path.name}"], binary=True) if sha else None
+                old = blob.out if blob and blob.ok else None
+                new = path.read_bytes() if stamp is not None else None
+                changes[path.name] = old, new
+            self._plan_cache = (sha, stamps), changes
+        return changes
+
+    def submit_plan(self, message):
+        extra = {}
+        def checked(*args):
+            result = self.git.run(list(args))
+            if not result.ok:
+                raise ValueError(result.text)
+            return result.out.strip()
+
+        def entries(raw):
+            rows = {}
+            for module in json.loads(raw or b"{}").get("modules", []):
+                mid = module["id"]
+                rows["模块 " + mid] = {k: v for k, v in module.items() if k != "tasks"}
+                for task in module.get("tasks", []):
+                    rows[f"任务 {mid}/{task['id']}"] = task
+            return rows
+
+        def go():
+            sha = checked("rev-parse", "--verify", "HEAD")
+            changes = self.plan_changes(sha)
+            if not changes:
+                return False, "计划没有改动", ""
+            old, new = map(entries, changes.get("roadmap.json", (None, None)))
+            lines = []
+            for label, keys in (("新增", new.keys() - old), ("移除", old.keys() - new),
+                                ("修改", {k for k in old.keys() & new if old[k] != new[k]})):
+                if keys:
+                    items = sorted(keys)
+                    lines.append(label + "：" + "、".join(items[:8]) + (f" 等 {len(items)} 项" if len(items) > 8 else ""))
+            if ".devconsole.json" in changes:
+                lines.append("更新 .devconsole.json")
+            summary = "\n".join(lines) or "、".join(changes)
+            title = "计划修改：" + (message.strip() or summary.splitlines()[0])
+            actor = self.token_info["login"] or self.api.get("/user")["login"]
+            branch = f"{actor}/plan/{time.strftime('%Y%m%d-%H%M')}"
+            tracking = f"refs/remotes/{self.remote}/{self.default_branch}"
+            checked("fetch", self.remote, f"+refs/heads/{self.default_branch}:{tracking}")
+            with tempfile.TemporaryDirectory() as directory:
+                tmp = str(Path(directory) / "work")
+                patch = str(Path(directory) / "plan.patch")
+                checked("worktree", "add", "--detach", tmp, tracking)
+                try:
+                    conflicts = []
+                    for name, (old, _) in changes.items():
+                        args = ["diff", "--binary", "--full-index", "--no-ext-diff", "--no-textconv",
+                                "--src-prefix=a/", "--dst-prefix=b/", f"--output={patch}"]
+                        if old is None:
+                            result = self.git.run([*args, "--no-index", "--", "/dev/null", name])
+                            if result.code != 1:
+                                raise ValueError(result.err or f"无法生成 {name} 补丁")
+                        else:
+                            checked(*args, sha, "--", name)
+                        if not self.git.run(["-C", tmp, "apply", "--3way", patch]).ok:
+                            conflicts.append(name)
+                    if conflicts:
+                        extra["conflicts"] = conflicts
+                        return False, "计划修改与 GitHub 上的最新版本冲突，请先拉取（同步）后再提交", "、".join(conflicts)
+                    checked("-C", tmp, "switch", "-c", branch)
+                    checked("-C", tmp, "commit", "-m", title, "--trailer", "Plan-Change: true")
+                    checked("push", "--no-verify", self.remote, branch)
+                    pr = self.api.create_pr(title, branch, self.default_branch, summary)
+                    extra.update(pr=dict(number=pr["number"], url=pr["html_url"]), autoMerge=True)
+                    try:
+                        self.api.graphql("""mutation($id: ID!) { enablePullRequestAutoMerge(input: {
+                            pullRequestId: $id, mergeMethod: SQUASH }) { clientMutationId } }""", {"id": pr["node_id"]})
+                    except APIError:
+                        extra["autoMerge"] = False
+                    return True, "已启用自动合并" if extra["autoMerge"] else "请仓库管理员开启 Allow auto-merge", ""
+                finally:
+                    self.api_wake.set()
+                    checked("worktree", "remove", "--force", tmp)
+                    checked("worktree", "prune")
+        return self.run_op("plan", "提交计划", go) | extra
+
     def run_op(self, kind: str, title: str, fn) -> dict:
         op_id = uuid.uuid4().hex[:8]
         self.broadcast("op", json.dumps({"id": op_id, "kind": kind, "status": "running", "title": title,
@@ -1059,6 +1167,8 @@ class Engine:
         self.refresh_accounts()
         if account is not None and account not in self.accounts:
             return False, "请选择列表中的 GitHub 账号", ""
+        if account != self.git.credentials[0] and local_settings(self.base).get("useLoginToken"):
+            self.set_token(None)
         self._save_settings(gitCredentialUser=account)
         with self.state_lock:
             self.git.credentials = (account, self.git.credentials[1])
@@ -1081,33 +1191,75 @@ class Engine:
             return False, "请从列表中选择刚登录的账号", ""
         return self.select_account(added.pop())
 
-    def set_token(self, token):
+    def _token_failure(self, hint):
+        with self.state_lock:
+            self.token_info = dict(self.token_info, hint=hint)
+        return False, hint, ""
+
+    @staticmethod
+    def _validate_token(api):
+        login = None
+        try:
+            user, headers = api.get_with_headers("/user")
+            login = user["login"]
+            scopes = headers.get("X-OAuth-Scopes")
+            if scopes is not None and "repo" not in {s.strip() for s in scopes.split(",")}:
+                raise APIError("", 403)
+            api.get(api.repo)
+            return login
+        except Exception as exc:
+            hints = {401: "令牌无效或已过期", 403: "缺少 repo 权限（请用经典令牌并勾选 repo）",
+                     404: "该账号无权访问这个仓库（请确认是协作者）"}
+            if login and api._token.startswith("github_pat_"):
+                hints[404] = "个人仓库请使用经典令牌（ghp_）"
+            raise APIError(hints.get(getattr(exc, "status", None), "令牌验证失败，请检查网络和仓库访问权限")) from None
+
+    def use_login(self, startup=False):
+        account = self.git.credentials[0]
+        if not account or not re.fullmatch(r"[\w-]+", account, re.ASCII):
+            return self._token_failure("请先选择 GitHub 账号")
+        try:
+            result = Git(self.repo, cred_user=account).run(["credential", "fill"], timeout=20,
+                        input_text=f"protocol=https\nhost=github.com\nusername={account}\n\n")
+            password = re.search(r"^password=([^\r\n]+)", result.out, re.M) if result.ok else None
+        except OSError:
+            password = None
+        if password:
+            return self.set_token(password[1], source="login", startup=startup)
+        return self._token_failure("无法读取该账号的 GitHub 登录凭据")
+
+    def set_token(self, token, source="file", startup=False):
         path = self.base / ".secrets" / "github_token"
         api = login = None
         if token is None:
-            self._save_settings(useEnvToken=False)
+            self._save_settings(useEnvToken=False, useLoginToken=False)
             path.unlink(missing_ok=True)
         else:
             if not isinstance(token, str) or not re.fullmatch(r"[!-~]+", token):
-                return False, "令牌格式无效", ""
+                return self._token_failure("令牌格式无效")
             if not self.owner:
-                return False, "令牌验证需要 GitHub 仓库", ""
+                return self._token_failure("令牌验证需要 GitHub 仓库")
             api = GitHubAPI(self.owner, self.name, token, self.cfg.get("apiBase", API))
             try:
-                login = api.get("/user")["login"]
-                api.get(f"/repos/{self.owner}/{self.name}")
-            except Exception:
-                # Never expose exceptions or response bodies from a token validation request.
-                return False, "令牌验证失败，请检查令牌、网络和仓库访问权限", ""
-            atomic_write(path, token + "\n")
+                login = self._validate_token(api)
+            except APIError as exc:
+                return self._token_failure(str(exc))
+            if source == "login" and login.casefold() != self.git.credentials[0].casefold():
+                return self._token_failure("登录凭据与所选 GitHub 账号不符")
+            if not startup:
+                if source == "file":
+                    atomic_write(path, token + "\n")
+                else:
+                    path.unlink(missing_ok=True)
+                self._save_settings(useLoginToken=source == "login")
         with self.state_lock:
             self.comment_facts.clear()
             self.api = api
             self._api_version += 1
             self._ci_cache.clear()
             self.api_data = {"pulls": [], "issues": [], "ok": False, "error": None}
-            self.token_info = {"present": bool(token), "source": "file" if token else None,
-                               "login": login, "ok": True if token else None, "error": None}
+            self.token_info = {"present": bool(token), "source": source if token else None,
+                               "login": login, "ok": True if token else None, "error": None, "hint": None}
             self.git.credentials = (self.git.credentials[0], token)
             self._configure_hooks(login)
             self.access = dict.fromkeys(self.access)
