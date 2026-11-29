@@ -30,7 +30,6 @@ export function problems(s = app.state) {
   if (sy.remoteHead && sy.localTrackingHead && sy.remoteHead !== sy.localTrackingHead) P("info", th("panel.prob.tracking"), th("panel.prob.trackingHint"), { label: t("panel.prob.fetch"), act: "git-fetch" });
   if (!l.identity.person) P("warn", th("panel.prob.identity", { name: esc(l.identity.name), email: esc(l.identity.email) }), th("panel.prob.identityHint", { file: code("config.json"), key: code("people") }));
   if (s.roadmap.source !== "remote") P("info", th(s.roadmap.source === "local" ? "panel.prob.roadmapLocal" : "panel.prob.roadmapDraft"), s.roadmap.note ? esc(s.roadmap.note) : th("panel.prob.roadmapHint", { file: code(s.roadmap.path) }));
-  if (s.roadmap.dirty) P("info", th("panel.prob.roadmapDirty", { file: esc(s.roadmap.path) }), th("panel.prob.roadmapDirtyHint"), { label: t("panel.prob.openScm"), act: "show-scm" });
   return out;
 }
 

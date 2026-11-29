@@ -5,7 +5,7 @@ import { actions, openMenu, toast, requestRender } from "./core.js";
 import { copyText, basename } from "./util.js";
 import { t } from "./t.js";
 import { openModule, openCommit, openAsset, openDiff } from "./commands.js";
-import { openTaskPanel, stepActions, moreItems, typeItems, prioItems } from "./taskflow.js";
+import { openTaskPanel, stepActions, moreItems, typeItems, prioItems, canWrite, tokenFixItem } from "./taskflow.js";
 import { showView } from "./layout.js";
 import { toggleKey, moduleKey, groupKey } from "./side-modules.js";
 
@@ -39,14 +39,14 @@ registerContext("[data-action=tf-open], .tcard, .my-row", (el) => {
   if (!tk) return [];
   const data = { mod: m.id, task: tk.id };
   const more = moreItems(m, tk);
-  const steps = stepActions(tk).flatMap((a) => [{ label: a.label, run: call(a.act, data) }, ...(a.side ? [{ label: a.side.label, run: call(a.side.act, data) }] : [])]);
+  const steps = stepActions(tk).filter((a) => canWrite() || a.act === "tf-brief").flatMap((a) => [{ label: a.label, run: call(a.act, data) }, ...(a.side ? [{ label: a.side.label, run: call(a.side.act, data) }] : [])]);
   return [{ label: t("ctx.open"), icon: "kanban", kbd: "Enter", run: () => openTaskPanel(m.id, tk.id) },
     { sep: true },
-    { ...more[0], label: more[0].label + "…", kbd: "F2" },
-    { label: t("ctx.setType"), icon: "tag", sub: () => typeItems(m, tk) },
-    { label: t("ctx.setPrio"), icon: "warning", sub: () => prioItems(m, tk) },
+    ...(canWrite() ? [{ ...more[0], label: more[0].label + "…", kbd: "F2" },
+      { label: t("ctx.setType"), icon: "tag", sub: () => typeItems(m, tk) },
+      { label: t("ctx.setPrio"), icon: "warning", sub: () => prioItems(m, tk) }] : [tokenFixItem()]),
     ...(steps.length ? [{ sep: true }, ...steps] : []),
-    { sep: true }, ...more.slice(1).filter((it) => !it.sep).map((it) => ({ ...it, label: it.label + "…", danger: it.label === t("tf.act.delete") })),
+    ...(canWrite() ? [{ sep: true }, ...more.slice(1).filter((it) => !it.sep).map((it) => ({ ...it, label: it.label + "…", danger: it.label === t("tf.act.delete") }))] : []),
     { sep: true },
     { label: t("tf.act.discuss"), icon: "comment", run: () => openTaskPanel(m.id, tk.id, { focusComposer: true }) },
     { label: t("ctx.openIssue"), icon: "external", disabled: !tk.issue, run: () => window.open(tk.issue.url, "_blank", "noopener") },

@@ -6,7 +6,6 @@ import { esc, rel, abs } from "./util.js";
 import { t, th } from "./t.js";
 import { problems } from "./panel.js";
 import { accountItem } from "./account.js";
-import { planStatusItem } from "./plan.js";
 
 /** Overall "does this view match GitHub right now" verdict, shared by the status bar and the dashboard. */
 export function syncInfo(s = app.state) {
@@ -56,7 +55,6 @@ addRegion({
       <button class="sbi click" data-action="open-commit" data-sha="${esc(s.sync.remoteHead || "")}" data-fx="remote" ${s.sync.remoteHead ? "" : "disabled"} title="${esc(s.sync.remoteHead ? t("status.remoteHeadTip", { branch: s.repo.defaultBranch, sha: s.sync.remoteHead }) : t("status.remoteHeadUnknown"))}">${icon("cloud")}<span class="mono">${esc(s.sync.remoteHead ? s.sync.remoteHead.slice(0, 7) : "—")}</span></button>
       ${(() => { const n = app.pending.size; if (!n) return ""; const slow = [...app.pending.values()].some((x) => Date.now() - x.start > 30000);
         return `<button class="sbi click ${slow ? "sbi-warn" : ""}" data-action="pending-menu" title="${esc(t("status.pendingTip"))}">${icon("sync", "spin")}<span>${esc(t("status.pending", { n }))}</span></button>`; })()}
-      ${planStatusItem()}
       ${(() => { const ai = accountItem(); return ai ? `<button class="sbi click ${ai.level === "warn" ? "sbi-warn" : ""}" data-action="open-account" title="${esc(ai.tip)}">${icon(ai.level === "warn" ? "warning" : "person")}<span>${esc(ai.text)}</span></button>` : ""; })()}
       <button class="sbi click" data-action="show-view" data-id="github" title="${esc(apiTip)}">${icon("github")}<span>${esc(api)}</span></button>
       <span class="sbi" title="${esc(t("status.versionTip", { v: s.version, time: abs(s.generatedAt) }))}">${icon("bell")}</span>

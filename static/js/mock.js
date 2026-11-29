@@ -88,6 +88,7 @@ function enrichTasks(s) {
     if (m.id === "postman" && tk.id === "anim") tk.declineReason = "行走动画沿用原版村民的，不单独制作";
     if (m.id === "windmill" && tk.id === "sound") { tk.owner = "bob-dev"; tk.agent = "claude"; } // assigned in the plan only, nobody claimed it yet
     if (tk.status === "done" && e[3]) { tk.approvedBy = e[4] || "alice-dev"; tk.approvedAt = shift(nowIso(), -86400000 * 3); }
+    tk.planStatus = tk.status; tk.claimed = !!tk.claimedBy;
   }
 }
 /** Demo states the tree must handle: a module with >3 open types (+n chip), a task with no type/priority, a module with no tasks. */
@@ -125,7 +126,6 @@ export async function mockTransport(opts = {}) {
   const s = state;
   enrichTasks(s);
   addTreeFixtures(s);
-  s.plan = { dirty: true, files: ["roadmap.json"], pr: null };
   seedComments(s);
   if (new URLSearchParams(location.search).get("token") !== "0") s.auth.token = { present: true, source: "file", login: "alice-dev", ok: true, error: null };
   const params = new URLSearchParams(location.search);
@@ -229,18 +229,25 @@ export async function mockTransport(opts = {}) {
   const find = (p) => s.local.changes.find((c) => c.path === p);
   const tfFind = (b) => { const m = s.modules.find((x) => x.id === b.moduleId); return { m, tk: m && m.tasks.find((x) => x.id === b.taskId) }; };
   const me = () => s.local.identity.person;
+  /** Open the task's issue on first use. From then on the issue decides status (open + no assignee = todo); planStatus keeps the roadmap seed. */
+  const openIssue = (tk) => {
+    if (tk.issue) return;
+    const n = 50 + Math.floor(Math.random() * 40);
+    tk.issue = { number: n, url: `${GHU}/issues/${n}`, state: "open", comments: 0 };
+    if (!tk.claimedBy && ["doing", "blocked"].includes(tk.status)) tk.status = "todo";
+  };
   const say = (m, tk, kind, body) => {
-    if (!tk.issue) { const n = 20 + Math.floor(Math.random() * 20); tk.issue = { number: n, url: `${GHU}/issues/${n}`, state: "open", comments: 0 }; }
+    openIssue(tk);
     cm(m.id, tk.id).push({ id: rsha().slice(0, 8), author: me(), body, kind, createdAt: nowIso() });
     tk.issue.comments = cm(m.id, tk.id).length; tk.updatedAt = nowIso();
   };
-  /** Roadmap-only tasks are local plan edits (no token needed, plan becomes dirty); issue tasks need the token. */
+  /** Every task edit writes the task's GitHub issue (created lazily) and applies at once; it needs the token. */
   const editOp = (title, b, fn) => runOp("task", title, () => {
     const { m, tk } = tfFind(b); if (!tk) return { ok: false, message: "找不到任务" };
-    const local = !tk.issue && tk.source !== "issue";
-    if (!local && !(s.auth.token && s.auth.token.present && s.auth.token.ok !== false)) return { ok: false, message: "需要 GitHub 令牌", output: "HTTP 412" };
-    const r = fn(m, tk); if (r.ok && local) s.plan = { ...(s.plan || {}), dirty: true, files: ["roadmap.json"], pr: s.plan ? s.plan.pr : null };
-    return r;
+    if (!(s.auth.token && s.auth.token.present && s.auth.token.ok !== false)) return { ok: false, message: "需要 GitHub 令牌", output: "HTTP 412" };
+    openIssue(tk);
+    tk.updatedAt = nowIso();
+    return fn(m, tk);
   }, 400);
   const tfOp = (title, fn, ms = 500) => runOp("task", title, () => (s.auth.token && s.auth.token.present && s.auth.token.ok !== false ? fn() : { ok: false, message: "需要 GitHub 令牌", output: "HTTP 412" }), ms);
   function stage(paths) {
@@ -317,32 +324,6 @@ export async function mockTransport(opts = {}) {
       touch(s.local.identity.person);
       return { ok: true, message: `已推送 ${n} 个提交到 origin/main`, output: `$ git push origin main\nTo github.com:${s.repo.owner}/${s.repo.name}.git\n   ${out[n - 1].short}^..${b.expectHead.slice(0, 7)}  main -> main（演示）` };
     }, 1500),
-    "/api/task": (b) => runOp("task", "更新任务", () => {
-      const m = s.modules.find((x) => x.id === b.moduleId); const t = m && m.tasks.find((x) => x.id === b.taskId);
-      if (!t) return { ok: false, message: "找不到任务", output: "" };
-      for (const k of ["status", "owner", "agent"]) if (k in b) t[k] = b[k] || null;
-      t.updatedAt = nowIso();
-      s.roadmap.dirty = true;
-      s.plan = { ...(s.plan || {}), dirty: true, files: ["roadmap.json"], pr: s.plan ? s.plan.pr : null };
-      const rc = find("roadmap.json");
-      if (!rc) s.local.changes.unshift({ path: "roadmap.json", origPath: null, x: " ", y: "M", staged: false, unstaged: true, kind: "modified", modules: [] });
-      else if (!rc.unstaged) { rc.unstaged = true; rc.y = "M"; }
-      return { ok: true, message: `已更新 roadmap.json：${m.name} / ${t.title}`, output: `roadmap.json: ${b.moduleId}/${b.taskId} ${JSON.stringify(b)}` };
-    }, 300),
-    "/api/plan/submit": async (b) => {
-      let pr = null, autoMerge = true;
-      const r = await tfOp("提交计划修改", () => {
-        if (!s.plan.dirty) return { ok: false, message: "计划没有未提交的修改" };
-        const n = 60 + Math.floor(Math.random() * 30);
-        autoMerge = new URLSearchParams(location.search).get("automerge") !== "0";
-        pr = { number: n, url: `${GHU}/pull/${n}` };
-        s.plan = { dirty: false, files: [], pr: { ...pr, state: "open", autoMerge } };
-        const title = `计划修改：${b.message || "更新 roadmap.json"}`;
-        if (autoMerge) timers.push(setTimeout(() => { if (s.plan.pr && s.plan.pr.number === n) { s.plan.pr.state = "merged"; L("info", "github", `PR #${n} 已自动合并（build 快速通过）`); snapshot(); } }, 12000));
-        return { ok: true, message: autoMerge ? `已开 PR #${n}，CI 通过后自动合并` : `已开 PR #${n}，但仓库未开启自动合并`, output: `git worktree add .state/worktrees/plan-${n}\ngit commit --trailer "Plan-Change: true" -m "${title}"\ngit push origin ${me()}/plan/demo\ngh pr create → #${n}${autoMerge ? "\nenablePullRequestAutoMerge(squash)" : "\n请仓库管理员开启 Allow auto-merge"}` };
-      }, 900);
-      return { ...r, pr, autoMerge };
-    },
     "/api/task/edit": (b) => editOp("编辑需求", b, (m, tk) => { for (const k of ["title", "description", "type", "priority"]) if (k in b) tk[k] = b[k]; return { ok: true, message: "已更新需求" }; }),
     "/api/task/decline": (b) => editOp("驳回需求", b, (m, tk) => {
       if (!["todo", "doing", "blocked"].includes(tk.status)) return { ok: false, message: "只能驳回待认领或进行中的需求" };
@@ -388,7 +369,7 @@ export async function mockTransport(opts = {}) {
       tk.status = "done"; tk.approvedBy = me(); tk.approvedAt = nowIso(); say(m, tk, "approve", "确认完成"); tk.issue.state = "closed";
       return { ok: true, message: `已确认完成：${tk.title}（关闭议题 #${tk.issue.number}）` };
     }),
-    "/api/task/meta": (b) => tfOp("修改分类/紧急度", () => { const { tk } = tfFind(b); if (!tk) return { ok: false, message: "找不到任务" }; if (b.type) tk.type = b.type; if (b.priority) tk.priority = b.priority; tk.updatedAt = nowIso(); if (tk.source !== "issue") s.plan = { ...s.plan, dirty: true, files: ["roadmap.json"] }; return { ok: true, message: "已更新分类与紧急度" }; }, 300),
+    "/api/task/meta": (b) => tfOp("修改分类/紧急度", () => { const { tk } = tfFind(b); if (!tk) return { ok: false, message: "找不到任务" }; if (b.type) tk.type = b.type; if (b.priority) tk.priority = b.priority; tk.updatedAt = nowIso(); return { ok: true, message: "已更新分类与紧急度" }; }, 300),
     "/api/auth/select": (b) => runOp("auth", "选择 GitHub 账号", () => {
       if (!s.auth.accounts.includes(b.account)) return { ok: false, message: `没有名为 ${b.account} 的账号`, output: "" };
       Object.assign(s.auth, { account: b.account, method: "gcm", canPush: true, checkedAt: nowIso(), checkError: null });

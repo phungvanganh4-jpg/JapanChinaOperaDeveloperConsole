@@ -20,20 +20,20 @@ export function sortTasks(list, get = (x) => x) {
   const tr = (ty) => { const i = TYPE_ORDER.indexOf(ty); return i < 0 ? 99 : i; };
   return [...list].sort((a, b) => { const x = get(a), y = get(b); return prioRank(x.priority) - prioRank(y.priority) || tr(x.type) - tr(y.type) || String(x.title).localeCompare(String(y.title), "zh-CN"); });
 }
-export const isRoadmapOnly = (tk) => !tk.issue && tk.source !== "issue";
 const slotIds = (m, tk) => `data-mod="${esc(m.id)}" data-task="${esc(tk.id)}"`;
 /** Clickable type slot on task rows/cards: the colored icon, or a dashed 「未分类」 placeholder. */
 export const typeSlot = (m, tk) => `<button class="slot type-slot" data-action="tf-pick-type" ${slotIds(m, tk)} title="${esc(tk.type ? t("tf.type." + tk.type) : t("tf.untyped"))}">${tk.type ? typeIcon(tk.type) : `<span class="ttype none">${icon("circle")}</span>`}</button>`;
 /** Clickable priority slot: the P0..P3 pill, or a gray 「P?」. */
 export const prioSlot = (m, tk) => `<button class="slot prio-slot" data-action="tf-pick-prio" ${slotIds(m, tk)} title="${esc(tk.priority ? t("tf.prio." + tk.priority) : t("tf.noPrio"))}">${tk.priority ? prioBadge(tk.priority) : `<span class="prio none">P?</span>`}</button>`;
-/** Set type/priority right away through /api/task/edit (plan edit for roadmap tasks). Row shows a spinner meanwhile. */
+/** Set type/priority right away (POST /api/task/edit → the task's issue, created lazily). Row shows a spinner meanwhile. */
 export function setMeta(m, tk, patch) {
-  const local = isRoadmapOnly(tk);
-  return act("/api/task/edit", { moduleId: m.id, taskId: tk.id, ...patch }, t("tf.op.edit", { task: tk.title }), local ? () => PLAN : null);
+  const done = patch.priority ? t("tf.toast.prioSet", { p: patch.priority }) : t("tf.toast.typeSet", { type: t("tf.type." + patch.type) });
+  return act("/api/task/edit", { moduleId: m.id, taskId: tk.id, ...patch }, t("tf.op.edit", { task: tk.title }), () => done);
 }
-/** Without a token an issue-backed task can't be edited: the picker offers the fix instead of dead items. */
-const tokenFix = () => [{ label: t("tf.guard.pick"), icon: "lock", run: () => { closeTaskPanel(); openAccount(2); } }];
-const writable = (tk) => isRoadmapOnly(tk) || canWrite();
+/** Every edit writes the task's issue, so without a token pickers and menus offer the fix instead of dead items. */
+export const tokenFixItem = () => ({ label: t("tf.guard.pick"), icon: "lock", run: () => { closeTaskPanel(); openAccount(2); } });
+const tokenFix = () => [tokenFixItem()];
+const writable = () => canWrite();
 export const typeItems = (m, tk) => (writable(tk) ? TYPE_ORDER.map((ty) => ({ label: t("tf.type." + ty), iconHtml: typeIcon(ty), checked: ty === tk.type, run: () => ty !== tk.type && setMeta(m, tk, { type: ty }) })) : tokenFix());
 export const prioItems = (m, tk) => (writable(tk) ? PRIOS.map((p) => ({ label: t("tf.prio." + p), iconHtml: prioBadge(p), checked: p === tk.priority, run: () => p !== tk.priority && setMeta(m, tk, { priority: p }) })) : tokenFix());
 export const drawerKey = () => (drawer ? `${drawer.mid}/${drawer.tid}` : null);
@@ -56,7 +56,10 @@ export function flowOf(tk) {
   if (tk.status === "done") return { step: 3, planOnly: false };
   if (tk.status === "review") return { step: 2, planOnly: false };
   if ((tk.status === "doing" || tk.status === "blocked") && tk.claimedBy) return { step: 1, planOnly: false };
-  return { step: 0, planOnly: tk.status === "doing" || tk.status === "blocked" };
+  // 「计划中·未认领」: the plan (roadmap seed) says in progress but nobody claimed it — also after its issue exists,
+  // where status is "todo". Older snapshots without the field fall back to status.
+  const plan = "planStatus" in tk ? tk.planStatus : tk.status;
+  return { step: 0, planOnly: !tk.claimedBy && (plan === "doing" || plan === "blocked") };
 }
 export const flowLabel = (tk) => { const f = flowOf(tk); return f.planOnly ? t("flow.planOnly") : t("flow." + FLOW[f.step]); };
 export function stepper(tk, size = "sm") {
@@ -88,7 +91,7 @@ function actionsBlock(m, tk) {
   const f = flowOf(tk), busy = busyOf(m, tk), ro = !canWrite();
   const ids = `data-mod="${esc(m.id)}" data-task="${esc(tk.id)}"`;
   if (tk.status === "rejected") return `<div class="step-declined">${icon("close")}<div class="grow"><b>${esc(t("tf.declinedState"))}</b>${tk.declineReason ? `<div class="faint">${esc(t("tf.declinedReason", { reason: tk.declineReason }))}</div>` : ""}</div>
-    <button class="btn secondary sm" data-action="tf-restore" data-mod="${esc(m.id)}" data-task="${esc(tk.id)}" ${busy || (!canWrite() && !isRoadmapOnly(tk)) ? "disabled" : ""}>${esc(t("tf.act.restore"))}</button></div>`;
+    <button class="btn secondary sm" data-action="tf-restore" data-mod="${esc(m.id)}" data-task="${esc(tk.id)}" ${busy || !canWrite() ? "disabled" : ""}>${esc(t("tf.act.restore"))}</button></div>`;
   if (f.step === 3) return `<div class="step-done">${icon("pass")}${esc(tk.approvedBy ? t("tf.next.doneBy", { name: pname(tk.approvedBy) }) : t("tf.next.done"))}${tk.approvedAt ? ` <span class="faint" title="${esc(abs(tk.approvedAt))}">${esc(abs(tk.approvedAt))}</span>` : ""}</div>`;
   if (f.step < 2 && tk.claimedBy && tk.claimedBy !== meKey()) return `<div class="step-other">${avatar(tk.claimedBy, "lg")}<div><b>${esc(t("tf.next.claimedByOther", { name: pname(tk.claimedBy) }))}</b><div class="faint">${esc(t("tf.next.otherGuide"))}</div></div></div>`;
   return `<div class="step-acts">${stepActions(tk).map((a) => a.small
@@ -178,7 +181,6 @@ app.on("rerender", () => { if (drawer) renderDrawer(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.defaultPrevented && drawer && !document.querySelector("#overlay-root > *")) closeTaskPanel(); });
 
 // ---------- actions ----------
-const PLAN = "plan"; // okToast marker: a local plan edit (roadmap.json), not yet on GitHub
 async function act(path, body, title, okToast) {
   const key = `${body.moduleId}/${body.taskId}`;
   if (inflight.has(key)) return null;
@@ -186,7 +188,7 @@ async function act(path, body, title, okToast) {
   try {
     const r = await runOp("task", path, body, title, okToast ? { quiet: true } : {});
     if (r && r.ok) {
-      if (okToast) setTimeout(() => { const x = okToast(r); if (x === PLAN) toast("ok", r.message || t("common.done"), t("tf.toast.planNext")); else toast("ok", x); }, 350);
+      if (okToast) setTimeout(() => toast("ok", okToast(r)), 350);
       if (drawer) loadComments();
     }
     return r;
@@ -236,8 +238,8 @@ async function copyBrief(m, tk, which = "text") {
 
 /** 编辑需求 / 驳回需求 / 删除需求 menu items (drawer 更多 and the task context menu). */
 export function moreItems(m, tk) {
-    const local = isRoadmapOnly(tk), can = local || canWrite();
-    const planToast = local ? () => PLAN : null;
+    if (!canWrite()) return [tokenFixItem()];
+    const can = true;
     const declinable = ["todo", "doing", "blocked"].includes(tk.status);
     return [
       { label: t("tf.act.edit"), icon: "tag", disabled: !can, run: () => dialog(t("tf.dlg.edit"), m.name, field(t("tf.dlg.title"), `<input class="input" name="title" maxlength="120" value="${esc(tk.title)}">`)
@@ -246,14 +248,14 @@ export function moreItems(m, tk) {
         const body = { moduleId: m.id, taskId: tk.id }, title = dlg.querySelector('[name="title"]').value.trim(), desc = dlg.querySelector('[name="desc"]').value.trim(), type = dlg.querySelector('[name="type"]').value;
         if (title && title !== tk.title) body.title = title; if (desc !== (tk.description || "")) body.description = desc;
         if (type !== tk.type) body.type = type; if (p && p !== tk.priority) body.priority = p;
-        return Object.keys(body).length > 2 ? act("/api/task/edit", body, t("tf.op.edit", { task: tk.title }), planToast) : null;
+        return Object.keys(body).length > 2 ? act("/api/task/edit", body, t("tf.op.edit", { task: tk.title }), () => t("tf.toast.edited")) : null;
       }, { prio: tk.priority, validate: (dlg) => dlg.querySelector('[name="title"]').value.trim().length > 0 }) },
       { label: t("tf.act.decline"), icon: "close", disabled: !can || !declinable, run: () => dialog(t("tf.dlg.decline"), tk.title, field(t("tf.dlg.reason"), `<textarea class="textarea" name="reason" rows="3" placeholder="${esc(t("tf.dlg.declinePh"))}"></textarea>`), t("tf.act.decline"),
-        (dlg) => act("/api/task/decline", { moduleId: m.id, taskId: tk.id, reason: dlg.querySelector('[name="reason"]').value.trim() }, t("tf.op.decline", { task: tk.title }), planToast),
+        (dlg) => act("/api/task/decline", { moduleId: m.id, taskId: tk.id, reason: dlg.querySelector('[name="reason"]').value.trim() }, t("tf.op.decline", { task: tk.title }), () => t("tf.toast.declined")),
         { danger: true, validate: (dlg) => dlg.querySelector('[name="reason"]').value.trim().length > 0 }) },
       { sep: true },
       { label: t("tf.act.delete"), icon: "trash", disabled: !can, run: () => dialog(t("tf.dlg.delete"), "", `<div class="note danger-note">${th("tf.dlg.deleteBody", { task: `<b>${esc(tk.title)}</b>`, module: esc(m.name) })}</div>`, t("tf.act.delete"),
-        () => act("/api/task/delete", { moduleId: m.id, taskId: tk.id }, t("tf.op.delete", { task: tk.title }), planToast).then((r) => { if (r && r.ok) setTimeout(closeTaskPanel, 0); return r; }), { danger: true }) },
+        () => act("/api/task/delete", { moduleId: m.id, taskId: tk.id }, t("tf.op.delete", { task: tk.title }), () => t("tf.toast.deleted")).then((r) => { if (r && r.ok) setTimeout(closeTaskPanel, 0); return r; }), { danger: true }) },
     ];
 }
 
@@ -273,7 +275,7 @@ registerActions({
   "tf-close": () => closeTaskPanel(),
   "tf-open-account": (el, ev) => { if (ev) ev.preventDefault(); closeTaskPanel(); openAccount(2); },
   "tf-claim": (el) => { const { m, tk } = pick(el); return act("/api/task/claim", { moduleId: m.id, taskId: tk.id }, t("tf.op.claim", { task: tk.title }), () => { const x = find(m.id, tk.id).tk || tk; return t("tf.toast.claimed", { task: x.title, issue: x.issue ? `Issue #${x.issue.number}` : "Issue" }); }); },
-  "tf-restore": (el) => { const { m, tk } = pick(el); return act("/api/task/restore", { moduleId: m.id, taskId: tk.id }, t("tf.op.restore", { task: tk.title }), isRoadmapOnly(tk) ? () => PLAN : null); },
+  "tf-restore": (el) => { const { m, tk } = pick(el); return act("/api/task/restore", { moduleId: m.id, taskId: tk.id }, t("tf.op.restore", { task: tk.title }), () => t("tf.toast.restored")); },
   "tf-unclaim": (el) => { const { m, tk } = pick(el); return act("/api/task/unclaim", { moduleId: m.id, taskId: tk.id }, t("tf.op.unclaim", { task: tk.title })); },
   "tf-brief": (el) => { const { m, tk } = pick(el); return copyBrief(m, tk, "text"); },
   "tf-rules": (el) => { const { m, tk } = pick(el); return copyBrief(m, tk, "rules"); },
@@ -306,7 +308,7 @@ registerActions({
     dialog(t("tf.dlg.approve"), "", `<div class="note">${th("tf.dlg.approveBody", { name: `<b>${esc(who)}</b>`, task: `<b>${esc(tk.title)}</b>`, issue: tk.issue ? "#" + tk.issue.number : "—" })}</div>`,
       t("tf.dlg.approveOk", { name: who }), () => act("/api/task/approve", { moduleId: m.id, taskId: tk.id }, t("tf.op.approve", { task: tk.title })));
   },
-  "tf-more": (el) => { const { m, tk } = pick(el); const r = el.getBoundingClientRect(); openMenu(r.left, r.bottom + 4, moreItems(m, tk).map((it) => (it.sep ? it : { ...it, label: it.label + "…", danger: it.label === t("tf.act.delete") }))); },
+  "tf-more": (el) => { const { m, tk } = pick(el); const r = el.getBoundingClientRect(); openMenu(r.left, r.bottom + 4, moreItems(m, tk).map((it) => (it.sep || !canWrite() ? it : { ...it, label: it.label + "…", danger: it.label === t("tf.act.delete") }))); },
   "tf-new": (el) => {
     // preset: the clicked module, else the open drawer's module, else the focused tree row's, else the open module tab
     const focused = document.activeElement && document.activeElement.closest && document.activeElement.closest(".mod-tree [data-tk]");

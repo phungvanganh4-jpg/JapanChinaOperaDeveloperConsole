@@ -50,12 +50,6 @@ class GitHubAPI:
     def post(self, path, body):
         return self._request("POST", path, body)
 
-    def graphql(self, query, variables):
-        result = self.post("/graphql", dict(query=query, variables=variables))
-        if result.get("errors"):
-            raise APIError(result["errors"][0]["message"])
-        return result["data"]
-
     def patch(self, path, body):
         return self._request("PATCH", path, body)
 
@@ -154,6 +148,3 @@ class GitHubAPI:
 
     def comments(self, number):
         return self.pages(f"issues/{number}/comments")
-
-    def create_pr(self, title, head, base, body):
-        return self.post(self.repo + "/pulls", dict(title=title, head=head, base=base, body=body))

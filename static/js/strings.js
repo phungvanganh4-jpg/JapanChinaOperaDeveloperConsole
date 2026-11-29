@@ -29,10 +29,8 @@ export const S = {
   "common.cancel": "取消", // dialog cancel button | 4
   "common.save": "保存", // dialog save button | 4
   "common.refresh": "刷新", // refresh button tooltip | 4
-  "common.none": "无", // "none" option in selects | 3
   "common.loading": "加载中…", // loading placeholder | 8
   "common.loadFailed": "加载失败：{error}", // load error line | 40
-  "common.openOnGithub": "在 GitHub 打开", // link to GitHub | 12
   "common.human": "人类", // person kind | 4
   "common.agent": "Agent", // person kind | 6
   "common.status.planned": "计划中", // module status badge | 4
@@ -165,8 +163,6 @@ export const S = {
   "panel.prob.roadmapLocal": "任务清单来自本地，非 GitHub", // problem | 30
   "panel.prob.roadmapDraft": "任务清单来自默认草稿", // problem | 20
   "panel.prob.roadmapHint": "提交并推送 {file} 以同步到 GitHub", // problem hint | 50
-  "panel.prob.roadmapDirty": "{file} 有未提交的更改", // problem | 30
-  "panel.prob.roadmapDirtyHint": "需提交并推送以同步任务状态", // problem hint | 40
 
   // ---------- explorer (modules view) ----------
   "explorer.title": "模块", // side bar title and activity tooltip | 6
@@ -210,7 +206,6 @@ export const S = {
   "dashboard.sync.roadmap.remote": "来自 GitHub", // roadmap source value | 9
   "dashboard.sync.roadmap.local": "本地工作区", // roadmap source value | 8
   "dashboard.sync.roadmap.draft": "默认草稿", // roadmap source value | 8
-  "dashboard.sync.roadmapDirty": "roadmap.json 有未提交更改", // tooltip on dirty dot | 20
   "dashboard.sync.fetch": "立即获取", // sync card button | 5
   "dashboard.modules.title": "模块进度", // section heading | 6
   "dashboard.group.progress": "{done}/{total} 任务 · {pct}%", // group header progress text | 14
@@ -351,12 +346,6 @@ export const S = {
   "module.missing": "未找到模块 {id}，可能已移除", // module tab when the module no longer exists | 30
   "module.tasks": "任务", // kanban heading | 4
   "module.task.unclaimed": "无人认领", // task card when no owner/agent | 6
-  "module.task.status": "状态", // task editor field label | 4
-  "module.task.owner": "负责人", // task editor field label | 4
-  "module.task.agent": "Agent", // task editor field label | 5
-  "module.task.note": "将写入 {file}，需提交并推送。", // task editor note | 40
-  "module.task.issueNote": "来自 GitHub Issue #{n}，状态需在 GitHub 修改。", // task editor note for issue tasks | 51
-  "module.task.op": "更新任务：{module} / {task}", // op title | 40
   "module.commits": "{n} 次提交", // contributor commit count | 6
   "module.noContributors": "暂无提交", // empty contributors | 10
   "module.noBranches": "暂无活跃分支", // empty branches | 10
@@ -719,23 +708,6 @@ export const S = {
   "graph.side.hint": "按分支查看工程、PR 与任务状态。", // side bar text of the graph view | 36
   "graph.side.open": "打开工程视图", // side bar button | 6
   // ---------- plan changes (v7) ----------
-  "plan.dirty": "计划有未提交更改（{files}）", // banner title in SCM view and module tab | 14
-  "plan.dirtyHint": "将开独立分支提 PR，CI 通过后自动合并", // banner hint | 48
-  "plan.submit": "提交计划修改", // banner / dialog button | 6
-  "plan.pr": "计划 PR #{n}", // link to the plan PR | 7
-  "plan.prState.open": "待合并", // plan PR state | 3
-  "plan.prState.merged": "已合并", // plan PR state | 3
-  "plan.prState.closed": "已关闭", // plan PR state | 3
-  "plan.autoMerge": "已开启自动合并", // plan PR note | 7
-  "plan.noAutoMerge": "未开启自动合并，请管理员启用 Allow auto-merge", // plan PR hint | 34
-  "plan.sb": "计划 PR #{n} 待合并", // status bar item while the plan PR is open | 11
-  "plan.sbTipAuto": "计划 PR #{n}：CI 通过后自动合并", // status bar tooltip | 20
-  "plan.sbTipManual": "计划 PR #{n}：需手动合并（未开启自动合并）", // status bar tooltip | 27
-  "plan.dlgTitle": "提交计划修改", // dialog title | 6
-  "plan.dlgMessage": "说明", // dialog field label | 4
-  "plan.dlgPlaceholder": "可选：如「调整风车任务紧急度」", // dialog placeholder | 18
-  "plan.dlgNote": "从 main 新建分支仅提交计划文件（附 {trailer}），开 PR 并自动合并", // dialog note | 53
-  "plan.op": "提交计划修改", // op title | 6
 
   // ---------- gameplay mechanics (mechanics-view.js) ----------
   "mechanics.title": "玩法机制", // gameplay mechanics view (title) | 4
@@ -942,7 +914,6 @@ export const S = {
   "tf.dlg.declinePh": "必填：不做的原因", // dialog placeholder | 12
   "tf.dlg.delete": "删除需求？", // dialog title | 5
   "tf.dlg.deleteBody": "从「{module}」计划中删除 {task}，关联议题将以「不计划」关闭。", // dialog body | 40
-  "tf.toast.planEdited": "已修改计划，点「提交计划修改」同步", // toast after a local plan edit | 22
   "tf.op.edit": "编辑需求：{task}", // op title | 30
   "tf.op.decline": "驳回需求：{task}", // op title | 30
   "tf.op.delete": "删除需求：{task}", // op title | 30
@@ -1016,5 +987,10 @@ export const S = {
   "tf.my.pick": "挑一个", // button: open the most urgent unclaimed task | 3
   "tf.my.noneOpen": "没有待认领的任务", // toast when 挑一个 finds nothing | 8
   "tf.dlg.pickModule": "选择模块", // new-task dialog: placeholder when no module is in context | 4
-  "tf.toast.planNext": "点「提交计划修改」同步到 GitHub", // toast detail after a local plan edit | 16
+  "tf.toast.prioSet": "已设为 {p}", // toast after setting a priority | 6
+  "tf.toast.typeSet": "已设为「{type}」", // toast after setting a type | 9
+  "tf.toast.edited": "已更新需求", // toast after 编辑需求 | 5
+  "tf.toast.declined": "已驳回需求", // toast after 驳回需求 | 5
+  "tf.toast.restored": "已恢复需求", // toast after 恢复需求 | 5
+  "tf.toast.deleted": "已删除需求", // toast after 删除需求 | 5
 };

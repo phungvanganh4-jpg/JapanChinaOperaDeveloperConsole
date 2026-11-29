@@ -20,7 +20,6 @@ import time
 import traceback
 import uuid
 import warnings
-from contextlib import contextmanager, nullcontext
 from pathlib import Path
 
 from ghapi import API, APIError, GitHubAPI
@@ -32,6 +31,7 @@ TASK_STATUSES = ("todo", "doing", "review", "done", "blocked", "rejected")
 REQUIREMENT_ACTIONS = ("edit", "decline", "restore", "delete")
 TASK_META = {"type": ("feature", "bug", "optimize", "texture", "model", "copy", "audio", "balance", "gameplay", "infra"),
              "priority": ("P0", "P1", "P2", "P3")}
+TASK_MARK = re.compile(r"<!-- devconsole:task [^\r\n]*? -->")
 PR_MARK = re.compile(r"<!-- devconsole:pr=(\d+) -->")
 APPROVAL = re.compile(r"<!-- devconsole:approved by=([\w-]+) at=([0-9T:.+Z-]+) -->")
 KIND = re.compile(r"<!-- devconsole:(comment|claim|submit|reject|approve) -->\s*$")
@@ -80,22 +80,15 @@ SYNC_TEXT = {
     "error": "同步出错",
 }
 
-@contextmanager
-def staged_write(path: Path, text: str):
+def atomic_write(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=path.parent)
     try:
         with os.fdopen(fd, "wb") as f:
             f.write(text.encode("utf-8"))
-        yield
         os.replace(tmp, path)
     finally:
         Path(tmp).unlink(missing_ok=True)
-
-
-def atomic_write(path: Path, text: str) -> None:
-    with staged_write(path, text):
-        pass
 
 
 def local_settings(base: Path) -> dict:
@@ -148,39 +141,6 @@ def validate_roadmap(data) -> None:
             for key in ("owner", "agent", "title", "status"):
                 if row.get(key) is not None and not isinstance(row[key], str):
                     raise ValueError(f"{key} 必须是字符串或 null")
-
-
-def dump_roadmap(data: dict) -> str:
-    """Stable JSON layout: one task per line, so concurrent edits merge cleanly."""
-    j = lambda v: json.dumps(v, ensure_ascii=False)
-    lines = ["{"]
-    keys = list(data)
-    for i, k in enumerate(keys):
-        tail = "," if i < len(keys) - 1 else ""
-        v = data[k]
-        if k == "groups" and isinstance(v, list):
-            lines.append('  "groups": [')
-            lines += [f"    {j(g)}{',' if n < len(v) - 1 else ''}" for n, g in enumerate(v)]
-            lines.append("  ]" + tail)
-        elif k == "modules" and isinstance(v, list):
-            lines.append('  "modules": [')
-            for n, m in enumerate(v):
-                lines.append("    {")
-                mk = list(m)
-                for t, kk in enumerate(mk):
-                    c = "," if t < len(mk) - 1 else ""
-                    if kk == "tasks":
-                        lines.append('      "tasks": [')
-                        lines += [f"        {j(task)}{',' if u < len(m[kk]) - 1 else ''}" for u, task in enumerate(m[kk])]
-                        lines.append("      ]" + c)
-                    else:
-                        lines.append(f"      {j(kk)}: {j(m[kk])}{c}")
-                lines.append("    }" + ("," if n < len(v) - 1 else ""))
-            lines.append("  ]" + tail)
-        else:
-            lines.append(f"  {j(k)}: {j(v)}{tail}")
-    lines.append("}")
-    return "\n".join(lines) + "\n"
 
 
 class Subscriber:
@@ -244,7 +204,6 @@ class Engine:
         self._compose_error = None
         self._identity = ({}, 0.0)
         self._roadmap_cache = (None, None)
-        self._plan_cache = (None, {})
         self._attr_cache = (None, {})
         self._graph_cache = (None, {})
         self._api_version = 0
@@ -252,7 +211,6 @@ class Engine:
         self.state_dir = base / ".state" / hashlib.md5(str(self.repo).lower().encode()).hexdigest()[:10]
         self.state_dir.mkdir(parents=True, exist_ok=True)
         self.comment_facts = {}
-        self.issue_task_labels = set()
         self.events = self._load_events()
 
         url = self.git.run(["remote", "get-url", self.remote]).out.strip()
@@ -408,8 +366,6 @@ class Engine:
                 if (pulls, issues) != (self.api_data["pulls"], self.api_data["issues"]):
                     self._api_version += 1
                 self.api_data.update(pulls=pulls, issues=issues)
-                self.issue_task_labels = {label["name"] for i in issues for label in i.get("labels", [])
-                                          if label["name"].startswith("task:")}
                 self._ci_cache = {sha: self._ci_cache[sha] for sha in ci if sha in self._ci_cache}
             if error and self.api_data["error"] != error:
                 self.log("error", "github", error)
@@ -826,7 +782,6 @@ class Engine:
         branch_by_name = {b["name"]: b for b in branches}
         pulls_by_issue, pulls_by_number, pulls_by_task = {}, {}, {}
         deleted_tasks = set()
-        plan_pr = None
         repo_slug = re.escape(f"{self.owner}/{self.name}")
         references = re.compile(rf"(?<![\w/])(?:{repo_slug}#|https://github\.com/{repo_slug}/issues/|#)(\d+)\b", re.I)
         for p in self.api_data["pulls"]:
@@ -848,10 +803,6 @@ class Engine:
                 previous = pulls_by_task.get(key)
                 if not previous or (state == "open", p["number"]) > (previous["state"] == "open", previous["number"]):
                     pulls_by_task[key] = {k: pulls[-1][k] for k in ("number", "url", "state")}
-            if (re.fullmatch(r"[^/]+/plan/.+", head) and self.token_info["login"]
-                    and (p.get("user") or {}).get("login", "").lower() == self.token_info["login"].lower()
-                    and (plan_pr is None or p["number"] > plan_pr["number"])):
-                plan_pr = dict(number=p["number"], url=p["html_url"], state=state, autoMerge=bool(p.get("auto_merge")))
             for number in references.findall(p.get("body") or ""):
                 pulls_by_issue.setdefault(int(number), pulls[-1])
         for i in self.api_data["issues"]:
@@ -876,20 +827,20 @@ class Engine:
             pr_num = fact.get("pr") or (int(saved_pr[1]) if saved_pr else None)
             linked = pulls_by_number.get(pr_num) or pulls_by_issue.get(number)
             pr = {k: linked[k] for k in ("number", "url", "state")} if linked else None
-            fields = dict(status=issue_status(i, labels, approved), owner=owner, agent=agent,
+            fields = dict(title=i["title"], claimed=bool(assignees), status=issue_status(i, labels, approved), owner=owner, agent=agent,
                           claimedBy=owner, issue=dict(number=number, url=i["html_url"], state=i["state"],
                                                       comments=i.get("comments", 0)), pr=pr,
                           approvedBy=people.by_login(approval[1]) if approved else None,
                           approvedAt=approval[2] if approved else None,
                           number=number, url=i["html_url"], updatedAt=iso_utc(i["updated_at"])[0],
-                          description=PR_MARK.sub("", APPROVAL.sub("", i.get("body") or "")).strip())
+                          description=TASK_MARK.sub("", PR_MARK.sub("", APPROVAL.sub("", i.get("body") or ""))).strip())
             for key, allowed in TASK_META.items():
                 fields[key] = next((v for v in allowed if f"{key}:{v}" in labels), None)
             for key in matches:
                 overlays[key] = fields
             if not matches:
                 for m in mods:
-                    issue_tasks[m].append(dict(fields, id=f"#{number}", title=i["title"], source="issue"))
+                    issue_tasks[m].append(dict(fields, id=f"#{number}", planStatus=None, source="issue"))
 
         # modules
         modules, group_acc = [], collections.defaultdict(lambda: [0, 0, []])
@@ -901,7 +852,7 @@ class Engine:
                     continue
                 st = t.get("status", "todo")
                 tasks.append({"type": t.get("type"), "priority": t.get("priority"), "description": t.get("description", ""),
-                              "issue": None, "claimedBy": None, "pr": None, "approvedBy": None, "approvedAt": None,
+                              "issue": None, "planStatus": st, "claimed": False, "claimedBy": None, "pr": None, "approvedBy": None, "approvedAt": None,
                               "id": str(t.get("id", "")), "title": t.get("title", ""),
                               "status": st if st in TASK_STATUSES else "todo",
                               "owner": people.label(t.get("owner"), "human"),
@@ -1019,9 +970,8 @@ class Engine:
         sync = {**self.sync, "localTrackingHead": rm["trackingHead"], "statusText": SYNC_TEXT[self.sync["status"]],
                 "api": {"mode": "token" if self.api else "none", "ok": self.api_data["ok"],
                         "error": self.api_data["error"], "rateLimit": self.api.rate_limit if self.api else None}}
-        files = list(self.plan_changes(loc["head"]))
         return {
-            "auth": self.auth(), "plan": dict(files=files, dirty=bool(files), pr=plan_pr),
+            "auth": self.auth(),
             "repo": {"path": str(self.repo), "owner": self.owner, "name": self.name,
                      "url": f"https://github.com/{self.owner}/{self.name}" if self.owner else "",
                      "defaultBranch": self.default_branch},
@@ -1046,104 +996,6 @@ class Engine:
         }
 
     # ------------------------------------------------------------------ operations
-    def plan_changes(self, sha):
-        paths = [self.repo / name for name in ("roadmap.json", ".devconsole.json")]
-        stamps = tuple(path.stat().st_mtime_ns if path.is_file() else None for path in paths)
-        cached, changes = self._plan_cache
-        if (sha, stamps) != cached:
-            changes = {}
-            names = [path.name for path in paths]
-            tracked = ["diff", "--no-renames", "--name-only", sha] if sha else ["ls-files", "--cached"]
-            dirty = set()
-            for args in (tracked, ["ls-files", "--others"]):
-                result = self.git.run([*args, "--", *names])
-                if not result.ok:
-                    raise ValueError(result.err)
-                dirty.update(result.out.splitlines())
-            for path, stamp in zip(paths, stamps):
-                if path.name not in dirty:
-                    continue
-                blob = self.git.run(["show", f"{sha}:{path.name}"], binary=True) if sha else None
-                old = blob.out if blob and blob.ok else None
-                new = path.read_bytes() if stamp is not None else None
-                changes[path.name] = old, new
-            self._plan_cache = (sha, stamps), changes
-        return changes
-
-    def submit_plan(self, message):
-        extra = {}
-        def checked(*args):
-            result = self.git.run(list(args))
-            if not result.ok:
-                raise ValueError(result.text)
-            return result.out.strip()
-
-        def entries(raw):
-            rows = {}
-            for module in json.loads(raw or b"{}").get("modules", []):
-                mid = module["id"]
-                rows["模块 " + mid] = {k: v for k, v in module.items() if k != "tasks"}
-                for task in module.get("tasks", []):
-                    rows[f"任务 {mid}/{task['id']}"] = task
-            return rows
-
-        def go():
-            sha = checked("rev-parse", "--verify", "HEAD")
-            changes = self.plan_changes(sha)
-            if not changes:
-                return False, "计划没有改动", ""
-            old, new = map(entries, changes.get("roadmap.json", (None, None)))
-            lines = []
-            for label, keys in (("新增", new.keys() - old), ("移除", old.keys() - new),
-                                ("修改", {k for k in old.keys() & new if old[k] != new[k]})):
-                if keys:
-                    items = sorted(keys)
-                    lines.append(label + "：" + "、".join(items[:8]) + (f" 等 {len(items)} 项" if len(items) > 8 else ""))
-            if ".devconsole.json" in changes:
-                lines.append("更新 .devconsole.json")
-            summary = "\n".join(lines) or "、".join(changes)
-            title = "计划修改：" + (message.strip() or summary.splitlines()[0])
-            actor = self.token_info["login"] or self.api.get("/user")["login"]
-            branch = f"{actor}/plan/{time.strftime('%Y%m%d-%H%M')}"
-            tracking = f"refs/remotes/{self.remote}/{self.default_branch}"
-            checked("fetch", self.remote, f"+refs/heads/{self.default_branch}:{tracking}")
-            with tempfile.TemporaryDirectory() as directory:
-                tmp = str(Path(directory) / "work")
-                patch = str(Path(directory) / "plan.patch")
-                checked("worktree", "add", "--detach", tmp, tracking)
-                try:
-                    conflicts = []
-                    for name, (old, _) in changes.items():
-                        args = ["diff", "--binary", "--full-index", "--no-ext-diff", "--no-textconv",
-                                "--src-prefix=a/", "--dst-prefix=b/", f"--output={patch}"]
-                        if old is None:
-                            result = self.git.run([*args, "--no-index", "--", "/dev/null", name])
-                            if result.code != 1:
-                                raise ValueError(result.err or f"无法生成 {name} 补丁")
-                        else:
-                            checked(*args, sha, "--", name)
-                        if not self.git.run(["-C", tmp, "apply", "--3way", patch]).ok:
-                            conflicts.append(name)
-                    if conflicts:
-                        extra["conflicts"] = conflicts
-                        return False, "计划修改与 GitHub 上的最新版本冲突，请先拉取（同步）后再提交", "、".join(conflicts)
-                    checked("-C", tmp, "switch", "-c", branch)
-                    checked("-C", tmp, "commit", "-m", title, "--trailer", "Plan-Change: true")
-                    checked("push", "--no-verify", self.remote, branch)
-                    pr = self.api.create_pr(title, branch, self.default_branch, summary)
-                    extra.update(pr=dict(number=pr["number"], url=pr["html_url"]), autoMerge=True)
-                    try:
-                        self.api.graphql("""mutation($id: ID!) { enablePullRequestAutoMerge(input: {
-                            pullRequestId: $id, mergeMethod: SQUASH }) { clientMutationId } }""", {"id": pr["node_id"]})
-                    except APIError:
-                        extra["autoMerge"] = False
-                    return True, "已启用自动合并" if extra["autoMerge"] else "请仓库管理员开启 Allow auto-merge", ""
-                finally:
-                    self.api_wake.set()
-                    checked("worktree", "remove", "--force", tmp)
-                    checked("worktree", "prune")
-        return self.run_op("plan", "提交计划", go) | extra
-
     def run_op(self, kind: str, title: str, fn) -> dict:
         op_id = uuid.uuid4().hex[:8]
         self.broadcast("op", json.dumps({"id": op_id, "kind": kind, "status": "running", "title": title,
@@ -1552,6 +1404,13 @@ class Engine:
                     comments.append(f"{row['user']['login']}：{message[:300]}" + ("…" if len(message) > 300 else ""))
         return build_brief(module, task, login, issue, comments, (self.repo / "AGENTS.md").is_file())
 
+    def create_task_issue(self, mid, task):
+        key = f"{mid}/{task['id']}"
+        labels = [f"module:{mid}", f"task:{key}"]
+        labels.extend(f"{k}:{task[k]}" for k in TASK_META if task.get(k))
+        body = f"{task['description'] or ''}\n\n<!-- devconsole:task {key} -->".strip()
+        return self.api.create_issue(task["title"], body, labels)
+
     def workflow(self, action, body):
         api = self.api
         mid = body.get("moduleId")
@@ -1572,10 +1431,8 @@ class Engine:
             return
         _, task = self.task_context(body)
         tid = task["id"]
-        issue = None
-        if api:
-            issue = (api.get(f"{api.repo}/issues/{task['number']}") if task["number"]
-                     else api.find_issue(mid, tid))
+        issue = (api.get(f"{api.repo}/issues/{task['number']}") if task["number"]
+                 else api.find_issue(mid, tid))
         labels = [l["name"] for l in issue["labels"]] if issue else []
         status = task["status"]
         if issue:
@@ -1588,26 +1445,22 @@ class Engine:
                    "restore": ("rejected",), "delete": tuple(s for s in TASK_STATUSES if s != "review")}
         if action in allowed and status not in allowed[action]:
             raise ValueError("当前状态不允许此操作")
-        if action in REQUIREMENT_ACTIONS:
+        if action in (*REQUIREMENT_ACTIONS, "meta"):
             updates = dict(meta)
             if action == "edit":
                 for key in ("title", "description"):
                     if key in body:
                         updates[key] = text_field(key, key == "title")
             elif action == "decline":
-                updates = dict(status="rejected", declineReason=text_field("reason", True))
-            elif action == "restore":
-                updates = dict(status="todo", declineReason=None)
-            plan = (self.roadmap_task_edit(mid, tid, None if action == "delete" else updates)
-                    if task["source"] == "roadmap" else nullcontext())
-            with plan:
-                if issue:
-                    with self.api_poll_lock:
-                        updated = self.update_requirement_issue(action, issue, updates, labels)
-                        with self.state_lock:
-                            issues = self.api_data["issues"]
-                            self.api_data["issues"] = [updated] + [i for i in issues if i["number"] != updated["number"]]
-                            self._api_version += 1
+                updates["declineReason"] = text_field("reason", True)
+            with self.api_poll_lock:
+                if not issue:
+                    issue = self.create_task_issue(mid, task)
+                updated = self.update_requirement_issue(action, issue, updates)
+                with self.state_lock:
+                    issues = self.api_data["issues"]
+                    self.api_data["issues"] = [updated] + [i for i in issues if i["number"] != updated["number"]]
+                    self._api_version += 1
             return
         actor = self.task_actor()
         assignees = [a["login"] for a in (issue or {}).get("assignees", [])]
@@ -1638,20 +1491,11 @@ class Engine:
                 message += f" https://github.com/{self.owner}/{self.name}/pull/{pr}"
             message += "\n" + text_field("note")
         if not issue:
-            if action == "meta":
-                with self.roadmap_task_edit(mid, tid, meta):
-                    pass
-            plan = task | (meta if action == "meta" else {})
-            labels = [f"module:{mid}", f"task:{mid}/{tid}"]
-            labels.extend(f"{k}:{plan[k]}" for k in TASK_META if plan.get(k))
-            issue = api.create_issue(task["title"], task["description"], labels)
-            if action == "meta":
-                return
+            issue = self.create_task_issue(mid, task)
+            labels = [l["name"] for l in issue["labels"]]
         number = issue["number"]
         updates = {}
-        if action == "meta":
-            updates = meta
-        elif action in ("claim", "unclaim", "reject", "submit"):
+        if action in ("claim", "unclaim", "reject", "submit"):
             updates["status"] = {"claim": "doing", "unclaim": None, "reject": "doing", "submit": "review"}[action]
         # Change assignees, status and labels together, so a rejected PATCH cannot half-transition a task.
         changes = {}
@@ -1678,14 +1522,15 @@ class Engine:
             with self.state_lock:
                 self.comment_facts.pop(number, None)
 
-    def update_requirement_issue(self, action, issue, updates, labels):
+    def update_requirement_issue(self, action, issue, updates):
+        labels = [l["name"] for l in issue["labels"]]
         api, number = self.api, issue["number"]
         changes, new_labels = {}, []
-        if action == "edit":
+        if action in ("edit", "meta"):
             if "title" in updates:
                 changes["title"] = updates["title"]
             if "description" in updates:
-                markers = [m[0] for pattern in (PR_MARK, APPROVAL) for m in pattern.finditer(issue.get("body") or "")]
+                markers = [m[0] for pattern in (TASK_MARK, PR_MARK, APPROVAL) for m in pattern.finditer(issue.get("body") or "")]
                 changes["body"] = "\n\n".join(filter(None, [updates["description"], *markers]))
             new_labels = [f"{k}:{updates[k]}" for k in TASK_META if updates.get(k)]
             changed_keys = TASK_META.keys() & updates.keys()
@@ -1718,44 +1563,6 @@ class Engine:
                 return False, str(exc), ""
             finally:
                 self.api_wake.set()
-        return self.run_op("task", "更新任务", go)
-
-    @contextmanager
-    def roadmap_task_edit(self, mid, tid, updates):
-        with self.state_lock:
-            roadmap = self.load_roadmap()
-            path = self.repo / roadmap["path"]
-            data = json.loads(path.read_text("utf-8")) if path.exists() else json.loads(json.dumps(roadmap["data"]))
-            mod = next((m for m in data["modules"] if m["id"] == mid), None)
-            if not mod:
-                raise ValueError(f"找不到模块 {mid}")
-            task = next((t for t in mod.get("tasks", []) if str(t.get("id")) == str(tid)), None)
-            if not task:
-                raise ValueError(f"找不到任务 {mid}/{tid}（Issue 任务请在 GitHub 上修改）")
-            if updates is None:
-                mod["tasks"].remove(task)
-            else:
-                for field, value in updates.items():
-                    if value:
-                        task[field] = value
-                    else:
-                        task.pop(field, None)
-            text = dump_roadmap(data)
-        with staged_write(path, text):
-            yield f"{mod.get('name', mid)} / {task.get('title', tid)}"
-
-    def op_task(self, body: dict) -> dict:
-        def go():
-            if "status" in body and body["status"] not in TASK_STATUSES:
-                return False, f"未知状态 {body['status']}", ""
-            with self.op_lock:
-                updates = {k: body[k] for k in ("status", "owner", "agent") if k in body}
-                try:
-                    with self.roadmap_task_edit(body.get("moduleId"), body.get("taskId"), updates) as title:
-                        pass
-                except ValueError as exc:
-                    return False, str(exc), ""
-            return True, f"已更新 {title}（提交并推送 roadmap.json 后队友可见）", ""
         return self.run_op("task", "更新任务", go)
 
     # ------------------------------------------------------------------ read-only views

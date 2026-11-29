@@ -408,12 +408,6 @@
 .run-row:hover { background: var(--bg-hover); }
 
 /* ---------- plan changes (v7) + project graph host ---------- */
-.plan-banner { align-items: flex-start; }
-.scm-box .plan-banner { flex-direction: column; gap: 6px; font-size: 12px; }
-.scm-box .plan-banner .btn { align-self: stretch; }
-.modview > .plan-banner { margin-bottom: 2px; }
-.plan-pr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; }
-.plan-hint { color: #e5c07b; }
 .graph-host { position: absolute; inset: 0; }
 
 /* mechanics host + source viewer */

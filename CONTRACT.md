@@ -332,15 +332,9 @@ interface AgentWork { agent: string; modules: string[]; tasks: string[]; branche
 
 ## Task workflow (v4): discuss / claim / submit / reject / approve, categories, priority
 
-**Why the state lives in GitHub Issues.** `main` is PR-only, so live workflow state cannot sit in `roadmap.json`; every click would need a PR.
-- `roadmap.json` is **the plan**: modules, tasks, their `type`/`priority`, and the final `done`, written in the PR that delivers the task.
-- **Live state is a GitHub Issue per task.** It is created lazily on the first workflow action and carries these labels:
-  - `task:<moduleId>/<taskId>`
-  - `module:<moduleId>`
-  - `type:<type>`
-  - `priority:P0..P3`
-  - `status:doing|review|blocked`
-- Every workflow action needs a token with Issues read/write and Pull requests read/write. Without one, the UI is read-only and shows how to add a token. The error code is HTTP 412 `{ok:false, error:"需要 GitHub 令牌"}`.
+The console reads modules and seed tasks from `roadmap.json`. Every task change goes directly to GitHub Issues. Before creating a seed task’s issue, look it up by `task:<moduleId>/<taskId>`. Create it with the seed title and description, the hidden marker `<!-- devconsole:task <moduleId>/<taskId> -->`, both task and module labels, and any seed type and priority labels.
+
+The issue supplies the displayed title, description, type and priority. Task changes require the session secret and an Issues write token (HTTP 412 without a token).
 
 ```ts
 type TaskType = "feature" | "bug" | "optimize" | "texture" | "model" | "copy" | "audio" | "balance" | "gameplay" | "infra";
@@ -349,13 +343,15 @@ type Priority = "P0" | "P1" | "P2" | "P3";   // P0 紧急阻塞 · P1 高 · P2 
 interface Task {   // additions to the existing Task
   type: TaskType | null; priority: Priority | null;
   issue: { number: number; url: string; state: "open" | "closed"; comments: number } | null;
+  planStatus: TaskStatus | null;     // seed status, including unclaimed planned work
+  claimed: boolean;                 // issue has an assignee
   claimedBy: string | null;          // human key (issue assignee)
   pr: { number: number; url: string; state: "open" | "closed" | "merged" } | null;
   approvedBy: string | null; approvedAt: ISO | null;
 }
 ```
 
-**Status rules.** The issue wins over `roadmap.json` once the issue exists.
+**Status rules.** The issue determines status once it exists. A seed marked `doing` retains `planStatus: "doing"`. Its unassigned open issue reports `status: "todo"` and `claimed: false` for 「计划中·未认领」.
 
 | Situation | Status |
 | --- | --- |
@@ -378,7 +374,7 @@ interface Task {   // additions to the existing Task
 | 提交 | `/api/task/submit` | `{moduleId, taskId, pr?: number, note?}` | doing | Sets `status:review`, comments with the PR link |
 | 驳回 | `/api/task/reject` | `{moduleId, taskId, reason}` | review | Back to `doing`, comments the reason. Any human |
 | 确认完成 | `/api/task/approve` | `{moduleId, taskId}` | review **only** | Closes the issue with a comment containing `<!-- devconsole:approved by=<login> at=<iso> -->`. Any human, including the claimer. |
-| 改分类/紧急度 | `/api/task/meta` | `{moduleId, taskId, type?, priority?}` | any | Updates labels. For roadmap-only tasks it also edits `roadmap.json` locally |
+| 改分类/紧急度 | `/api/task/meta` | `{moduleId, taskId, type?, priority?}` | any | Updates issue labels |
 
 - `GET /api/task/comments?moduleId=&taskId=` returns `[{id, author /*person key*/, body, createdAt, kind: "comment"|"claim"|"submit"|"reject"|"approve"}]`.
 - The `kind` comes from markers the console writes. Bodies are plain text and the UI renders them with textContent.
@@ -477,30 +473,6 @@ interface Mechanics {
   - A filter by module or group, and search.
 - **Renderer module:** `static/js/mechanics-view.js`, which exports `renderMechanics(container, mechanics, ctx) -> {update(m), destroy()}`, where `ctx = { t, itemIcon(id), itemName(id), openFile(path, line), openEntity(id), openRecipe(id) }`.
 
-## Plan changes via auto-merged PRs (v7)
-
-`main` is PR-only. Day-to-day task operations go to Issues and are instant (v4). **Structural plan changes** go through a PR that merges itself once `build` passes, so nobody has to click merge. That covers `roadmap.json` (the module list, task plan, module paths and planned type/priority) and `.devconsole.json` (the roster, regions and agentOwners).
-
-```ts
-// added to State
-plan: { dirty: boolean;                    // roadmap.json or .devconsole.json differ from <remote>/<default> in the working tree
-        files: string[];                   // which of the two differ
-        pr: { number: number; url: string; state: "open" | "merged" | "closed"; autoMerge: boolean } | null };  // the latest plan PR opened from this console
-```
-
-`POST /api/plan/submit {message?: string}` returns `OpResult` plus `{pr: {number, url}, autoMerge: boolean}`. In order:
-1. Create a temporary worktree from `<remote>/<default>`, on branch `<me>/plan/<yyyyMMdd-HHmm>`.
-2. Copy in the working-tree versions of the dirty plan files only.
-3. Commit as the human with the trailer `Plan-Change: true`.
-4. Push the branch (never forced).
-5. Open a PR. Title is `计划修改：<message or summary>`; the body lists the changed modules/tasks.
-6. Enable GitHub auto-merge (squash) via GraphQL `enablePullRequestAutoMerge`.
-7. Remove the temporary worktree.
-
-The user's own branch and working tree are never touched. Token required (Contents + Pull requests write). If auto-merge isn't allowed on the repo, the PR is still opened and `autoMerge: false` comes back with a hint: "请仓库管理员开启 Allow auto-merge".
-
-The repo's `build.yml` has a fast path. When a PR changes only `roadmap.json`, `.devconsole.json` or `*.md`, the `build` job still runs and reports success in seconds, without compiling the mods.
-
 ## GitHub API setup without friction (v8)
 
 The user said: "GitHub API 怎么设置，那个界面完全没有引导" (how do I set up the GitHub API? that screen gives no guidance at all). There's also a catch: the project repo belongs to a personal GitHub account and teammates are collaborators, so **fine-grained tokens cannot access it**. Only classic tokens with the `repo` scope, or the OAuth token Git Credential Manager already holds, can.
@@ -552,12 +524,12 @@ The user said: "编辑计划肯定需要，要可以编辑内容、编辑类别�
 
 | Action | Path | Body | Effect |
 | --- | --- | --- | --- |
-| 编辑需求 | `/api/task/edit` | `{moduleId, taskId, title?, description?, type?, priority?}` | Roadmap task: writes `roadmap.json` (plan dirty → 提交计划修改). If an issue exists, also PATCHes its title/body and type/priority labels. Issue-only task: PATCH the issue |
-| 驳回需求 | `/api/task/decline` | `{moduleId, taskId, reason}` | Roadmap status `rejected` + `declineReason`. Issue (if any): comment the reason, close it with `state_reason: not_planned`, add label `status:rejected`. Allowed from todo/doing (not from review or done) |
+| 编辑需求 | `/api/task/edit` | `{moduleId, taskId, title?, description?, type?, priority?}` | PATCH issue title, body and type/priority labels |
+| 驳回需求 | `/api/task/decline` | `{moduleId, taskId, reason}` | Comment the reason, close it with `state_reason: not_planned`, add label `status:rejected`. Allowed from todo/doing (not from review or done) |
 | 恢复需求 | `/api/task/restore` | `{moduleId, taskId}` | `rejected` → `todo`. Reopens the issue and removes the label |
-| 删除需求 | `/api/task/delete` | `{moduleId, taskId}` | Allowed outside review. Removes the roadmap task and closes its issue as not_planned with `devconsole:deleted`. The console hides tasks with that label |
+| 删除需求 | `/api/task/delete` | `{moduleId, taskId}` | Allowed outside review. Closes the issue as not_planned with `devconsole:deleted`. The console hides tasks with that label |
 
-All of these are token-free for roadmap-only tasks (local plan edits), and need a token when an issue is involved.
+All four actions require a session secret and an Issues write token (HTTP 412 without a token). Seed issues are created lazily.
 
 **UI.**
 - Sort order within every task list: priority P0 → P3 (no priority last), then type in the fixed order feature, bug, optimize, gameplay, texture, model, audio, copy, balance, infra, then title.

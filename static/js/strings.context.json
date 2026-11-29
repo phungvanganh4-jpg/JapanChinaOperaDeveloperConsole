@@ -151,11 +151,6 @@
   "max": 4,
   "vars": []
  },
- "common.none": {
-  "where": "\"none\" option in selects",
-  "max": 3,
-  "vars": []
- },
  "common.loading": {
   "where": "loading placeholder",
   "max": 8,
@@ -167,11 +162,6 @@
   "vars": [
    "error"
   ]
- },
- "common.openOnGithub": {
-  "where": "link to GitHub",
-  "max": 12,
-  "vars": []
  },
  "common.human": {
   "where": "person kind",
@@ -895,18 +885,6 @@
    "file"
   ]
  },
- "panel.prob.roadmapDirty": {
-  "where": "problem",
-  "max": 30,
-  "vars": [
-   "file"
-  ]
- },
- "panel.prob.roadmapDirtyHint": {
-  "where": "problem hint",
-  "max": 40,
-  "vars": []
- },
  "explorer.title": {
   "where": "side bar title and activity tooltip",
   "max": 6,
@@ -1119,11 +1097,6 @@
  "dashboard.sync.roadmap.draft": {
   "where": "roadmap source value",
   "max": 8,
-  "vars": []
- },
- "dashboard.sync.roadmapDirty": {
-  "where": "tooltip on dirty dot",
-  "max": 20,
   "vars": []
  },
  "dashboard.sync.fetch": {
@@ -1838,43 +1811,6 @@
   "where": "task card when no owner/agent",
   "max": 6,
   "vars": []
- },
- "module.task.status": {
-  "where": "task editor field label",
-  "max": 4,
-  "vars": []
- },
- "module.task.owner": {
-  "where": "task editor field label",
-  "max": 4,
-  "vars": []
- },
- "module.task.agent": {
-  "where": "task editor field label",
-  "max": 5,
-  "vars": []
- },
- "module.task.note": {
-  "where": "task editor note",
-  "max": 40,
-  "vars": [
-   "file"
-  ]
- },
- "module.task.issueNote": {
-  "where": "task editor note for issue tasks",
-  "max": 51,
-  "vars": [
-   "n"
-  ]
- },
- "module.task.op": {
-  "where": "op title",
-  "max": 40,
-  "vars": [
-   "module",
-   "task"
-  ]
  },
  "module.commits": {
   "where": "contributor commit count",
@@ -3746,103 +3682,6 @@
   "max": 6,
   "vars": []
  },
- "plan.dirty": {
-  "where": "banner title in SCM view and module tab",
-  "max": 14,
-  "vars": [
-   "files"
-  ]
- },
- "plan.dirtyHint": {
-  "where": "banner hint",
-  "max": 48,
-  "vars": []
- },
- "plan.submit": {
-  "where": "banner / dialog button",
-  "max": 6,
-  "vars": []
- },
- "plan.pr": {
-  "where": "link to the plan PR",
-  "max": 7,
-  "vars": [
-   "n"
-  ]
- },
- "plan.prState.open": {
-  "where": "plan PR state",
-  "max": 3,
-  "vars": []
- },
- "plan.prState.merged": {
-  "where": "plan PR state",
-  "max": 3,
-  "vars": []
- },
- "plan.prState.closed": {
-  "where": "plan PR state",
-  "max": 3,
-  "vars": []
- },
- "plan.autoMerge": {
-  "where": "plan PR note",
-  "max": 7,
-  "vars": []
- },
- "plan.noAutoMerge": {
-  "where": "plan PR hint",
-  "max": 34,
-  "vars": []
- },
- "plan.sb": {
-  "where": "status bar item while the plan PR is open",
-  "max": 11,
-  "vars": [
-   "n"
-  ]
- },
- "plan.sbTipAuto": {
-  "where": "status bar tooltip",
-  "max": 20,
-  "vars": [
-   "n"
-  ]
- },
- "plan.sbTipManual": {
-  "where": "status bar tooltip",
-  "max": 27,
-  "vars": [
-   "n"
-  ]
- },
- "plan.dlgTitle": {
-  "where": "dialog title",
-  "max": 6,
-  "vars": []
- },
- "plan.dlgMessage": {
-  "where": "dialog field label",
-  "max": 4,
-  "vars": []
- },
- "plan.dlgPlaceholder": {
-  "where": "dialog placeholder",
-  "max": 18,
-  "vars": []
- },
- "plan.dlgNote": {
-  "where": "dialog note",
-  "max": 53,
-  "vars": [
-   "trailer"
-  ]
- },
- "plan.op": {
-  "where": "op title",
-  "max": 6,
-  "vars": []
- },
  "mechanics.title": {
   "where": "gameplay mechanics view (title)",
   "max": 4,
@@ -4903,11 +4742,6 @@
    "task"
   ]
  },
- "tf.toast.planEdited": {
-  "where": "toast after a local plan edit",
-  "max": 22,
-  "vars": []
- },
  "tf.op.edit": {
   "where": "op title",
   "max": 30,
@@ -5270,9 +5104,38 @@
   "max": 4,
   "vars": []
  },
- "tf.toast.planNext": {
-  "where": "toast detail after a local plan edit",
-  "max": 16,
+ "tf.toast.prioSet": {
+  "where": "toast after setting a priority",
+  "max": 6,
+  "vars": [
+   "p"
+  ]
+ },
+ "tf.toast.typeSet": {
+  "where": "toast after setting a type",
+  "max": 9,
+  "vars": [
+   "type"
+  ]
+ },
+ "tf.toast.edited": {
+  "where": "toast after 编辑需求",
+  "max": 5,
+  "vars": []
+ },
+ "tf.toast.declined": {
+  "where": "toast after 驳回需求",
+  "max": 5,
+  "vars": []
+ },
+ "tf.toast.restored": {
+  "where": "toast after 恢复需求",
+  "max": 5,
+  "vars": []
+ },
+ "tf.toast.deleted": {
+  "where": "toast after 删除需求",
+  "max": 5,
   "vars": []
  }
 }

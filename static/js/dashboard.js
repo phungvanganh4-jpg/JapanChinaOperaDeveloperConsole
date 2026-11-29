@@ -40,7 +40,7 @@ function syncCard(s) {
     ${row(t("dashboard.sync.lastFetch"), relSpan(sy.lastFetchAt))}
     ${row(t("dashboard.sync.poll"), esc(t("dashboard.sync.pollValue", { n: sy.pollSeconds })))}
     ${row(t("dashboard.sync.api"), esc(sy.api.mode === "none" ? t("dashboard.sync.apiNone") : sy.api.rateLimit ? t("dashboard.sync.apiToken", { remaining: sy.api.rateLimit.remaining, limit: sy.api.rateLimit.limit }) : t("dashboard.sync.apiOn")) + (sy.api.mode === "none" ? apiCta(true) : ""))}
-    ${row(t("dashboard.sync.roadmap"), esc(t("dashboard.sync.roadmap." + s.roadmap.source)) + (s.roadmap.dirty ? ` <span class="dirty-ind" title="${esc(t("dashboard.sync.roadmapDirty"))}"></span>` : ""))}
+    ${row(t("dashboard.sync.roadmap"), esc(t("dashboard.sync.roadmap." + s.roadmap.source)))}
     ${sy.lastError ? `<div class="sync-err">${esc(sy.lastError)}</div>` : ""}
     <div class="card-actions"><button class="btn secondary" data-action="git-fetch">${icon("fetch")}${th("dashboard.sync.fetch")}</button></div>
   </section>`;

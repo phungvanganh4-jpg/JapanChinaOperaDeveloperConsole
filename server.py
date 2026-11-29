@@ -407,16 +407,11 @@ def make_handler(app: App):
             try:
                 body = self._body()
                 action = path.rsplit("/", 1)[-1]
-                if path == "/api/plan/submit" or (path == "/api/task/" + action and action in (
-                        "new", "comment", "claim", "unclaim", "submit", "reject", "approve", "meta", *REQUIREMENT_ACTIONS)):
+                if path == "/api/task/" + action and action in (
+                        "new", "comment", "claim", "unclaim", "submit", "reject", "approve", "meta", *REQUIREMENT_ACTIONS):
                     with eng.op_lock:
                         if eng.api is None:
-                            tid = body.get("taskId")
-                            label = f"task:{body.get('moduleId')}/{tid}"
-                            if action not in REQUIREMENT_ACTIONS or str(tid).startswith("#") or label in eng.issue_task_labels:
-                                return self._json({"ok": False, "error": "需要 GitHub 令牌"}, 412)
-                        if path == "/api/plan/submit":
-                            return self._json(eng.submit_plan(body.get("message", "")))
+                            return self._json({"ok": False, "error": "需要 GitHub 令牌"}, 412)
                         return self._json(eng.workflow_op(action, body))
                 if path in auth_ops:
                     title, handler, fields = auth_ops[path]
@@ -437,8 +432,6 @@ def make_handler(app: App):
                     return self._json(eng.op_commit(body.get("message", ""), body.get("agent")))
                 if path == "/api/push":
                     return self._json(eng.op_push(body.get("expectHead"), body.get("expectBranch")))
-                if path == "/api/task":
-                    return self._json(eng.op_task(body))
                 if path == "/api/vanilla/download":
                     return self._json(eng.run_op("vanilla", "下载原版资源", ast.download_vanilla))
                 return self._err(404, "未知接口")

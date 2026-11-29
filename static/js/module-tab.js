@@ -1,8 +1,8 @@
 // Module detail tab: header + progress, task kanban (click a task to edit status/owner/agent via POST /api/task),
 // contributors, active branches, recent commits, local changes, paths, PRs and a texture strip.
 import { app } from "./store.js";
-import { registerKind, pinTab } from "./tabs.js";
-import { registerActions, openDialog, runOp, requestRender } from "./core.js";
+import { registerKind } from "./tabs.js";
+import { registerActions, requestRender } from "./core.js";
 import { openDiff } from "./commands.js";
 import { icon } from "./icons.js";
 import { esc, avatar, relSpan, regionChip, statusBadge, byline, pname, TASK_ORDER, taskLabel, statusLabel, ms, basename, KIND_LETTER, kindLabel, pctOf, shaChip } from "./util.js";
@@ -12,7 +12,6 @@ import { taskSegs } from "./dashboard.js";
 import { ensureAssets, thumb } from "./side-assets.js";
 import { pairAvatar, ownersOf, agentSquares, moduleAgents } from "./members.js";
 import { typeChip, prioBadge, prioRank, canWrite, stepper, flowOf, meKey, sortTasks, typeSlot, prioSlot } from "./taskflow.js";
-import { planBanner } from "./plan.js";
 
 function taskCard(m, tk) {
   const claimer = tk.claimedBy || tk.owner;
@@ -103,7 +102,7 @@ function render(tab) {
   const texStrip = texs == null ? `<div class="faint">${esc(app.assetsErr ? t("common.loadFailed", { error: app.assetsErr }) : t("common.loading"))}</div>`
     : texs.length ? `<div class="tex-strip">${texs.map((x) => thumb(x)).join("")}</div>` : `<div class="faint">${esc(t("module.noTextures"))}</div>`;
 
-  return `<div class="modview">${planBanner()}
+  return `<div class="modview">
     <header class="mod-head" data-fx="mod:${esc(m.id)}"><div class="grow">
       <h1>${esc(m.name)} ${statusBadge(m.status)}</h1>
       <div class="mh-desc">${esc(m.description)}</div>
@@ -136,45 +135,8 @@ registerKind("module", {
   render,
 });
 
-function openTaskEditor(modId, taskId) {
-  const m = app.mod(modId);
-  const tk = m && m.tasks.find((x) => x.id === taskId);
-  if (!tk) return;
-  const people = Object.values(app.state.people);
-  const humans = people.filter((p) => p.kind === "human"), agents = people.filter((p) => p.kind === "agent");
-  const fromIssue = tk.source === "issue";
-  let status = tk.status;
-  const opt = (list, cur) => `<option value="" ${!cur ? "selected" : ""}>${esc(t("common.none"))}</option>` + list.map((p) => `<option value="${esc(p.key)}" ${cur === p.key ? "selected" : ""}>${esc(p.display)}</option>`).join("");
-  openDialog(`<h3>${esc(tk.title)}</h3><div class="sub">${esc(m.name)} · <code>${esc(m.id)}/${esc(tk.id)}</code></div>
-    <div class="field"><label>${esc(t("module.task.status"))}</label><div class="status-picks">${TASK_ORDER.map((st) => `<button type="button" data-st="${st}" class="${st === status ? "on" : ""}" ${fromIssue ? "disabled" : ""}><span class="dot st-${st}"></span>${esc(taskLabel(st))}</button>`).join("")}</div></div>
-    <div class="field"><label>${esc(t("module.task.owner"))}</label><select class="select" name="owner">${opt(humans, tk.owner)}</select></div>
-    <div class="field"><label>${esc(t("module.task.agent"))}</label><select class="select" name="agent">${opt(agents, tk.agent)}</select></div>
-    <div class="note">${fromIssue ? th("module.task.issueNote", { n: tk.number }) : th("module.task.note", { file: `<code>${esc(app.state.roadmap.path)}</code>` })}</div>
-    <div class="btns">${fromIssue && tk.url ? `<button class="btn secondary" data-k="gh">${icon("external")}${esc(t("common.openOnGithub"))}</button>` : ""}<button class="btn secondary" data-k="cancel">${esc(t("common.cancel"))}</button><button class="btn" data-k="save">${esc(t("common.save"))}</button></div>`,
-  (dlg, close) => {
-    dlg.querySelectorAll("[data-st]").forEach((b) => b.addEventListener("click", () => { status = b.dataset.st; dlg.querySelectorAll("[data-st]").forEach((x) => x.classList.toggle("on", x === b)); }));
-    dlg.querySelector('[data-k="cancel"]').onclick = close;
-    const gh = dlg.querySelector('[data-k="gh"]'); if (gh) gh.onclick = () => window.open(tk.url, "_blank", "noopener");
-    dlg.querySelector('[data-k="save"]').onclick = async () => {
-      const owner = dlg.querySelector('[name="owner"]').value || null, agent = dlg.querySelector('[name="agent"]').value || null;
-      const body = { moduleId: m.id, taskId: tk.id };
-      if (status !== tk.status) body.status = status;
-      if (owner !== (tk.owner || null)) body.owner = owner;
-      if (agent !== (tk.agent || null)) body.agent = agent;
-      close();
-      if (Object.keys(body).length === 2) return;
-      pinTab("module:" + m.id);
-      await runOp("task", "/api/task", body, t("module.task.op", { module: m.name, task: tk.title }));
-      requestRender();
-    };
-    (dlg.querySelector("[data-st].on") || dlg.querySelector("select")).focus();
-  });
-}
-
-app.on("cmd-task-edit", (x) => openTaskEditor(x.mod, x.task));
 registerActions({
   "toggle-declined": (el) => { app.ui.expanded["declined:" + el.dataset.id] = !app.ui.expanded["declined:" + el.dataset.id]; app.saveUi(); requestRender(); },
-  "task-edit": (el) => openTaskEditor(el.dataset.mod, el.dataset.task),
   "mod-open-diff": (el) => openDiff(el.dataset.path, el.dataset.staged === "1", true),
 });
 export { basename };
