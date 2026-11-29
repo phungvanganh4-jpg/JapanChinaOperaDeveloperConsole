@@ -127,7 +127,7 @@ export const S = {
   "panel.ops.kind.unstage": "取消暂存", // op kind label | 4
   "panel.ops.kind.commit": "提交", // op kind label | 4
   "panel.ops.kind.push": "推送", // op kind label | 4
-  "panel.ops.kind.task": "任务", // op kind label | 4
+  "panel.ops.kind.task": "需求", // op kind label | 4
   "panel.ops.kind.vanilla": "下载", // op kind label | 4
   "panel.prob.none": "无问题，已与 GitHub 同步", // problems empty | 30
   "panel.prob.fetch": "获取", // problem action button | 4
@@ -160,8 +160,8 @@ export const S = {
   "panel.prob.trackingHint": "可立即获取或等待自动同步", // problem hint | 30
   "panel.prob.identity": "Git 身份未关联成员：{name} <{email}>", // problem | 60
   "panel.prob.identityHint": "请在 {file} 的 {key} 中添加此邮箱", // problem hint | 50
-  "panel.prob.roadmapLocal": "任务清单来自本地，非 GitHub", // problem | 30
-  "panel.prob.roadmapDraft": "任务清单来自默认草稿", // problem | 20
+  "panel.prob.roadmapLocal": "需求清单来自本地，非 GitHub", // problem | 30
+  "panel.prob.roadmapDraft": "需求清单来自默认草稿", // problem | 20
   "panel.prob.roadmapHint": "提交并推送 {file} 以同步到 GitHub", // problem hint | 50
 
   // ---------- explorer (modules view) ----------
@@ -176,8 +176,8 @@ export const S = {
   "dashboard.title": "开发进度", // dashboard heading after repo name | 8
   "dashboard.version": "状态版本 {v}", // small meta in dashboard header | 12
   "dashboard.kpi.overall": "总体进度", // KPI tile label | 6
-  "dashboard.kpi.tasksDone": "{done}/{total} 任务已完成", // KPI tile sub text | 14
-  "dashboard.kpi.segTip": "{status}：{n} 个任务", // tooltip on the overall stacked bar segments | 12
+  "dashboard.kpi.tasksDone": "{done}/{total} 需求已完成", // KPI tile sub text | 14
+  "dashboard.kpi.segTip": "{status}：{n} 个需求", // tooltip on the overall stacked bar segments | 12
   "dashboard.kpi.modules": "已完成模块", // KPI tile label | 6
   "dashboard.kpi.people": "近 7 天活跃", // KPI tile label | 8
   "dashboard.kpi.peopleUnit": "位成员", // KPI unit after number | 4
@@ -187,7 +187,7 @@ export const S = {
   "dashboard.who.title": "谁在做什么", // card heading | 8
   "dashboard.who.sub": "按认领与分支汇总", // card sub heading | 21
   "dashboard.who.colPerson": "成员与工作", // table column | 8
-  "dashboard.who.idle": "未认领任务", // table cell when idle | 8
+  "dashboard.who.idle": "未认领需求", // table cell when idle | 8
   "dashboard.who.liveTip": "15 分钟内有活动", // tooltip of green live dot | 12
   "dashboard.sync.match": "已同步 GitHub", // sync card verdict | 11
   "dashboard.sync.catchingUp": "正在追上 GitHub", // sync card verdict when remote moved but not fetched | 11
@@ -202,13 +202,13 @@ export const S = {
   "dashboard.sync.apiNone": "未启用", // sync card row value | 5
   "dashboard.sync.apiOn": "已启用", // sync card row value | 5
   "dashboard.sync.apiToken": "令牌 · {remaining}/{limit}", // sync card row value | 14
-  "dashboard.sync.roadmap": "任务清单", // sync card row label | 5
+  "dashboard.sync.roadmap": "需求清单", // sync card row label | 5
   "dashboard.sync.roadmap.remote": "来自 GitHub", // roadmap source value | 9
   "dashboard.sync.roadmap.local": "本地工作区", // roadmap source value | 8
   "dashboard.sync.roadmap.draft": "默认草稿", // roadmap source value | 8
   "dashboard.sync.fetch": "立即获取", // sync card button | 5
   "dashboard.modules.title": "模块进度", // section heading | 6
-  "dashboard.group.progress": "{done}/{total} 任务 · {pct}%", // group header progress text | 14
+  "dashboard.group.progress": "{done}/{total} 需求 · {pct}%", // group header progress text | 14
   "dashboard.card.dirtyTip": "{n} 个文件有更改", // module card dirty indicator tooltip | 14
   "dashboard.card.prTip": "{n} 个打开的 PR", // module card PR count tooltip | 12
   "dashboard.activity.title": "最近动态", // card heading | 6
@@ -223,7 +223,7 @@ export const S = {
   "palette.foot.cmd": "命令：↑↓ 选择，Enter 执行，Esc 关闭", // palette footer in command mode | 30
   "palette.foot.module": "模块：> 命令，# 材质", // palette footer in module mode | 27
   "palette.foot.asset": "材质、模型、物品定义或方块状态", // palette footer in asset mode | 20
-  "palette.moduleDesc": "{done}/{total} 任务", // module item description | 8
+  "palette.moduleDesc": "{done}/{total} 需求", // module item description | 8
   "palette.assetTexture": "材质 · {w}×{h}", // asset item description | 8
   "palette.assetModel": "模型", // asset item description | 4
   "palette.assetBlockstate": "方块状态", // asset item description | 5
@@ -260,7 +260,7 @@ export const S = {
   // ---------- team ----------
   "team.title": "团队", // side bar title and activity tooltip | 4
   "team.liveTip": "15 分钟内有活动", // green live dot tooltip | 12
-  "team.idle": "无进行中任务", // person card when idle | 14
+  "team.idle": "无进行中需求", // person card when idle | 14
   "team.none": "暂无成员", // empty pane | 6
 
   // ---------- branches ----------
@@ -287,7 +287,7 @@ export const S = {
   // ---------- GitHub ----------
   "github.title": "GitHub", // side bar title and activity tooltip | 6
   "github.disabled": "GitHub API 未启用", // empty state title when api.mode is none | 14
-  "github.disabledBody": "启用后显示 PR、Issue 与任务操作", // empty state body | 35
+  "github.disabledBody": "启用后显示 PR、Issue 与需求操作", // empty state body | 35
   "account.cta.use": "一键使用已登录账号", // primary button in API-off states | 9
   "account.cta.pick": "选择 GitHub 账号", // primary button when no account selected | 12
   "account.cta.manual": "手动填写令牌…", // secondary link opening account step 2 | 7
@@ -300,7 +300,7 @@ export const S = {
   "tree.activeOnlyTip": "隐藏无分支的已完成/未开始模块", // tree filter toggle tooltip | 18
   "tree.main.default": "默认分支", // tree main branch row | 5
   "tree.main.meta": "{n} 个提交 · 最新 {time}", // tree main branch row | 20
-  "tree.group.tasks": "{done}/{total} 个任务", // tree project group header | 15
+  "tree.group.tasks": "{done}/{total} 个需求", // tree project group header | 15
   "tree.group.modules": "{n} 个模块", // tree project group header | 9
   "tree.group.branches": "{n} 个分支", // tree project group header | 9
   "tree.group.review": "{n} 个待人工确认", // tree project group header | 13
@@ -312,7 +312,7 @@ export const S = {
   "tree.mod.planned": "未开始", // tree module row | 5
   "tree.mod.review": "待人工确认", // tree module row | 7
   "tree.mod.blocked": "受阻", // tree module row | 5
-  "tree.mod.progressTip": "已完成 {done}/{total} 个任务", // tree module row | 19
+  "tree.mod.progressTip": "已完成 {done}/{total} 个需求", // tree module row | 19
   "tree.mod.open": "打开模块「{name}」", // tree module row | 12
   "tree.agentTip": "{agent}（{person} 在用）", // tree agent chip tooltip | 15
   "tree.agentTipUnassigned": "{agent}（未归属）", // tree agent chip tooltip | 11
@@ -327,7 +327,7 @@ export const S = {
   "tree.br.noCommits": "尚无独立提交", // tree branch card | 14
   "tree.br.moreCommits": "另有 {n} 个更早提交", // tree branch card | 16
   "tree.act.commit": "查看提交", // tree branch card action | 5
-  "tree.act.task": "打开任务", // tree branch card action | 5
+  "tree.act.task": "打开需求", // tree branch card action | 5
   "tree.act.pr": "打开 PR", // tree branch card action | 7
   "tree.merged.title": "最近合并", // tree recently merged section | 5
   "tree.merged.none": "近 30 天无合并", // tree recently merged section | 11
@@ -344,7 +344,7 @@ export const S = {
 
   // ---------- module tab ----------
   "module.missing": "未找到模块 {id}，可能已移除", // module tab when the module no longer exists | 30
-  "module.tasks": "任务", // kanban heading | 4
+  "module.tasks": "需求", // kanban heading | 4
   "module.task.unclaimed": "无人认领", // task card when no owner/agent | 6
   "module.commits": "{n} 次提交", // contributor commit count | 6
   "module.noContributors": "暂无提交", // empty contributors | 10
@@ -597,11 +597,11 @@ export const S = {
   "tf.prio.P2": "P2 中", // priority tooltip / picker | 4
   "tf.prio.P3": "P3 低", // priority tooltip / picker | 4
   "tf.guard.token": "需要 GitHub 令牌（Issue 与 PR 读写）", // disabled-action tooltip | 34
-  "tf.panel": "任务详情与讨论", // aria label of the task drawer | 8
+  "tf.panel": "需求详情与讨论", // aria label of the task drawer | 8
   "tf.composer": "输入评论（发至 GitHub Issue）", // comment box placeholder | 29
   "tf.composerHint": "纯文本", // hint next to send button | 10
   "tf.send": "发表评论", // send button | 4
-  "tf.gone": "任务已不在清单中", // drawer when task disappeared | 12
+  "tf.gone": "需求已不在清单中", // drawer when task disappeared | 12
   "tf.noIssue": "尚无议题，操作时创建", // meta line | 14
   "tf.prState.open": "打开", // PR state | 3
   "tf.prState.closed": "已关闭", // PR state | 3
@@ -614,10 +614,10 @@ export const S = {
   "tf.act.submit": "提交审核", // action button | 4
   "tf.act.reject": "退回修改", // action button | 4
   "tf.act.approve": "确认完成", // action button | 4
-  "tf.act.new": "新建任务", // board button | 4
+  "tf.act.new": "新建需求", // board button | 4
   "tf.act.create": "创建", // new-task dialog confirm | 4
-  "tf.boardHint": "点击任务卡查看或操作", // kanban hint | 18
-  "tf.cardTip": "{title}\n点击打开任务", // task card tooltip | 22
+  "tf.boardHint": "点击需求卡查看或操作", // kanban hint | 18
+  "tf.cardTip": "{title}\n点击打开需求", // task card tooltip | 22
   "tf.noComments": "暂无讨论", // empty thread | 8
   "tf.kind.claim": "认领", // comment kind badge | 4
   "tf.kind.submit": "提交", // comment kind badge | 4
@@ -634,9 +634,9 @@ export const S = {
   "tf.dlg.approveOk": "以 {name} 确认完成", // dialog confirm | 12
   "tf.dlg.type": "分类", // field label | 4
   "tf.dlg.prio": "紧急度", // field label | 4
-  "tf.dlg.new": "新建任务", // dialog title | 6
+  "tf.dlg.new": "新建需求", // dialog title | 6
   "tf.dlg.title": "标题", // field label | 4
-  "tf.dlg.titlePh": "简述任务内容", // field placeholder | 10
+  "tf.dlg.titlePh": "简述需求内容", // field placeholder | 10
   "tf.dlg.desc": "描述", // field label | 4
   "tf.dlg.descPh": "可选：背景、验收标准、相关文件", // field placeholder | 16
   "tf.op.claim": "认领：{task}", // op title | 30
@@ -645,7 +645,7 @@ export const S = {
   "tf.op.submit": "提交：{task}", // op title | 30
   "tf.op.reject": "驳回：{task}", // op title | 30
   "tf.op.approve": "确认完成：{task}", // op title | 30
-  "tf.op.new": "在 {module} 新建任务", // op title | 20
+  "tf.op.new": "在 {module} 新建需求", // op title | 20
 
   // ---------- project graph (graph-view.js) ----------
   "graph.title": "工程视图", // project graph view (title) | 4
@@ -679,8 +679,8 @@ export const S = {
   "graph.task.todo": "待办", // project graph view (task.todo) | 4
   "graph.task.blocked": "受阻", // project graph view (task.blocked) | 4
   "graph.task.done": "已完成", // project graph view (task.done) | 4
-  "graph.task.badge": "任务{status}", // project graph view (task.badge) | 4
-  "graph.task.tip": "任务 {module}/{task}：{status}", // project graph view (task.tip) | 11
+  "graph.task.badge": "需求{status}", // project graph view (task.badge) | 4
+  "graph.task.tip": "需求 {module}/{task}：{status}", // project graph view (task.tip) | 11
   "graph.run.running": "{runner} 运行中", // project graph view (run.running) | 4
   "graph.run.failed": "{runner} 运行失败", // project graph view (run.failed) | 5
   "graph.run.tip": "本机 Agent {id}（{time} 启动）", // project graph view (run.tip) | 17
@@ -705,7 +705,7 @@ export const S = {
   "graph.time.hour": "{n} 小时前", // project graph view (time.hour) | 4
   "graph.time.day": "{n} 天前", // project graph view (time.day) | 4
   "graph.empty": "无匹配分支", // project graph view (empty) | 11
-  "graph.side.hint": "按分支查看工程、PR 与任务状态。", // side bar text of the graph view | 36
+  "graph.side.hint": "按分支查看工程、PR 与需求状态。", // side bar text of the graph view | 36
   "graph.side.open": "打开工程视图", // side bar button | 6
   // ---------- plan changes (v7) ----------
 
@@ -834,15 +834,15 @@ export const S = {
   "account.step3": "检查推送权限", // step title | 6
   "account.step4": "提交署名", // step title | 4
   "account.sum.none": "未连接 GitHub：无法获取、拉取、推送", // summary card | 24
-  "account.sum.gitOnly": "仅 Git 模式：PR、Issue 与任务操作不可用", // summary card | 36
+  "account.sum.gitOnly": "仅 Git 模式：PR、Issue 与需求操作不可用", // summary card | 36
   "account.sum.noPush": "GitHub 功能已开启，无推送权限", // summary card | 25
-  "account.sum.full": "全部可用：Git 同步、PR、Issue、任务", // summary card | 26
+  "account.sum.full": "全部可用：Git 同步、PR、Issue、需求", // summary card | 26
   "account.sum.goto": "去第 {n} 步", // summary card button | 5
   "account.cap.git": "获取/拉取", // capability chip | 5
-  "account.cap.tasks": "任务操作", // capability chip | 4
+  "account.cap.tasks": "需求操作", // capability chip | 4
   "account.cap.prs": "PR 与 Issue", // capability chip | 10
   "account.cap.push": "推送", // capability chip | 3
-  "account.api.why": "任务操作、PR 和 Issue 需要 GitHub API", // step 2 intro | 57
+  "account.api.why": "需求操作、PR 和 Issue 需要 GitHub API", // step 2 intro | 57
   "account.api.useLogin": "一键使用已登录账号（推荐）", // big primary button | 13
   "account.api.useLoginTip": "复用 {name} 的本机登录，仅存内存", // button tooltip | 26
   "account.api.useLoginNote": "复用 {name} 的本机登录，令牌仅存内存", // note under the button | 37
@@ -869,7 +869,7 @@ export const S = {
   "flow.reject": "退回修改回到进行中", // loop hint under the stepper | 10
   "flow.rejectTip": "退回修改：待人工确认 → 进行中", // loop tooltip | 21
   "flow.mine": "我认领的", // badge on cards I claimed | 4
-  "tf.act.brief": "复制任务说明", // step action (mine, in progress) | 6
+  "tf.act.brief": "复制需求说明", // step action (mine, in progress) | 6
   "tf.act.rules": "复制提交规则", // small button beside 复制任务说明 | 6
   "tf.act.submitPr": "提交审核（PR #{n}）", // step action when the task already has a PR | 10
   "tf.act.discuss": "讨论", // discussion section title | 4
@@ -883,16 +883,16 @@ export const S = {
   "tf.next.doneBy": "{name} 已确认完成", // done state line | 8
   "tf.next.claimedByOther": "由 {name} 认领", // prominent line when someone else claimed it | 6
   "tf.next.otherGuide": "他人处理中，可在下方讨论", // guidance under it | 20
-  "tf.my.title": "我的任务", // panel title | 4
+  "tf.my.title": "我的需求", // panel title | 4
   "tf.my.sub": "以 {name} 身份", // panel sub title | 6
   "tf.my.doing": "我认领的 · 进行中", // group title | 10
   "tf.my.toConfirm": "待我确认", // group title: all tasks awaiting confirmation | 4
-  "tf.my.empty": "还没有认领的任务", // empty 我的任务 card | 8
+  "tf.my.empty": "还没有认领的需求", // empty 我的任务 card | 8
   "tf.toast.claimed": "已认领：{task} · {issue}", // toast after claiming | 7
   "tf.toast.submitted": "已提交，待成员确认", // toast after submitting | 14
-  "tf.brief.copied": "已复制任务说明", // toast | 8
+  "tf.brief.copied": "已复制需求说明", // toast | 8
   "tf.brief.copiedRules": "已复制提交规则", // toast | 8
-  "tf.brief.failed": "无法生成任务说明", // toast | 8
+  "tf.brief.failed": "无法生成需求说明", // toast | 8
   "tf.brief.manual": "自动复制失败，请手动复制下方内容", // fallback dialog | 24
   "tf.dlg.prOptional": "PR 可选，也可仅填写说明", // submit dialog note | 34
   "tf.dlg.noPr": "（不关联 PR）", // PR select empty option | 8
@@ -940,10 +940,10 @@ export const S = {
   "tf.dlg.module": "模块", // new task dialog field | 2
   "ctx.copied": "已复制{what}", // toast after copy | 6
   "ctx.openIssue": "在 GitHub 打开 Issue", // context menu | 17
-  "ctx.copyTaskId": "复制任务 ID", // context menu | 7
-  "ctx.taskId": "任务 ID", // copied-what label | 5
-  "ctx.newTaskHere": "新建任务（此模块）", // context menu | 9
-  "ctx.newTaskPick": "新建任务（选模块）", // context menu | 9
+  "ctx.copyTaskId": "复制需求 ID", // context menu | 7
+  "ctx.taskId": "需求 ID", // copied-what label | 5
+  "ctx.newTaskHere": "新建需求（此模块）", // context menu | 9
+  "ctx.newTaskPick": "新建需求（选模块）", // context menu | 9
   "ctx.openModule": "打开模块", // context menu | 4
   "ctx.toggle": "展开/折叠", // context menu | 5
   "ctx.locate": "在工程视图中定位", // context menu | 8
@@ -954,7 +954,7 @@ export const S = {
   "ctx.path": "路径", // copied-what label | 2
   "ctx.viewCommit": "查看提交", // context menu | 4
   "ctx.openPr": "打开 PR", // context menu | 5
-  "ctx.openTask": "打开任务", // context menu | 4
+  "ctx.openTask": "打开需求", // context menu | 4
   "ctx.copyBranch": "复制分支名", // context menu | 5
   "ctx.branch": "分支名", // copied-what label | 3
   "ctx.copySha": "复制 SHA", // context menu | 6
@@ -962,7 +962,7 @@ export const S = {
   "ctx.preview3d": "3D 预览", // context menu | 5
   "ctx.copyAssetId": "复制资源 ID", // context menu | 7
   "ctx.assetId": "资源 ID", // copied-what label | 5
-  "ctx.theirTasks": "查看其任务", // context menu | 5
+  "ctx.theirTasks": "查看其需求", // context menu | 5
   "ctx.copyGithub": "复制 GitHub 账号", // context menu | 12
   "ctx.refresh": "刷新", // context menu | 2
 
@@ -985,7 +985,7 @@ export const S = {
   "tf.guard.pick": "需要令牌 · 去设置", // type/priority picker item when the task needs a token | 10
   "tf.ex.submitPr": "已有 PR，可提交审核", // explanation under 提交审核 when a PR is linked | 11
   "tf.my.pick": "挑一个", // button: open the most urgent unclaimed task | 3
-  "tf.my.noneOpen": "没有待认领的任务", // toast when 挑一个 finds nothing | 8
+  "tf.my.noneOpen": "没有待认领的需求", // toast when 挑一个 finds nothing | 8
   "tf.dlg.pickModule": "选择模块", // new-task dialog: placeholder when no module is in context | 4
   "tf.toast.prioSet": "已设为 {p}", // toast after setting a priority | 6
   "tf.toast.typeSet": "已设为「{type}」", // toast after setting a type | 9
@@ -1025,4 +1025,44 @@ export const S = {
   "tf.undo.cannot": "该操作不能撤销", // toast when Ctrl+Z hits submit / approve / reject | 7
   "tf.undo.empty": "没有可撤销的操作", // toast when Ctrl+Z has nothing to undo | 8
   "tf.undo.reason": "撤销恢复", // decline reason used when undoing a restore without a stored reason | 4
+  "st.act.newGroup": "新建工程", // button / menu / dialog title | 4
+  "st.act.editGroup": "编辑工程", // menu / dialog title | 4
+  "st.act.deleteGroup": "删除工程", // menu / dialog title / confirm | 4
+  "st.act.newModule": "新建模块", // menu / dialog title | 4
+  "st.act.editModule": "编辑模块", // menu / dialog title / module tab button tooltip | 4
+  "st.act.deleteModule": "删除模块", // menu / dialog title / confirm | 4
+  "st.f.name": "名称", // dialog field | 2
+  "st.f.desc": "说明", // dialog field | 2
+  "st.f.group": "所属工程", // module dialog field | 4
+  "st.f.paths": "对应文件", // module dialog field: one glob per line | 4
+  "st.f.pathsHint": "每行一条路径规则，例：region-meme/**/faction/**", // hint under 对应文件 | 30
+  "st.f.groupPh": "如：RegionMeme", // group name placeholder | 12
+  "st.f.modulePh": "如：阵营选择", // module name placeholder | 8
+  "st.f.descPh": "一两句话说明做什么", // description placeholder | 10
+  "st.f.match": "匹配 {n} 个文件", // live preview of 对应文件 | 9
+  "st.f.matchNone": "没有匹配的文件", // live preview when nothing matches | 7
+  "st.f.matchEmpty": "填写后预览匹配的文件", // live preview with no globs | 10
+  "st.f.matching": "匹配中…", // live preview while loading | 4
+  "st.f.matchErr": "无法预览：{error}", // live preview error | 16
+  "st.groupNotEmpty": "请先移走或删除其中的模块", // toast when deleting a non-empty group | 12
+  "st.groupNotEmptyN": "还有 {n} 个模块", // toast detail | 8
+  "st.dlg.deleteGroup": "删除工程「{name}」？", // delete group confirm body | 20
+  "st.dlg.deleteModule": "删除模块「{name}」？它的 {n} 个未完成需求会移到「未归类」。", // delete module confirm body | 40
+  "st.op.newGroup": "新建工程：{name}", // op title | 20
+  "st.op.editGroup": "编辑工程：{name}", // op title | 20
+  "st.op.deleteGroup": "删除工程：{name}", // op title | 20
+  "st.op.newModule": "新建模块：{name}", // op title | 20
+  "st.op.editModule": "编辑模块：{name}", // op title | 20
+  "st.op.deleteModule": "删除模块：{name}", // op title | 20
+  "st.toast.groupCreated": "已新建工程「{name}」", // toast | 16
+  "st.toast.groupEdited": "已更新工程", // toast | 5
+  "st.toast.groupDeleted": "已删除工程", // toast | 5
+  "st.toast.moduleCreated": "已新建模块「{name}」", // toast | 16
+  "st.toast.moduleEdited": "已更新模块", // toast | 5
+  "st.toast.moduleDeleted": "已删除模块，需求移到「未归类」", // toast | 15
+  "explorer.unsorted": "未归类", // tree node for requirements whose module was deleted | 3
+  "explorer.unsortedTip": "所属模块已删除的需求", // tooltip on the 未归类 node | 10
+  "explorer.more": "更多操作", // tree header ··· menu tooltip | 4
+  "st.toast.moduleDeletedEmpty": "已删除模块", // toast (module had no requirements) | 5
+  "st.f.matchUnavailable": "后端暂不支持预览，保存后按规则匹配", // live preview when /api/paths/match is missing | 17
 };

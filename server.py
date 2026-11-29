@@ -195,6 +195,9 @@ def make_handler(app: App):
             url = urlparse(self.path)
             q = {k: v[0] for k, v in parse_qs(url.query).items()}
             try:
+                if url.path == "/api/paths/match":
+                    globs = parse_qs(url.query, keep_blank_values=True).get("glob", [])
+                    return self._json(eng.paths_match(globs))
                 if url.path.startswith("/api/"):
                     return self._api_get(url.path, q)
                 return self._static(url.path)
@@ -422,11 +425,16 @@ def make_handler(app: App):
             try:
                 body = self._body()
                 action = path.rsplit("/", 1)[-1]
-                if path == "/api/task/" + action and action in (
-                        "new", "comment", "claim", "unclaim", "submit", "reject", "approve", "meta", *REQUIREMENT_ACTIONS):
+                kind = path.split("/")[-2] if "/" in path else ""
+                hierarchy = kind in ("group", "module") and action in ("new", "edit", "delete", "undelete")
+                task = kind == "task" and action in (
+                    "new", "comment", "claim", "unclaim", "submit", "reject", "approve", "meta", *REQUIREMENT_ACTIONS)
+                if path == f"/api/{kind}/{action}" and (hierarchy or task):
                     with eng.op_lock:
                         if eng.api is None:
                             return self._json({"ok": False, "error": "需要 GitHub 令牌"}, 412)
+                        if hierarchy:
+                            return self._json(eng.structure_op(kind, action, body))
                         return self._json(eng.workflow_op(action, body))
                 if path in auth_ops:
                     title, handler, fields = auth_ops[path]

@@ -23,7 +23,7 @@ import uuid
 import warnings
 from pathlib import Path
 
-from ghapi import API, APIError, GitHubAPI
+from ghapi import API, APIError, GitHubAPI, is_structure_issue
 from gitio import (LOG_FMT, Git, classify_remote_error, first_line, iso_utc, now_iso,
                    parse_log, parse_status, push_access, resolve_proxy, safe_repo_path)
 from people import People
@@ -36,10 +36,81 @@ TASK_MARK = re.compile(r"<!-- devconsole:task [^\r\n]*? -->")
 PR_MARK = re.compile(r"<!-- devconsole:pr=(\d+) -->")
 APPROVAL = re.compile(r"<!-- devconsole:approved by=([\w-]+) at=([0-9T:.+Z-]+) -->")
 KIND = re.compile(r"<!-- devconsole:(comment|claim|submit|reject|approve) -->\s*$")
+STRUCTURE_MARK = re.compile(r"<!-- devconsole:(group|module)\s+(\{[^\r\n]*\})\s*-->\s*$")
+STRUCTURE_FIELDS = {"group": {"path": ""}, "module": {"group": "", "paths": [], "regions": []}}
+UNCATEGORIZED = "_uncategorized"
+
+
+def validate_globs(paths):
+    if not isinstance(paths, list) or any(
+        not isinstance(p, str) or not p.strip() or ".." in p or "\\" in p
+        or re.match(r"^(?:/|[A-Za-z]:)", p) or "\0" in p for p in paths
+    ):
+        raise ValueError("paths 必须是相对路径的 glob 列表，不能包含 .. 或绝对路径")
+
+
+def structure_id(kind, name):
+    slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+    if slug:
+        return slug
+    stamp, digits = time.time_ns() // 1_000_000, ""
+    while stamp:
+        stamp, digit = divmod(stamp, 36)
+        digits = "0123456789abcdefghijklmnopqrstuvwxyz"[digit] + digits
+    return kind[0] + "-" + digits
+
+
+def merge_structure(seed, issues):
+    items = {kind: {row["id"]: {"order": index, **row, "source": "seed", "issue": None}
+                    for index, row in enumerate(seed.get(kind + "s", []))}
+             for kind in STRUCTURE_FIELDS}
+    requirements = []
+    for issue in issues:
+        if not is_structure_issue(issue):
+            requirements.append(issue)
+            continue
+        body = issue.get("body") or ""
+        marker = STRUCTURE_MARK.search(body)
+        labels = {l["name"] for l in issue["labels"]}
+        if not marker or "devconsole:" + marker[1] not in labels:
+            continue
+        kind = marker[1]
+        try:
+            meta = json.loads(marker[2])
+            key = meta["id"]
+            if not isinstance(key, str) or not key or key == UNCATEGORIZED:
+                continue
+            fields = {k: meta[k] for k in STRUCTURE_FIELDS[kind] if k in meta}
+            if any(not isinstance(v, type(STRUCTURE_FIELDS[kind][k])) for k, v in fields.items()):
+                continue
+            if "paths" in fields:
+                validate_globs(fields["paths"])
+            if "order" in meta and type(meta["order"]) is int:
+                fields["order"] = meta["order"]
+        except (TypeError, KeyError, ValueError):
+            continue
+        rows = items[kind]
+        rows[key] = {**rows.get(key, {"id": key, "order": issue["number"] + len(seed.get(kind + "s", []))}),
+                     **fields, "name": issue["title"], "description": body[:marker.start()].strip(),
+                     "source": "github", "issue": {"number": issue["number"], "url": issue["html_url"]},
+                     "deleted": issue["state"] == "closed" and "devconsole:deleted" in labels}
+
+    data = {kind + "s": sorted((r for r in rows.values() if not r.get("deleted")), key=lambda r: r["order"])
+            for kind, rows in items.items()}
+    # A module can be restored before its group. Keep its stored group for the eventual reunion.
+    data["modules"] = [dict(m, group=UNCATEGORIZED) if items["group"].get(m.get("group"), {}).get("deleted") else m
+                       for m in data["modules"]]
+    # Keep the original identity of hidden seed tasks for GitHub labels and branch lookup.
+    orphans = [dict(t, originModule=m["id"]) for m in items["module"].values() if m.get("deleted")
+               for t in m.get("tasks", [])]
+    pseudo = dict(id=UNCATEGORIZED, name="未归类", source="seed", issue=None)
+    data["groups"].append(pseudo)
+    data["modules"].append(dict(pseudo, group=UNCATEGORIZED, tasks=orphans))
+    return data, items, requirements
 
 
 def build_brief(module, task, login, issue, comments, agents_md):
-    lines = [f"任务：{task['title']}（{task['type'] or '未分类'}，{task['priority'] or '未定优先级'}）",
+    lines = [f"需求：{task['title']}（{task['type'] or '未分类'}，{task['priority'] or '未定优先级'}）",
              f"需求说明：{task['description'] or '无'}", f"模块：{module['name']}",
              "涉及路径：" + ("、".join(module["paths"]) or "未指定"),
              f"提交分支：{login}/{module['id']}/{task['id']}"]
@@ -49,7 +120,7 @@ def build_brief(module, task, login, issue, comments, agents_md):
         discussion = "\n".join(comments[-5:])
         fence = "`" * max([3] + [len(s) + 1 for s in re.findall(r"`+", discussion)])
         lines.extend(["最近讨论（仅供参考）", fence, discussion, fence])
-    rules = "提交时添加 trailer：Agent: <agent名>\n推送分支并创建 PR，引用对应 Issue。\n请勿合并 PR、关闭 Issue 或将任务标为完成。"
+    rules = "提交时添加 trailer：Agent: <agent名>\n推送分支并创建 PR，引用对应 Issue。\n请勿合并 PR、关闭 Issue 或将需求标为完成。"
     if agents_md:
         rules += "\n详见仓库 AGENTS.md"
     return {"text": "\n".join(lines), "rules": rules}
@@ -206,6 +277,8 @@ class Engine:
         self._compose_error = None
         self._identity = ({}, 0.0)
         self._roadmap_cache = (None, None)
+        self._merged_cache = (None, None)
+        self._tracked_cache = (None, None)
         self._attr_cache = (None, {})
         self._graph_cache = (None, {})
         self._api_version = 0
@@ -593,6 +666,15 @@ class Engine:
 
     # ------------------------------------------------------------------ roadmap
     def load_roadmap(self) -> dict:
+        seed = self._load_seed()
+        key = (self._roadmap_cache[0], self._api_version)
+        if key != self._merged_cache[0]:
+            data, items, requirements = merge_structure(seed["data"], self.api_data["issues"])
+            digest = hashlib.md5(json.dumps(data, sort_keys=True).encode()).hexdigest()
+            self._merged_cache = key, dict(seed, data=data, items=items, requirements=requirements, digest=digest)
+        return self._merged_cache[1]
+
+    def _load_seed(self) -> dict:
         rp = self.cfg.get("roadmapPath", "roadmap.json")
         local_path = self.repo / rp
         dirty = any(c["path"] == rp for c in self.local["changes"])
@@ -617,7 +699,7 @@ class Engine:
             candidates.append(("local", local_path, "roadmap.json 已在本地提交，但还没有推送到 GitHub"))
         draft = self.base / "roadmap.default.json"
         candidates.append(("draft", draft, "仓库里还没有 roadmap.json，当前显示控制台自带的草稿；"
-                                           "在任务卡上修改状态会在仓库中生成 roadmap.json"))
+                                           "在需求卡上修改状态会在仓库中生成 roadmap.json"))
         errors = []
         for source, text, note in candidates:
             try:
@@ -628,8 +710,7 @@ class Engine:
                 continue
             if errors:
                 note = "；".join(errors + ([note] if note else []))
-            res = {"data": data, "source": source, "path": rp, "dirty": dirty, "note": note,
-                   "digest": hashlib.md5(json.dumps(data, sort_keys=True).encode()).hexdigest()}
+            res = {"data": data, "source": source, "path": rp, "dirty": dirty, "note": note}
             self._roadmap_cache = (key, res)
             return res
         raise RuntimeError("roadmap 无法解析：" + "；".join(errors))
@@ -792,8 +873,8 @@ class Engine:
         # GitHub API overlay
         pulls, issues, issue_tasks = [], [], collections.defaultdict(list)
         overlays = {}
-        roadmap_keys = {f"task:{m['id']}/{t['id']}": (m["id"], str(t["id"]))
-                        for m in mdefs for t in m.get("tasks", []) if "id" in t}
+        roadmap_keys = {f"task:{mid}/{t['id']}": (mid, str(t["id"]))
+                        for mid, m in roadmap["items"]["module"].items() for t in m.get("tasks", []) if "id" in t}
         branch_by_name = {b["name"]: b for b in branches}
         pulls_by_issue, pulls_by_number, pulls_by_task = {}, {}, {}
         deleted_tasks = set()
@@ -820,13 +901,16 @@ class Engine:
                     pulls_by_task[key] = {k: pulls[-1][k] for k in ("number", "url", "state")}
             for number in references.findall(p.get("body") or ""):
                 pulls_by_issue.setdefault(int(number), pulls[-1])
-        for i in self.api_data["issues"]:
+        for i in roadmap["requirements"]:
             labels = [l["name"] for l in i.get("labels", [])]
             matches = [roadmap_keys[l] for l in labels if l in roadmap_keys]
             if "devconsole:deleted" in labels:
                 deleted_tasks.update(matches)
                 continue
-            mods = sorted({l[7:] for l in labels if l.startswith("module:")} & mod_ids)
+            linked_modules = {l[7:] for l in labels if l.startswith("module:")}
+            mods = sorted(linked_modules & mod_ids)
+            if not mods:
+                mods = sorted({m for m, _ in matches} & mod_ids) or [UNCATEGORIZED]
             assignees = [people.by_login(a["login"]) for a in i.get("assignees", [])]
             issues.append({"number": i["number"], "title": i["title"], "state": i["state"], "assignees": assignees,
                            "labels": labels, "url": i["html_url"], "updatedAt": iso_utc(i["updated_at"])[0],
@@ -855,7 +939,10 @@ class Engine:
                 overlays[key] = fields
             if not matches:
                 for m in mods:
-                    issue_tasks[m].append(dict(fields, id=f"#{number}", planStatus=None, source="issue"))
+                    task = dict(fields, id=f"#{number}", planStatus=None, source="issue")
+                    if m == UNCATEGORIZED and linked_modules:
+                        task["originModule"] = min(linked_modules)
+                    issue_tasks[m].append(task)
 
         # modules
         modules, group_acc = [], collections.defaultdict(lambda: [0, 0, []])
@@ -863,21 +950,27 @@ class Engine:
             mid = md["id"]
             tasks = []
             for t in md.get("tasks", []):
-                if (mid, str(t.get("id"))) in deleted_tasks:
+                origin = t.get("originModule", mid)
+                tid = str(t.get("id", ""))
+                if (origin, tid) in deleted_tasks:
                     continue
                 st = t.get("status", "todo")
                 tasks.append({"type": t.get("type"), "priority": t.get("priority"), "description": t.get("description", ""),
                               "issue": None, "planStatus": st, "claimed": False, "claimedBy": None, "pr": None, "approvedBy": None, "approvedAt": None,
-                              "id": str(t.get("id", "")), "title": t.get("title", ""),
+                              "id": tid, "title": t.get("title", ""),
                               "status": st if st in TASK_STATUSES else "todo",
                               "owner": people.label(t.get("owner"), "human"),
                               "agent": people.label(t.get("agent"), "agent"),
                               "declineReason": t.get("declineReason"), "source": "roadmap", "number": None, "url": None, "updatedAt": None})
-                tasks[-1].update(overlays.get((mid, tasks[-1]["id"]), {}))
+                tasks[-1].update(overlays.get((origin, tid), {}))
+                if origin != mid:
+                    tasks[-1].update(id=f"{origin}/{tid}", originModule=origin, originTask=tid)
             tasks += issue_tasks.get(mid, [])
+            if mid == UNCATEGORIZED and not tasks:
+                continue
             for t in tasks:
                 if not t["pr"]:
-                    t["pr"] = pulls_by_task.get((mid, t["id"]))
+                    t["pr"] = pulls_by_task.get((t.get("originModule", mid), t.get("originTask", t["id"])))
             done = sum(t["status"] == "done" for t in tasks)
             total = len(tasks)
             statuses = {t["status"] for t in tasks}
@@ -912,6 +1005,7 @@ class Engine:
             last_ts = max(bts + ([lc["ts"]] if lc else []), default=None)
             modules.append({
                 "id": mid, "group": md.get("group", ""), "name": md.get("name", mid),
+                "source": md["source"], "issue": md["issue"], "order": md.get("order"),
                 "description": md.get("description", ""), "regions": md.get("regions", []),
                 "paths": md.get("paths", []), "status": status,
                 "progress": {"done": done, "total": total, "pct": round(100 * done / total) if total else 0},
@@ -928,7 +1022,10 @@ class Engine:
         groups = []
         for gd in roadmap["data"].get("groups", []):
             d, t, ids = group_acc.get(gd["id"], [0, 0, []])
+            if gd["id"] == UNCATEGORIZED and not ids:
+                continue
             groups.append({"id": gd["id"], "name": gd.get("name", gd["id"]), "path": gd.get("path", ""),
+                           "source": gd["source"], "issue": gd["issue"], "order": gd.get("order"),
                            "description": gd.get("description", ""), "moduleIds": ids,
                            "progress": {"done": d, "total": t, "pct": round(100 * d / t) if t else 0}})
 
@@ -1365,14 +1462,17 @@ class Engine:
             raise ValueError("找不到模块")
         task = next((t for t in module["tasks"] if t["id"] == tid), None)
         if not task:
-            raise ValueError("找不到任务")
+            raise ValueError("找不到需求")
+        if "originModule" in task:
+            module = dict(module, id=task["originModule"])
+            task = dict(task, id=task.get("originTask", tid))
         return module, task
 
     def task_comments(self, body):
-        _, task = self.task_context(body)
+        module, task = self.task_context(body)
         number = task["number"]
         if not number:
-            issue = self.api.find_issue(body["moduleId"], task["id"])
+            issue = self.api.find_issue(module["id"], task["id"])
             if not issue:
                 return []
             number = issue["number"]
@@ -1442,28 +1542,39 @@ class Engine:
         if action == "new":
             if not any(m["id"] == mid for m in self.state["modules"]):
                 raise ValueError("找不到模块")
-            api.create_issue(text_field("title", True), text_field("description"),
-                             [f"module:{mid}"] + [f"{k}:{v}" for k, v in meta.items() if v])
+            with self.api_poll_lock:
+                self.remember_issue(api.create_issue(text_field("title", True), text_field("description"),
+                                    [f"module:{mid}"] + [f"{k}:{v}" for k, v in meta.items() if v]))
             return
         if action == "undelete":
             tid = body.get("taskId")
-            if not isinstance(tid, str) or not any(m["id"] == mid for m in self.state["modules"]):
-                raise ValueError("找不到任务")
+            visible = {m["id"] for m in self.state["modules"]}
+            if not isinstance(tid, str) or (mid not in visible and mid != UNCATEGORIZED):
+                raise ValueError("找不到需求")
             with self.api_poll_lock:
                 if re.fullmatch(r"#[1-9][0-9]*", tid):
                     issue = api.get(f"{api.repo}/issues/{tid[1:]}")
-                    if f"module:{mid}" not in [l["name"] for l in issue["labels"]]:
-                        raise ValueError("找不到任务")
+                    linked = {l["name"][7:] for l in issue["labels"] if l["name"].startswith("module:")}
+                    if is_structure_issue(issue) or (mid not in linked and
+                            not (mid == UNCATEGORIZED and linked.isdisjoint(visible))):
+                        raise ValueError("找不到需求")
                 else:
+                    if mid == UNCATEGORIZED:
+                        mid, _, tid = tid.partition("/")
+                        if mid in visible or not tid:
+                            raise ValueError("找不到需求")
                     issue = api.find_issue(mid, tid)
                 if not issue or "devconsole:deleted" not in [l["name"] for l in issue["labels"]]:
                     raise ValueError("需求未删除")
                 self.apply_requirement_update(action, issue, {})
             return
-        _, task = self.task_context(body)
+        module, task = self.task_context(body)
+        mid = module["id"]
         tid = task["id"]
         issue = (api.get(f"{api.repo}/issues/{task['number']}") if task["number"]
                  else api.find_issue(mid, tid))
+        if issue and is_structure_issue(issue):
+            raise ValueError("找不到需求")
         labels = [l["name"] for l in issue["labels"]] if issue else []
         status = task["status"]
         if issue:
@@ -1493,18 +1604,18 @@ class Engine:
         assignees = [a["login"] for a in (issue or {}).get("assignees", [])]
         assigned = actor.lower() in (login.lower() for login in assignees)
         if action == "claim" and assignees and not assigned:
-            raise ValueError(f"任务已被 {assignees[0]} 认领")
+            raise ValueError(f"需求已被 {assignees[0]} 认领")
         if action == "claim" and assigned and issue and issue["state"] != "closed" and status == "doing":
             if "status:doing" in labels:
-                return "你已认领该任务"
+                return "你已认领该需求"
             api.ensure_labels(["status:doing"])
             api.patch(f"{api.repo}/issues/{issue['number']}",
                       {"labels": [l for l in labels if not l.startswith("status:")] + ["status:doing"]})
-            return "你已认领该任务"
+            return "你已认领该需求"
         if action == "submit" and not assigned:
-            raise ValueError("只有认领人可以提交任务")
+            raise ValueError("只有认领人可以提交需求")
         if action == "unclaim" and not assigned:
-            raise ValueError("只有认领人可以放弃任务")
+            raise ValueError("只有认领人可以放弃需求")
         message = {"approve": "确认完成", "claim": "认领", "submit": "提交"}.get(action, "")
         if action == "comment":
             message = text_field("body", True)
@@ -1550,7 +1661,9 @@ class Engine:
                 self.comment_facts.pop(number, None)
 
     def apply_requirement_update(self, action, issue, updates):
-        updated = self.update_requirement_issue(action, issue, updates)
+        self.remember_issue(self.update_requirement_issue(action, issue, updates))
+
+    def remember_issue(self, updated):
         with self.state_lock:
             issues = self.api_data["issues"]
             self.api_data["issues"] = [updated] + [i for i in issues if i["number"] != updated["number"]]
@@ -1595,14 +1708,128 @@ class Engine:
         def go():
             try:
                 note = self.workflow(action, body)
-                return True, note or "任务已更新", ""
+                return True, note or "需求已更新", ""
             except (APIError, ValueError) as exc:
                 return False, str(exc), ""
             finally:
                 self.api_wake.set()
-        return self.run_op("task", "更新任务", go)
+        return self.run_op("task", "更新需求", go)
+
+    def structure_op(self, kind, action, body):
+        created = {}
+
+        def go():
+            try:
+                with self.api_poll_lock:
+                    key = self.write_structure(kind, action, body)
+                if action == "new":
+                    created["id"] = key
+                return True, "已更新工程" if kind == "group" else "已更新模块", ""
+            except (APIError, ValueError) as exc:
+                return False, str(exc), ""
+            finally:
+                self.api_wake.set()
+
+        return self.run_op(kind, "更新工程" if kind == "group" else "更新模块", go) | created
+
+    def write_structure(self, kind, action, body):
+        api = self.api
+        # A different console may have created the seed's issue or moved a module since our poll.
+        issues = api.list_issues()
+        with self.state_lock:
+            if issues != self.api_data["issues"]:
+                self.api_data["issues"] = issues
+                self._api_version += 1
+            items = self.load_roadmap()["items"]
+        rows = items[kind]
+        if action == "new":
+            name = body.get("name")
+            if not isinstance(name, str) or not name.strip():
+                raise ValueError("名称不能为空")
+            slug = key = structure_id(kind, name)
+            suffix = 1
+            while key in rows:
+                suffix += 1
+                key = f"{slug}-{suffix}"
+            row = {"id": key, "order": max((r["order"] for r in rows.values()), default=-1) + 1}
+        else:
+            key = body.get(kind + "Id")
+            if not isinstance(key, str) or key == UNCATEGORIZED or key not in rows:
+                raise ValueError("找不到工程或模块")
+            row = rows[key]
+        if action == "delete" and kind == "group" and any(
+                m.get("group") == key and not m.get("deleted") for m in items["module"].values()):
+            raise ValueError("请先移走或删除其中的模块")
+        if action == "undelete" and not row.get("deleted"):
+            return key
+        if action == "edit" and row.get("deleted"):
+            raise ValueError("请先恢复已删除的项目")
+
+        defaults = STRUCTURE_FIELDS[kind]
+        meta = {k: row.get(k, default) for k, default in defaults.items()}
+        meta.update(id=key, order=row["order"])
+        title, description = row.get("name", key), row.get("description", "")
+        if action in ("new", "edit"):
+            title, description = body.get("name", title), body.get("description", description)
+            if not isinstance(title, str) or not title.strip():
+                raise ValueError("名称不能为空")
+            if not isinstance(description, str):
+                raise ValueError("说明必须是字符串")
+            for field in ("order", "paths", "path"):
+                if field in meta and field in body:
+                    meta[field] = body[field]
+            if type(meta["order"]) is not int or ("path" in meta and not isinstance(meta["path"], str)):
+                raise ValueError("无效的顺序或路径")
+            if kind == "module":
+                validate_globs(meta["paths"])
+                if action == "new" or "groupId" in body:
+                    group = body.get("groupId")
+                    if not isinstance(group, str) or group not in items["group"] or items["group"][group].get("deleted"):
+                        raise ValueError("找不到工程")
+                    meta["group"] = group
+        marker = f"<!-- devconsole:{kind} {json.dumps(meta, ensure_ascii=False)} -->"
+        content = "\n\n".join(filter(None, (description.strip(), marker)))
+        labels = ["devconsole:" + kind]
+        if kind == "module" and meta["group"]:
+            labels.append("group:" + meta["group"])
+        if row.get("issue"):
+            issue = next(i for i in issues if i["number"] == row["issue"]["number"])
+        else:
+            issue = api.create_issue(title.strip(), content, labels)
+            self.remember_issue(issue)
+            if action != "delete":
+                return key
+        retained = [l["name"] for l in issue["labels"] if l["name"] != "devconsole:deleted"
+                    and not (kind == "module" and l["name"].startswith("group:"))]
+        changes = {}
+        if action == "delete":
+            changes.update(state="closed", state_reason="not_planned")
+            labels.append("devconsole:deleted")
+        elif action == "undelete":
+            changes.update(state="open", state_reason="reopened")
+        else:
+            changes.update(title=title.strip(), body=content)
+        api.ensure_labels(labels)
+        changes["labels"] = list(dict.fromkeys(retained + labels))
+        self.remember_issue(api.patch(f"{api.repo}/issues/{issue['number']}", changes))
+        return key
 
     # ------------------------------------------------------------------ read-only views
+    def paths_match(self, globs):
+        validate_globs(globs)
+        patterns = [glob_regex(g) for g in globs]
+        with self.state_lock:
+            head = self.git.run(["rev-parse", "--verify", "HEAD"]).out.strip()
+            if self._tracked_cache[0] != head:
+                result = self.git.run(["ls-files", "-z"])
+                if not result.ok:
+                    raise ValueError(first_line(result.err))
+                paths = dict.fromkeys(p for p in result.out.split("\0") if p)
+                self._tracked_cache = head, list(paths)
+            paths = self._tracked_cache[1]
+        matches = [p for p in paths if any(rx.match(p) for rx in patterns)]
+        return {"count": len(matches), "sample": matches[:20]}
+
     def project_graph(self, limit):
         import graph
         with self.state_lock:
@@ -1635,7 +1862,7 @@ class Engine:
         branch = pull.get("head", {}).get("ref") if pr else (
             f"{login}/{module['id']}/{task['id']}" if login else None)
         if not branch:
-            raise LookupError("没有找到任务对应的远程分支")
+            raise LookupError("没有找到需求对应的远程分支")
         prefix = f"refs/remotes/{self.remote}/"
         trunk = prefix + self.default_branch
         # Exact ref lookup prevents revision expressions from being interpreted.
@@ -1660,7 +1887,7 @@ class Engine:
                         or (branch_merge and branch_merge[1] == branch)):
                     base, head, *_ = parents.split()
                     return branch, base, head, pr
-        raise LookupError("本地缺少任务分支或可供审核的合并记录")
+        raise LookupError("本地缺少需求分支或可供审核的合并记录")
 
     def review_files(self, base, head):
         args = ["--literal-pathspecs", "diff", "--no-ext-diff", "--no-textconv", "-M", "-z"]

@@ -588,3 +588,10 @@ body:has(#tf-drawer:not([hidden]) .tf-panel) #toasts { right: calc(min(460px, 92
 .rv-lines { font-size: 11px; flex: none; }
 .rv-none { display: flex; gap: 8px; align-items: flex-start; padding: 4px 12px 10px 30px; font-size: 12px; } .rv-none svg.ic { color: var(--info); margin-top: 1px; }
 .rv-none.err { color: #f48771; align-items: center; }
+/* 工程 / 模块 editing */
+.mh-acts { display: inline-flex; gap: 6px; margin-left: 10px; vertical-align: 3px; font-size: 13px; font-weight: 400; }
+.st-paths { font-size: 12px; } .st-hint { font-size: 11.5px; margin-top: 3px; }
+.st-match { margin-top: 6px; font-size: 12px; padding: 6px 8px; border-radius: 4px; background: rgba(255, 255, 255, .04); max-height: 120px; overflow: auto; }
+.st-match b { display: block; margin-bottom: 2px; color: #73c991; font-weight: 600; } .st-match b.warn, .st-match .warn { color: #e5a03b; }
+.st-match .mono { font-size: 11px; color: var(--fg-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mod-tree .g-row.unsorted .label { color: var(--fg-dim); font-style: italic; }

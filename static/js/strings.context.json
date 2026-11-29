@@ -5309,5 +5309,232 @@
   "where": "decline reason used when undoing a restore without a stored reason",
   "max": 4,
   "vars": []
+ },
+ "st.act.newGroup": {
+  "where": "button / menu / dialog title",
+  "max": 4,
+  "vars": []
+ },
+ "st.act.editGroup": {
+  "where": "menu / dialog title",
+  "max": 4,
+  "vars": []
+ },
+ "st.act.deleteGroup": {
+  "where": "menu / dialog title / confirm",
+  "max": 4,
+  "vars": []
+ },
+ "st.act.newModule": {
+  "where": "menu / dialog title",
+  "max": 4,
+  "vars": []
+ },
+ "st.act.editModule": {
+  "where": "menu / dialog title / module tab button tooltip",
+  "max": 4,
+  "vars": []
+ },
+ "st.act.deleteModule": {
+  "where": "menu / dialog title / confirm",
+  "max": 4,
+  "vars": []
+ },
+ "st.f.name": {
+  "where": "dialog field",
+  "max": 2,
+  "vars": []
+ },
+ "st.f.desc": {
+  "where": "dialog field",
+  "max": 2,
+  "vars": []
+ },
+ "st.f.group": {
+  "where": "module dialog field",
+  "max": 4,
+  "vars": []
+ },
+ "st.f.paths": {
+  "where": "module dialog field: one glob per line",
+  "max": 4,
+  "vars": []
+ },
+ "st.f.pathsHint": {
+  "where": "hint under 对应文件",
+  "max": 30,
+  "vars": []
+ },
+ "st.f.groupPh": {
+  "where": "group name placeholder",
+  "max": 12,
+  "vars": []
+ },
+ "st.f.modulePh": {
+  "where": "module name placeholder",
+  "max": 8,
+  "vars": []
+ },
+ "st.f.descPh": {
+  "where": "description placeholder",
+  "max": 10,
+  "vars": []
+ },
+ "st.f.match": {
+  "where": "live preview of 对应文件",
+  "max": 9,
+  "vars": [
+   "n"
+  ]
+ },
+ "st.f.matchNone": {
+  "where": "live preview when nothing matches",
+  "max": 7,
+  "vars": []
+ },
+ "st.f.matchEmpty": {
+  "where": "live preview with no globs",
+  "max": 10,
+  "vars": []
+ },
+ "st.f.matching": {
+  "where": "live preview while loading",
+  "max": 4,
+  "vars": []
+ },
+ "st.f.matchErr": {
+  "where": "live preview error",
+  "max": 16,
+  "vars": [
+   "error"
+  ]
+ },
+ "st.groupNotEmpty": {
+  "where": "toast when deleting a non-empty group",
+  "max": 12,
+  "vars": []
+ },
+ "st.groupNotEmptyN": {
+  "where": "toast detail",
+  "max": 8,
+  "vars": [
+   "n"
+  ]
+ },
+ "st.dlg.deleteGroup": {
+  "where": "delete group confirm body",
+  "max": 20,
+  "vars": [
+   "name"
+  ]
+ },
+ "st.dlg.deleteModule": {
+  "where": "delete module confirm body",
+  "max": 40,
+  "vars": [
+   "name",
+   "n"
+  ]
+ },
+ "st.op.newGroup": {
+  "where": "op title",
+  "max": 20,
+  "vars": [
+   "name"
+  ]
+ },
+ "st.op.editGroup": {
+  "where": "op title",
+  "max": 20,
+  "vars": [
+   "name"
+  ]
+ },
+ "st.op.deleteGroup": {
+  "where": "op title",
+  "max": 20,
+  "vars": [
+   "name"
+  ]
+ },
+ "st.op.newModule": {
+  "where": "op title",
+  "max": 20,
+  "vars": [
+   "name"
+  ]
+ },
+ "st.op.editModule": {
+  "where": "op title",
+  "max": 20,
+  "vars": [
+   "name"
+  ]
+ },
+ "st.op.deleteModule": {
+  "where": "op title",
+  "max": 20,
+  "vars": [
+   "name"
+  ]
+ },
+ "st.toast.groupCreated": {
+  "where": "toast",
+  "max": 16,
+  "vars": [
+   "name"
+  ]
+ },
+ "st.toast.groupEdited": {
+  "where": "toast",
+  "max": 5,
+  "vars": []
+ },
+ "st.toast.groupDeleted": {
+  "where": "toast",
+  "max": 5,
+  "vars": []
+ },
+ "st.toast.moduleCreated": {
+  "where": "toast",
+  "max": 16,
+  "vars": [
+   "name"
+  ]
+ },
+ "st.toast.moduleEdited": {
+  "where": "toast",
+  "max": 5,
+  "vars": []
+ },
+ "st.toast.moduleDeleted": {
+  "where": "toast",
+  "max": 15,
+  "vars": []
+ },
+ "explorer.unsorted": {
+  "where": "tree node for requirements whose module was deleted",
+  "max": 3,
+  "vars": []
+ },
+ "explorer.unsortedTip": {
+  "where": "tooltip on the 未归类 node",
+  "max": 10,
+  "vars": []
+ },
+ "explorer.more": {
+  "where": "tree header ··· menu tooltip",
+  "max": 4,
+  "vars": []
+ },
+ "st.toast.moduleDeletedEmpty": {
+  "where": "toast (module had no requirements)",
+  "max": 5,
+  "vars": []
+ },
+ "st.f.matchUnavailable": {
+  "where": "live preview when /api/paths/match is missing",
+  "max": 17,
+  "vars": []
  }
 }

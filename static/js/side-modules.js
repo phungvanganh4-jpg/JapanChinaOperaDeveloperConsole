@@ -7,7 +7,7 @@
 // Keyboard: ↑↓ Home End move, → expand/enter, ← collapse/parent, Enter open, Space toggle, F2 edit, Shift+F10 menu.
 import { app } from "./store.js";
 import { registerView } from "./layout.js";
-import { registerActions, requestRender } from "./core.js";
+import { registerActions, requestRender, openMenu } from "./core.js";
 import { icon } from "./icons.js";
 import { esc, avatar, pname, progressBar, pctOf, statusLabel } from "./util.js";
 import { t } from "./t.js";
@@ -15,6 +15,7 @@ import { agentSquares } from "./members.js";
 import { typeStack } from "./tasktypes.js";
 import { sortTasks, prioBadge, prioRank, flowOf, flowLabel, typeSlot, prioSlot, meKey, drawerKey, isBusy, openTaskPanel, moreItems } from "./taskflow.js";
 import { openModule } from "./commands.js";
+import { moduleDialog, groupDialog } from "./structure.js";
 
 const OPEN = (tk) => !["done", "rejected"].includes(tk.status);
 const exp = (k, def) => app.ui.expanded[k] ?? def; // "t3*" keys: tree state reset once for the v3 defaults
@@ -86,15 +87,27 @@ function build(s) {
     active.forEach((m) => moduleRow(m, [key]));
     if (finished.length && !app.ui.treeOpenOnly) fold("gd", g.id, [key], t("explorer.doneN", { n: finished.length }), (a) => finished.forEach((m) => moduleRow(m, a)));
   }
+  const listed = new Set(s.groups.flatMap((g) => g.moduleIds));
+  const orphans = s.modules.filter((m) => !listed.has(m.id) && m.tasks.length);
+  if (orphans.length) {
+    const key = "g:__unsorted", ek = "t3g:__unsorted", open = exp(ek, true), n = orphans.reduce((a, m) => a + m.tasks.filter(OPEN).length, 0);
+    push(key, [], false, () => `<div class="row tree-row g-row unsorted" data-key="g-__unsorted" ${attrs(key, [], `data-action="tree-toggle-key" data-id2="${esc(ek)}" data-def="1" aria-expanded="${open}"`)} title="${esc(t("explorer.unsortedTip"))}">
+      ${lead("", { can: true, pin: !open })}<span class="label">${esc(t("explorer.unsorted"))}</span><span class="end">${n ? `<span class="ocount">${n}</span>` : ""}</span></div>`);
+    if (open) for (const m of orphans) {
+      // the backend's 未归类 pseudo-module: list its requirements directly instead of a second 未归类 row
+      if (/^_|unsorted|uncategor/i.test(m.id) || m.name === t("explorer.unsorted")) sortTasks(m.tasks).forEach((tk) => taskRow(m, tk, [key]));
+      else moduleRow(m, [key]);
+    }
+  }
   return rows;
 }
 
 registerView("modules", {
   title: t("explorer.title"), icon: "modules", kbd: "Ctrl+Shift+E",
   actions: () => `<button class="btn sm sb-new" data-action="tf-new" title="${esc(t("tf.act.new"))}">${icon("plus")}${esc(t("tf.act.new"))}</button>
+    <button class="btn secondary sm sb-new" data-action="st-new-group" title="${esc(t("st.act.newGroup"))}">${esc(t("st.act.newGroup"))}</button>
     <button class="icon-btn ${app.ui.treeOpenOnly ? "on" : ""}" data-action="tree-open-only" aria-pressed="${!!app.ui.treeOpenOnly}" title="${esc(t("explorer.openOnly"))}">${icon("filter")}</button>
-    <button class="icon-btn" data-action="tree-expand" title="${esc(t("explorer.expandAll"))}">${icon("expand")}</button>
-    <button class="icon-btn" data-action="tree-collapse" title="${esc(t("explorer.collapseAll"))}">${icon("collapse")}</button>`,
+    <button class="icon-btn" data-action="tree-more" title="${esc(t("explorer.more"))}" aria-label="${esc(t("explorer.more"))}">${icon("ellipsis")}</button>`,
   render() {
     const s = app.state;
     if (!s.groups.length) return `<div class="empty">${esc(t("explorer.empty"))}</div>`;
@@ -117,6 +130,12 @@ registerActions({
   "tree-expand": () => setAll(true),
   "tree-collapse": () => setAll(false),
   "tree-open-only": () => { app.ui.treeOpenOnly = !app.ui.treeOpenOnly; app.saveUi(); requestRender(); },
+  "tree-more": (el) => { const r = el.getBoundingClientRect(); openMenu(r.left, r.bottom + 4, [
+    { label: t("st.act.newModule") + "…", icon: "plus", run: () => moduleDialog(null) },
+    { label: t("st.act.newGroup") + "…", icon: "plus", run: () => groupDialog(null) },
+    { sep: true },
+    { label: t("explorer.expandAll"), icon: "expand", run: () => setAll(true) },
+    { label: t("explorer.collapseAll"), icon: "collapse", run: () => setAll(false) }]); },
 });
 
 // hover: light the guide of the hovered row's parent (a <style> rule survives re-renders)

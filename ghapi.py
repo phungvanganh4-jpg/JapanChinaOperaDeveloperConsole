@@ -32,6 +32,13 @@ class APIError(Exception):
         self.status = status
 
 
+STRUCTURE_LABELS = {"devconsole:group", "devconsole:module"}
+
+
+def is_structure_issue(issue):
+    return any(label["name"] in STRUCTURE_LABELS for label in issue.get("labels", []))
+
+
 class GitHubAPI:
     def __init__(self, owner: str, name: str, token: str, api_base: str = API, proxy=None):
         self.opener = proxy_opener((proxy or resolve_proxy()).url)
@@ -128,12 +135,14 @@ class GitHubAPI:
             page += 1
 
     def poll(self):
-        params = dict(state="all", sort="updated", direction="desc")
-        return self.pages("pulls", **params), [i for i in self.pages("issues", **params) if "pull_request" not in i]
+        return self.pages("pulls", state="all", sort="updated", direction="desc"), self.list_issues()
+
+    def list_issues(self):
+        return [i for i in self.pages("issues", state="all", sort="updated", direction="desc") if "pull_request" not in i]
 
     def find_issue(self, mid, tid):
         rows = self.pages("issues", state="all", labels=f"task:{mid}/{tid}")
-        return next((i for i in rows if "pull_request" not in i), None)
+        return next((i for i in rows if "pull_request" not in i and not is_structure_issue(i)), None)
 
     def ensure_labels(self, names):
         colors = {"module": "5319e7", "type": "1d76db", "status": "fbca04", "priority": "d93f0b"}

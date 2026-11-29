@@ -104,7 +104,9 @@ function render(tab) {
 
   return `<div class="modview">
     <header class="mod-head" data-fx="mod:${esc(m.id)}"><div class="grow">
-      <h1>${esc(m.name)} ${statusBadge(m.status)}</h1>
+      <h1>${esc(m.name)} ${statusBadge(m.status)}<span class="mh-acts">${canWrite()
+        ? `<button class="btn secondary sm tf-hbtn" data-action="st-edit-module" data-id="${esc(m.id)}" title="${esc(t("st.act.editModule"))}">${icon("edit")}${esc(t("tf.hdr.edit"))}</button><button class="btn secondary sm tf-hbtn danger" data-action="st-delete-module" data-id="${esc(m.id)}" title="${esc(t("st.act.deleteModule"))}">${icon("trash")}${esc(t("tf.hdr.delete"))}</button>`
+        : `<button class="btn secondary sm tf-hbtn" data-action="tf-open-account" title="${esc(t("tf.guard.token"))}">${icon("lock")}${esc(t("tf.readOnlyLink"))}</button>`}</span></h1>
       <div class="mh-desc">${esc(m.description)}</div>
       <div class="mh-meta"><span class="chip">${icon("modules", "inline-ic")}${esc(g ? g.name : m.group)}</span>${m.regions.map(regionChip).join("")}
         ${moduleAgents(m.id).length ? `<span class="mh-agents">${agentSquares(m.id)}<span class="faint" style="font-size:12px">${esc(t("members.agentsWorking", { n: moduleAgents(m.id).length }))}</span></span>` : ""}

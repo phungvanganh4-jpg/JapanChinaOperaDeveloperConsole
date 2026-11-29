@@ -8,6 +8,7 @@ import { openModule, openCommit, openAsset, openDiff } from "./commands.js";
 import { openTaskPanel, stepActions, moreItems, typeItems, prioItems, canWrite, tokenFixItem } from "./taskflow.js";
 import { showView } from "./layout.js";
 import { toggleKey, moduleKey, groupKey } from "./side-modules.js";
+import { groupMenuItems, moduleMenuItems } from "./structure.js";
 
 const registry = [];
 /** registerContext(selector, (el, ev) => items[]); items: {label, icon?, kbd?, danger?, disabled?, run} | {sep:true} */
@@ -59,12 +60,14 @@ registerContext(".tree-row.m-row, .mcard", (el) => {
   return [{ label: t("ctx.openModule"), icon: "modules", kbd: "Enter", run: () => openModule(id, false) },
     ...(has && el.classList.contains("tree-row") ? [{ label: open ? t("ctx.collapse") : t("ctx.expand"), icon: "chevR", kbd: t("ctx.dblClick"), run: () => toggleKey(moduleKey(id), m.tasks.some((x) => !["done", "rejected"].includes(x.status))) }] : []),
     { label: t("ctx.newTaskHere"), icon: "plus", run: call("tf-new", { mod: id }) },
+    { sep: true }, ...moduleMenuItems(m),
     { sep: true }, { label: t("ctx.copyModuleId"), icon: "copy", run: () => copy(id, t("ctx.moduleId")) }];
 });
 // ---------- group rows ----------
 registerContext(".tree-row.g-row", (el) => {
-  const gid = el.dataset.id;
-  return [{ label: t("ctx.newTaskPick"), icon: "plus", run: call("tf-new", {}) },
+  const gid = el.dataset.id, g = app.group(gid);
+  return [...(g ? [...groupMenuItems(g), { sep: true }] : []),
+    { label: t("ctx.newTaskPick"), icon: "plus", run: call("tf-new", {}) },
     { sep: true },
     { label: t("ctx.collapseOthers"), icon: "collapse", run: () => { for (const g of app.state.groups) app.ui.expanded[groupKey(g.id)] = g.id === gid; app.saveUi(); requestRender(); } },
     { label: t("explorer.expandAll"), icon: "expand", run: () => actions["tree-expand"]() },

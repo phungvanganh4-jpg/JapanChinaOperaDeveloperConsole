@@ -127,7 +127,7 @@ const RV = {
 function rvData(s, mid, tid, nowIso, shift) {
   const f = RV[`${mid}/${tid}`];
   const m = s.modules.find((x) => x.id === mid), tk = m && m.tasks.find((x) => x.id === tid);
-  if (!f || !tk) return { branch: null, reason: "没有找到任务对应的远程分支" };
+  if (!f || !tk) return { branch: null, reason: "没有找到需求对应的远程分支" };
   const files = f.files.map(({ img, ...x }) => ({ additions: 0, deletions: 0, binary: false, ...x }));
   const summary = { code: 0, texture: 0, model: 0, data: 0, lang: 0, other: 0, additions: 0, deletions: 0 };
   for (const x of files) { summary[x.kind] = (summary[x.kind] || 0) + 1; summary.additions += x.additions; summary.deletions += x.deletions; }
@@ -150,6 +150,34 @@ function rvDiff(mid, tid, path) {
 }
 const rvCommits = new Map(); // sha -> review commit (so 查看提交 opens a commit tab in the demo)
 const rvImg = (mid, tid, path, ref) => { const f = (RV[`${mid}/${tid}`] || { files: [] }).files.find((x) => x.path === path); return f && f.img ? f.img[ref === "review-base" ? 0 : 1] : null; };
+/** ASCII slug id from a name, or <prefix>-<base36 time> for CJK names (ids are immutable). */
+function slugId(name, prefix, taken) {
+  let id = String(name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  if (!id) id = `${prefix}-${Date.now().toString(36)}`;
+  let out = id, n = 2; while (taken.includes(out)) out = `${id}-${n++}`;
+  return out;
+}
+/** Demo repo file list for GET /api/paths/match. */
+const DEMO_FILES = [
+  "demo-core/src/main/java/com/example/democore/DemoCore.java", "demo-core/src/main/java/com/example/democore/jam/JamJarItem.java",
+  "demo-core/src/main/java/com/example/democore/pouch/SeedPouchItem.java", "demo-core/src/main/java/com/example/democore/pouch/SeedPouchMenu.java",
+  "demo-core/src/main/java/com/example/democore/windmill/WindmillBlock.java", "demo-core/src/main/java/com/example/democore/windmill/WindmillRenderer.java",
+  "demo-core/src/main/resources/assets/democore/textures/item/jam_jar.png", "demo-core/src/main/resources/assets/democore/textures/item/seed_pouch.png",
+  "demo-core/src/main/resources/assets/democore/textures/block/windmill_sail.png", "demo-core/src/main/resources/assets/democore/models/item/jam_jar.json",
+  "demo-core/src/main/resources/assets/democore/lang/zh_cn.json", "demo-mobs/src/main/java/com/example/demomobs/entity/Postman.java",
+  "demo-mobs/src/main/java/com/example/demomobs/entity/Scarecrow.java", "demo-mobs/src/main/resources/assets/demomobs/textures/entity/postman.png",
+  "tools/ci/build_all.sh", "roadmap.json", "README.md"];
+function globRe(g) {
+  let r = "";
+  for (let i = 0; i < g.length; i++) {
+    const c = g[i];
+    if (c === "*" && g[i + 1] === "*") { r += g[i + 2] === "/" ? "(?:.*/)?" : ".*"; i += g[i + 2] === "/" ? 2 : 1; }
+    else if (c === "*") r += "[^/]*";
+    else if (c === "?") r += "[^/]";
+    else r += c.replace(/[.+^${}()|[\]\\]/g, "\\$&");
+  }
+  return new RegExp("^" + r + "$");
+}
 const comments = new Map();
 const cm = (mid, tid) => { const k = `${mid}/${tid}`; if (!comments.has(k)) comments.set(k, []); return comments.get(k); };
 function seedComments(s) {
@@ -269,7 +297,7 @@ export async function mockTransport(opts = {}) {
     try { res = fn(); } catch (e) { res = { ok: false, message: String(e.message || e), output: "" }; }
     h.op({ id, kind, status: res.ok ? "ok" : "error", title, output: res.output || res.message });
     snapshot();
-    return { ok: res.ok, opId: id, message: res.message, output: res.output || "" };
+    return { ...res, ok: res.ok, opId: id, message: res.message, output: res.output || "" };   // keep extras such as the new id
   }
   const find = (p) => s.local.changes.find((c) => c.path === p);
   const tfFind = (b) => { const m = s.modules.find((x) => x.id === b.moduleId); return { m, tk: m && m.tasks.find((x) => x.id === b.taskId) }; };
@@ -288,7 +316,7 @@ export async function mockTransport(opts = {}) {
   };
   /** Every task edit writes the task's GitHub issue (created lazily) and applies at once; it needs the token. */
   const editOp = (title, b, fn) => runOp("task", title, () => {
-    const { m, tk } = tfFind(b); if (!tk) return { ok: false, message: "找不到任务" };
+    const { m, tk } = tfFind(b); if (!tk) return { ok: false, message: "找不到需求" };
     if (!(s.auth.token && s.auth.token.present && s.auth.token.ok !== false)) return { ok: false, message: "需要 GitHub 令牌", output: "HTTP 412" };
     openIssue(tk);
     tk.updatedAt = nowIso();
@@ -385,7 +413,70 @@ export async function mockTransport(opts = {}) {
       trash.delete(k); m.tasks.splice(Math.min(x.at, m.tasks.length), 0, x.tk); if (x.tk.issue) x.tk.issue.state = "open"; x.tk.updatedAt = nowIso();
       return { ok: true, message: `已恢复：${x.tk.title}` };
     }, 400),
-    "/api/task/new": (b) => tfOp("新建任务", () => {
+    // ---- 工程 / 模块 (contract v12): instant edits, soft delete with undelete ----
+    "/api/group/new": (b) => tfOp("新建工程", () => {
+      const name = String(b.name || "").trim(); if (!name) return { ok: false, message: "名称不能为空" };
+      const id = slugId(name, "g", s.groups.map((g) => g.id));
+      s.groups.push({ id, name, path: b.path || "", description: b.description || "", moduleIds: [], progress: { done: 0, total: 0, pct: 0 } });
+      return { ok: true, message: `已新建工程：${name}`, id };
+    }, 400),
+    "/api/group/edit": (b) => tfOp("编辑工程", () => {
+      const g = s.groups.find((x) => x.id === b.groupId); if (!g) return { ok: false, message: "找不到工程" };
+      for (const k of ["name", "description", "path"]) if (k in b) g[k] = b[k];
+      return { ok: true, message: `已更新工程：${g.name}` };
+    }, 400),
+    "/api/group/delete": (b) => tfOp("删除工程", () => {
+      const i = s.groups.findIndex((x) => x.id === b.groupId); if (i < 0) return { ok: false, message: "找不到工程" };
+      if (s.groups[i].moduleIds.some((id) => s.modules.some((m) => m.id === id))) return { ok: false, message: "请先移走或删除其中的模块" };
+      trash.set("g:" + b.groupId, { g: s.groups[i], at: i }); s.groups.splice(i, 1);
+      return { ok: true, message: "已删除工程" };
+    }, 400),
+    "/api/group/undelete": (b) => tfOp("恢复工程", () => {
+      const x = trash.get("g:" + b.groupId); if (!x) return { ok: false, message: "找不到已删除的工程" };
+      trash.delete("g:" + b.groupId); s.groups.splice(Math.min(x.at, s.groups.length), 0, x.g);
+      return { ok: true, message: `已恢复工程：${x.g.name}` };
+    }, 400),
+    "/api/module/new": (b) => tfOp("新建模块", () => {
+      const g = s.groups.find((x) => x.id === b.groupId); if (!g) return { ok: false, message: "找不到工程" };
+      const name = String(b.name || "").trim(); if (!name) return { ok: false, message: "名称不能为空" };
+      const id = slugId(name, "m", s.modules.map((m) => m.id));
+      s.modules.push({ id, group: g.id, name, description: b.description || "", regions: [], paths: b.paths || [], status: "planned", progress: { done: 0, total: 0, pct: 0 },
+        tasks: [], owners: [], contributors: [], activeBranches: [], localChanges: 0, lastCommit: null, lastActivityAt: null, pulls: [] });
+      g.moduleIds.push(id);
+      return { ok: true, message: `已新建模块：${name}`, id };
+    }, 400),
+    "/api/module/edit": (b) => tfOp("编辑模块", () => {
+      const m = s.modules.find((x) => x.id === b.moduleId); if (!m) return { ok: false, message: "找不到模块" };
+      for (const k of ["name", "description", "paths"]) if (k in b) m[k] = b[k];
+      if (b.groupId && b.groupId !== m.group) {
+        const to = s.groups.find((x) => x.id === b.groupId); if (!to) return { ok: false, message: "找不到工程" };
+        for (const g of s.groups) g.moduleIds = g.moduleIds.filter((id) => id !== m.id);
+        to.moduleIds.push(m.id); m.group = to.id;
+      }
+      return { ok: true, message: `已更新模块：${m.name}` };
+    }, 400),
+    "/api/module/delete": (b) => tfOp("删除模块", () => {
+      const i = s.modules.findIndex((x) => x.id === b.moduleId); if (i < 0) return { ok: false, message: "找不到模块" };
+      const m = s.modules[i], g = s.groups.find((x) => x.moduleIds.includes(m.id));
+      trash.set("m:" + m.id, { m, at: i, gid: g && g.id, gi: g ? g.moduleIds.indexOf(m.id) : -1, taskIds: m.tasks.map((x) => x.id) });
+      s.modules.splice(i, 1); if (g) g.moduleIds = g.moduleIds.filter((id) => id !== m.id);
+      if (m.tasks.length) {   // its requirements become 未归类
+        let u = s.modules.find((x) => x.id === "_unsorted");
+        if (!u) { u = { id: "_unsorted", group: null, name: "未归类", description: "", regions: [], paths: [], status: "planned", progress: { done: 0, total: 0, pct: 0 }, tasks: [], owners: [], contributors: [], activeBranches: [], localChanges: 0, lastCommit: null, lastActivityAt: null, pulls: [] }; s.modules.push(u); }
+        u.tasks.push(...m.tasks); m.tasks = [];
+      }
+      return { ok: true, message: `已删除模块：${m.name}` };
+    }, 400),
+    "/api/module/undelete": (b) => tfOp("恢复模块", () => {
+      const x = trash.get("m:" + b.moduleId); if (!x) return { ok: false, message: "找不到已删除的模块" };
+      trash.delete("m:" + b.moduleId);
+      const u = s.modules.find((y) => y.id === "_unsorted");
+      if (u) { x.m.tasks = u.tasks.filter((tk) => x.taskIds.includes(tk.id)); u.tasks = u.tasks.filter((tk) => !x.taskIds.includes(tk.id)); if (!u.tasks.length) s.modules.splice(s.modules.indexOf(u), 1); }
+      s.modules.splice(Math.min(x.at, s.modules.length), 0, x.m);
+      const g = s.groups.find((y) => y.id === x.gid); if (g && !g.moduleIds.includes(x.m.id)) g.moduleIds.splice(Math.max(0, x.gi), 0, x.m.id);
+      return { ok: true, message: `已恢复模块：${x.m.name}` };
+    }, 400),
+    "/api/task/new": (b) => tfOp("新建需求", () => {
       const m = s.modules.find((x) => x.id === b.moduleId); if (!m) return { ok: false, message: "找不到模块" };
       if (!String(b.title || "").trim()) return { ok: false, message: "标题不能为空" };
       const n = 40 + Math.floor(Math.random() * 50);
@@ -395,33 +486,33 @@ export async function mockTransport(opts = {}) {
       if (b.description) say(m, tk, "comment", b.description);
       return { ok: true, message: `已创建议题 #${n}：${tk.title}`, output: `POST /repos/example-org/DemoPack/issues → #${n}` };
     }),
-    "/api/task/comment": (b) => tfOp("发表评论", () => { const { m, tk } = tfFind(b); if (!tk) return { ok: false, message: "找不到任务" }; say(m, tk, "comment", String(b.body || "")); return { ok: true, message: "已发表评论" }; }, 250),
-    "/api/task/claim": (b) => tfOp("认领任务", () => {
-      const { m, tk } = tfFind(b); if (!tk) return { ok: false, message: "找不到任务" };
-      if (!["todo", "doing"].includes(tk.status)) return { ok: false, message: "只能认领待办或进行中的任务" };
+    "/api/task/comment": (b) => tfOp("发表评论", () => { const { m, tk } = tfFind(b); if (!tk) return { ok: false, message: "找不到需求" }; say(m, tk, "comment", String(b.body || "")); return { ok: true, message: "已发表评论" }; }, 250),
+    "/api/task/claim": (b) => tfOp("认领需求", () => {
+      const { m, tk } = tfFind(b); if (!tk) return { ok: false, message: "找不到需求" };
+      if (!["todo", "doing"].includes(tk.status)) return { ok: false, message: "只能认领待办或进行中的需求" };
       tk.claimedBy = me(); tk.status = "doing"; say(m, tk, "claim", "认领"); return { ok: true, message: `已认领：${tk.title}` };
     }),
-    "/api/task/unclaim": (b) => tfOp("放弃任务", () => {
-      const { m, tk } = tfFind(b); if (!tk || tk.claimedBy !== me()) return { ok: false, message: "只能放弃自己认领的任务" };
+    "/api/task/unclaim": (b) => tfOp("放弃需求", () => {
+      const { m, tk } = tfFind(b); if (!tk || tk.claimedBy !== me()) return { ok: false, message: "只能放弃自己认领的需求" };
       tk.claimedBy = null; tk.status = "todo"; say(m, tk, "comment", "放弃认领"); return { ok: true, message: `已放弃：${tk.title}` };
     }),
-    "/api/task/submit": (b) => tfOp("提交任务", () => {
-      const { m, tk } = tfFind(b); if (!tk || tk.status !== "doing") return { ok: false, message: "只能提交进行中的任务" };
+    "/api/task/submit": (b) => tfOp("提交需求", () => {
+      const { m, tk } = tfFind(b); if (!tk || tk.status !== "doing") return { ok: false, message: "只能提交进行中的需求" };
       if (b.pr) tk.pr = { number: b.pr, url: `${GHU}/pull/${b.pr}`, state: "open" };
       tk.status = "review"; say(m, tk, "submit", `提交${b.pr ? ` PR #${b.pr}` : ""}${b.note ? "：" + b.note : ""}`);
       return { ok: true, message: `已提交，等待人工确认：${tk.title}` };
     }),
-    "/api/task/reject": (b) => tfOp("驳回任务", () => {
-      const { m, tk } = tfFind(b); if (!tk || tk.status !== "review") return { ok: false, message: "只能驳回待人工确认的任务" };
+    "/api/task/reject": (b) => tfOp("驳回需求", () => {
+      const { m, tk } = tfFind(b); if (!tk || tk.status !== "review") return { ok: false, message: "只能驳回待人工确认的需求" };
       if (!String(b.reason || "").trim()) return { ok: false, message: "请填写驳回理由" };
       tk.status = "doing"; say(m, tk, "reject", b.reason.trim()); return { ok: true, message: `已驳回：${tk.title}` };
     }),
     "/api/task/approve": (b) => tfOp("确认完成", () => {
-      const { m, tk } = tfFind(b); if (!tk || tk.status !== "review") return { ok: false, message: "只有待人工确认的任务可以确认完成" };
+      const { m, tk } = tfFind(b); if (!tk || tk.status !== "review") return { ok: false, message: "只有待人工确认的需求可以确认完成" };
       tk.status = "done"; tk.approvedBy = me(); tk.approvedAt = nowIso(); say(m, tk, "approve", "确认完成"); tk.issue.state = "closed";
       return { ok: true, message: `已确认完成：${tk.title}（关闭议题 #${tk.issue.number}）` };
     }),
-    "/api/task/meta": (b) => tfOp("修改分类/紧急度", () => { const { tk } = tfFind(b); if (!tk) return { ok: false, message: "找不到任务" }; if (b.type) tk.type = b.type; if (b.priority) tk.priority = b.priority; tk.updatedAt = nowIso(); return { ok: true, message: "已更新分类与紧急度" }; }, 300),
+    "/api/task/meta": (b) => tfOp("修改分类/紧急度", () => { const { tk } = tfFind(b); if (!tk) return { ok: false, message: "找不到需求" }; if (b.type) tk.type = b.type; if (b.priority) tk.priority = b.priority; tk.updatedAt = nowIso(); return { ok: true, message: "已更新分类与紧急度" }; }, 300),
     "/api/auth/select": (b) => runOp("auth", "选择 GitHub 账号", () => {
       if (!s.auth.accounts.includes(b.account)) return { ok: false, message: `没有名为 ${b.account} 的账号`, output: "" };
       Object.assign(s.auth, { account: b.account, method: "gcm", canPush: true, checkedAt: nowIso(), checkError: null });
@@ -507,6 +598,11 @@ $ git config --local user.email "${b.email.trim()}"` };
         if (!c) throw new Error("找不到提交 " + q.sha);
         return { ...c, body: c.agent ? `Agent: ${c.agent}` : "", parents: [], files: [], diff: "", truncated: false };
       }
+      if (path.startsWith("/api/paths/match")) {
+        const globs = new URLSearchParams(path.split("?")[1] || "").getAll("glob").filter(Boolean);
+        const res = globs.map(globRe), hits = DEMO_FILES.filter((f) => res.some((re) => re.test(f)));
+        return { count: hits.length, sample: hits.slice(0, 20) };
+      }
       if (path === "/api/review") return rvData(s, q.moduleId, q.taskId, nowIso, shift);
       if (path === "/api/review/diff") return rvDiff(q.moduleId, q.taskId, q.path);
       if (path === "/api/push/preview") return previewFor();
@@ -527,9 +623,9 @@ $ git config --local user.email "${b.email.trim()}"` };
       if (path === "/api/graph") return j("mock/graph.json");
       if (path === "/api/mechanics") return j("mock/mechanics.json");
       if (path === "/api/task/brief") {
-        const { m, tk } = tfFind(q); if (!tk) throw new Error("找不到任务");
+        const { m, tk } = tfFind(q); if (!tk) throw new Error("找不到需求");
         const br = `${me()}/${m.id}/${tk.id}`;
-        return { text: `任务：${tk.title}（${t2(tk.type)} · ${tk.priority || "—"}）
+        return { text: `需求：${tk.title}（${t2(tk.type)} · ${tk.priority || "—"}）
 模块：${m.name}（${m.id}）— ${m.description}
 相关路径：${m.paths.join("、")}
 请在分支 ${br} 上完成，完成后推送并开 PR。

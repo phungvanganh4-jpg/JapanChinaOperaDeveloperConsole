@@ -547,6 +547,36 @@ All three GETs take `moduleId` and `taskId` and read locally available Git objec
 - `/api/review/diff` also takes `path` and returns `{path, diff, truncated, binary}` for a changed file. The unified patch is capped at 400,000 bytes. Use the new path for a rename.
 - `/api/raw` accepts `ref=review-base` or `ref=review-head` with the repository-relative `path`. For a rename use `oldPath` on the base side. A missing blob returns HTTP 404.
 
+## Groups and modules editable in the console (v12)
+
+The user decided (2026-11-29): the hierarchy is **工程 (group) → 模块 (module) → 需求 (task)**, with **需求** as the only UI word for level 3. All three levels can be created and edited in the console, take effect instantly, are stored on GitHub, and **never create a branch or PR**.
+
+**Storage.** One GitHub Issue per group and per module, created lazily the first time a seed (`roadmap.json`) group or module is edited, or on creation.
+- **Group issue:** label `devconsole:group`. Title = the group name. Body = the description plus `<!-- devconsole:group {"id","path","order"} -->`.
+- **Module issue:** label `devconsole:module` and `group:<groupId>`. Title = the module name. Body = the description plus `<!-- devconsole:module {"id","group","paths":[...],"regions":[...],"order"} -->`.
+- **Merge rule:** start from the `roadmap.json` seed groups and modules. An issue with the same `id` overrides name, description, paths, group and order. An issue with a new `id` is added. An issue closed with `devconsole:deleted` hides it.
+- Requirements keep linking via `module:<id>`. A module's requirements still count toward its progress after it moves to another group.
+- **ids:** ASCII slug from the name if possible, otherwise `m-<base36 timestamp>` / `g-<…>`. Ids are immutable after creation.
+
+**Endpoints.** All are POST + JSON with the session secret, need a token (412 otherwise), and return `OpResult`.
+
+| Path | Body |
+| --- | --- |
+| `/api/group/new` | `{name, description?, path?}` → returns the new id |
+| `/api/group/edit` | `{groupId, name?, description?, path?, order?}` |
+| `/api/group/delete` | `{groupId}`. Refused while the group still has visible modules: 「请先移走或删除其中的模块」 |
+| `/api/group/undelete` | `{groupId}` |
+| `/api/module/new` | `{groupId, name, description?, paths?: string[]}` → returns the new id |
+| `/api/module/edit` | `{moduleId, name?, description?, groupId?, paths?, order?}` |
+| `/api/module/delete` | `{moduleId}`. Allowed; its requirements become 「未归类」 (still listed under a 未归类 node) |
+| `/api/module/undelete` | `{moduleId}` |
+
+`GET /api/paths/match?glob=<g>&glob=<g>…` → `{count, sample: [first 20 repo paths]}`. A live preview for the path editor, using the same glob semantics as module matching, over the repo's tracked files.
+
+**State.**
+- Each group and module gets `source: "seed" | "github"` and `issue: {number, url} | null`.
+- A `未归类` pseudo-module exists for requirements whose module was deleted or is unknown.
+
 ## Conventions for contributors and agents
 
 - **Branch names**: `<who>/<moduleId>/<topic>`, e.g. `alice-dev/windmill/sails`. The console maps branches to modules from the name, falling back to the files they change.

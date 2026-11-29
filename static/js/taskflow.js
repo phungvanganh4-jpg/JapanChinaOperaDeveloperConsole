@@ -191,17 +191,20 @@ document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.defau
 
 // ---------- actions ----------
 /** undo: {what, inv: {path, body} | null}; inv null = recorded but not undoable (submit / approve / reject). */
-async function act(path, body, title, okToast, undo = null) {
-  const key = `${body.moduleId}/${body.taskId}`;
+/** Shared POST helper for 需求 / 模块 / 工程 operations: busy row, toast, optional undo entry.
+ *  undo.inv may be a function of the OpResult (create → delete needs the new id). */
+export async function act(path, body, title, okToast, undo = null) {
+  const key = `${body.moduleId || body.groupId || ""}/${body.taskId || ""}`;
   if (inflight.has(key)) return null;
   inflight.add(key); renderDrawer(); requestRender();
   try {
     const canUndo = !!(undo && undo.inv);
     const r = await runOp("task", path, body, title, okToast || canUndo ? { quiet: true } : {});
     if (r && r.ok) {
-      const entry = undo ? pushUndo(undo) : null;
+      const inv = undo && typeof undo.inv === "function" ? undo.inv(r) : undo && undo.inv;
+      const entry = undo ? pushUndo({ ...undo, inv }) : null;
       if (okToast || canUndo) setTimeout(() => toast("ok", okToast ? okToast(r) : r.message || t("common.done"), "", undefined,
-        canUndo ? { action: { label: t("tf.undo.btn"), run: () => runUndo(entry) } } : {}), 350);
+        entry && entry.inv ? { action: { label: t("tf.undo.btn"), run: () => runUndo(entry) } } : {}), 350);
       if (drawer) loadComments();
     }
     return r;
@@ -230,10 +233,10 @@ document.addEventListener("keydown", (e) => {
 });
 const cur = () => drawer && find(drawer.mid, drawer.tid);
 const pick = (el) => (el && el.dataset && el.dataset.task ? find(el.dataset.mod, el.dataset.task) : cur());
-const field = (label, input) => `<div class="field"><label>${esc(label)}</label>${input}</div>`;
+export const field = (label, input) => `<div class="field"><label>${esc(label)}</label>${input}</div>`;
 const typeSelect = (v) => `<select class="select" name="type">${TYPES.map((x) => `<option value="${x}" ${x === v ? "selected" : ""}>${esc(t("tf.type." + x))}</option>`).join("")}</select>`;
 const prioPicks = (v) => `<div class="status-picks">${PRIOS.map((p) => `<button type="button" data-p="${p}" class="${p === v ? "on" : ""}"><span class="prio ${p}">${p}</span>${esc(t("tf.prio." + p))}</button>`).join("")}</div>`;
-function dialog(title, sub, bodyHtml, okLabel, onOk, { danger = false, validate, prio } = {}) {
+export function dialog(title, sub, bodyHtml, okLabel, onOk, { danger = false, validate, prio, mount } = {}) {
   let p = prio || null;
   openDialog(`<h3>${esc(title)}</h3>${sub ? `<div class="sub">${esc(sub)}</div>` : ""}${bodyHtml}
     <div class="btns"><button class="btn secondary" data-k="cancel">${esc(t("common.cancel"))}</button><button class="btn ${danger ? "danger" : ""}" data-k="ok">${esc(okLabel)}</button></div>`, (dlg, close) => {
@@ -255,6 +258,7 @@ function dialog(title, sub, bodyHtml, okLabel, onOk, { danger = false, validate,
     };
     dlg.addEventListener("keydown", (e) => { if (e.isComposing || e.keyCode === 229) return; if (e.key === "Enter" && e.target.matches("input.input") && !ok.disabled) { e.preventDefault(); ok.click(); } });
     dlg.addEventListener("change", check);
+    if (mount) mount(dlg);
     (dlg.querySelector("[autofocus]") || dlg.querySelector("textarea, input, select") || ok).focus();
   });
 }
