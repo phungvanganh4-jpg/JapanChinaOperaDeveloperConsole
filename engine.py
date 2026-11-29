@@ -9,6 +9,7 @@ Every change produces a new State snapshot that is broadcast over SSE.
 from __future__ import annotations
 
 import collections
+import copy
 import hashlib
 import json
 import os
@@ -421,12 +422,12 @@ class Engine:
             st["identity"] = ident
             self.local = st
 
-    def _log(self, args: list[str]) -> list[dict]:
+    def _log(self, args: list[str], people=None) -> list[dict]:
         r = self.git.run(["log", f"--format={LOG_FMT}", "--name-only", *args], timeout=30)
         commits = parse_log(r.out) if r.ok else []
         for c in commits:
             tips = (ref.removeprefix(self.remote + "/") for ref in c["refs"] if not ref.startswith("tag: "))
-            c["person"], c["agent"] = self.people.attribute(c, tips)
+            c["person"], c["agent"] = (people or self.people).attribute(c, tips)
         return commits
 
     # ------------------------------------------------------------------ remote
@@ -1588,6 +1589,112 @@ class Engine:
                     del cached[next(iter(cached))]
                 cached[limit] = result
             return cached[limit]
+
+    def review_refs(self, query):
+        with self.state_lock:
+            module, task = self.task_context(query)
+            pr = task["pr"]
+            login = self.state["people"].get(task["claimedBy"], {}).get("github")
+            pull = next((p for p in self.api_data["pulls"] if pr and p["number"] == pr["number"]), {})
+        branch = pull.get("head", {}).get("ref") if pr else (
+            f"{login}/{module['id']}/{task['id']}" if login else None)
+        if not branch:
+            raise LookupError("没有找到任务对应的远程分支")
+        prefix = f"refs/remotes/{self.remote}/"
+        trunk = prefix + self.default_branch
+        # Exact ref lookup prevents revision expressions from being interpreted.
+        tip = self.git.run(["show-ref", "--verify", "--hash", prefix + branch])
+        if tip.ok:
+            head = tip.out.strip()
+            base = self.git.run(["merge-base", trunk, head])
+            if base.ok:
+                return branch, base.out.strip(), head, pr
+        elif pr and pr["state"] == "merged":
+            merge = pull.get("merge_commit_sha") or ""
+            if re.fullmatch(r"[0-9a-fA-F]{40}", merge):
+                parents = self.git.run(["show", "-s", "--format=%P", merge, "--"]).out.split()
+                if len(parents) >= 2:
+                    return branch, parents[0], parents[1], pr
+            history = self.git.run(["log", "--first-parent", "--merges", "--format=%P%x09%s", trunk, "--"])
+            for line in history.out.splitlines():
+                parents, _, subject = line.partition("\t")
+                match = re.fullmatch(r"Merge pull request #(\d+) from [^/\s]+/(\S+)", subject)
+                branch_merge = re.match(r"Merge branch '(.+?)'(?:\s|$)", subject)
+                if ((match and int(match[1]) == pr["number"] and match[2] == branch)
+                        or (branch_merge and branch_merge[1] == branch)):
+                    base, head, *_ = parents.split()
+                    return branch, base, head, pr
+        raise LookupError("本地缺少任务分支或可供审核的合并记录")
+
+    def review_files(self, base, head):
+        args = ["--literal-pathspecs", "diff", "--no-ext-diff", "--no-textconv", "-M", "-z"]
+        statuses = self.git.run([*args, "--name-status", base, head, "--"])
+        stats = self.git.run([*args, "--numstat", base, head, "--"])
+        if not (statuses.ok and stats.ok):
+            raise LookupError("无法读取审核文件列表")
+        names = iter(statuses.out.split("\0")[:-1])
+        counts = iter(stats.out.split("\0")[:-1])
+        files = []
+        for status in names:
+            path = next(names)
+            added, removed, stat_path = next(counts).split("\t", 2)
+            file = {}
+            if status.startswith("R"):
+                file["oldPath"], path = path, next(names)
+                next(counts)  # With -z, rename numstat has separate old and new paths.
+                stat_path = next(counts)
+            if stat_path != path:
+                raise ValueError("文件统计与变更路径不一致")
+            kind = "other"
+            asset = re.search(r"(?:^|/)assets/([^/]+)/(textures|models|blockstates|items)/(.+)\.(png|json)$", path)
+            if asset and asset[4] == ("png" if asset[2] == "textures" else "json"):
+                kind = "texture" if asset[4] == "png" else "model"
+                file["assetId"] = f"{asset[1]}:{asset[3]}"
+            elif path.endswith((".java", ".gradle")):
+                kind = "code"
+            elif re.search(r"(?:^|/)data/", path):
+                kind = "data"
+            elif re.search(r"(?:^|/)lang/[^/]+\.json$", path):
+                kind = "lang"
+            binary = added == "-"
+            files.append(dict(file, path=path, status="M" if status == "T" else status[0],
+                              additions=0 if binary else int(added), deletions=0 if binary else int(removed),
+                              kind=kind, binary=binary))
+        return files
+
+    def review(self, query, *, diff=False):
+        path = safe_repo_path(self.repo, query.get("path", "")) if diff else None
+        if diff and path is None:
+            raise ValueError("非法路径")
+        try:
+            branch, base, head, pr = self.review_refs(query)
+        except LookupError as exc:
+            if diff:
+                raise
+            return {"branch": None, "reason": str(exc)}
+        files = self.review_files(base, head)
+        if diff:
+            file = next((f for f in files if f["path"] == path), None)
+            if file is None:
+                raise LookupError("文件不在本次审核的变更中")
+            paths = [file["oldPath"], path] if "oldPath" in file else [path]
+            r = self.git.run(["--literal-pathspecs", "diff", "--no-ext-diff", "--no-textconv",
+                              "-M", base, head, "--", *paths], binary=True)
+            if not r.ok:
+                raise LookupError("无法读取审核差异")
+            return dict(path=path, diff=r.out[:400_000].decode("utf-8", "replace"),
+                        truncated=len(r.out) > 400_000, binary=file["binary"])
+        kinds = ("code", "texture", "model", "data", "lang", "other")
+        summary = dict.fromkeys(kinds + ("additions", "deletions"), 0)
+        for file in files:
+            summary[file["kind"]] += 1
+            for key in ("additions", "deletions"):
+                summary[key] += file[key]
+        with self.state_lock:
+            people = copy.deepcopy(self.people)
+        commits = [dict(short=c["sha"][:7], **{k: c[k] for k in ("sha", "subject", "date", "person", "agent")})
+                   for c in self._log(["-50", f"{base}..{head}", "--"], people)]
+        return dict(branch=branch, base=base, pr=pr, commits=commits, files=files, summary=summary)
 
     def diff(self, path: str, staged: bool) -> dict:
         sp = safe_repo_path(self.repo, path)

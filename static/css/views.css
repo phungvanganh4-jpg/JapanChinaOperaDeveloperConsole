@@ -554,3 +554,37 @@ body:has(#tf-drawer:not([hidden]) .tf-panel) #toasts { right: calc(min(460px, 92
 .note.warn { border-left-color: var(--warn); }
 .note .inline-ic { display: inline-block; vertical-align: -2px; width: 13px; height: 13px; margin-right: 4px; }
 .menu button:disabled { opacity: .45; cursor: default; } .menu button:disabled:hover { background: none; }
+.tf-hbtn { gap: 4px; } .tf-hbtn svg.ic { width: 13px; height: 13px; }
+.tf-hbtn.danger { color: #ff8b8b; } .tf-hbtn.danger:hover { background: rgba(241, 76, 76, .18); color: #ffb0b0; }
+.mod-tree .lead.can { cursor: pointer; border-radius: 3px; } .mod-tree .lead.can:hover { background: rgba(255, 255, 255, .1); }
+.pc-task.click { cursor: pointer; border-radius: 3px; } .pc-task.click:hover { background: var(--bg-hover); }
+.chip.branch[data-action] { cursor: pointer; }
+
+/* 「审核」 section in the task drawer + review diff tab */
+.rv { margin: 10px 0 4px; border: 1px solid var(--border-strong); border-radius: 6px; background: rgba(255, 255, 255, .02); }
+.rv-head { display: flex; align-items: center; gap: 6px; padding: 6px 8px; cursor: pointer; min-width: 0; }
+.rv-head .chev svg { width: 14px; height: 14px; transition: transform .1s; } .rv-head .chev.open svg { transform: rotate(90deg); }
+.rv-head { align-items: flex-start; } .rv-head > .chev, .rv-head > .icon-btn { margin-top: 1px; }
+.rv-head b { color: var(--fg-strong); flex: none; line-height: 20px; } .rv-sum { font-size: 12px; color: var(--fg-dim); min-width: 0; line-height: 20px; }
+.rv-head .icon-btn { width: 20px; height: 20px; }
+.rv-add { color: #73c991; font-variant-numeric: tabular-nums; } .rv-del { color: #f48771; font-variant-numeric: tabular-nums; }
+.rv-links { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; padding: 0 10px 6px 30px; font-size: 12px; }
+.rv-links .mono { font-size: 11px; margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 45%; }
+.linkish { border: 0; background: none; padding: 0; color: var(--link); cursor: pointer; font-size: 12px; display: inline-flex; align-items: center; gap: 3px; }
+.linkish:hover { text-decoration: underline; }
+.rv-commits { margin: 0 8px 6px 26px; border-left: 2px solid var(--border-strong); }
+.rv-commit { display: flex; align-items: center; gap: 8px; padding: 3px 8px; font-size: 12px; cursor: pointer; border-radius: 3px; min-width: 0; }
+.rv-commit:hover { background: var(--bg-hover); } .rv-csub { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--fg); }
+.rv-group { padding: 2px 6px 6px; } .rv-gt { font-size: 11px; color: var(--fg-dim); padding: 4px 4px 2px; } .rv-gt .count { margin-left: 2px; }
+.rv-file { display: flex; align-items: center; gap: 7px; height: 26px; padding: 0 6px; border-radius: 4px; cursor: pointer; font-size: 12.5px; min-width: 0; }
+.rv-file:hover, .rv-file:focus-visible { background: var(--bg-hover); outline: none; }
+.rv-thumb { width: 20px; height: 20px; image-rendering: pixelated; object-fit: contain; flex: none; border-radius: 2px; background: repeating-conic-gradient(#2c2c2c 0 25%, #222 0 50%) 0 0 / 8px 8px; }
+.rv-thumb.none { display: inline-block; }
+.rv-kic { width: 20px; display: grid; place-items: center; color: var(--fg-dim); flex: none; } .rv-kic svg.ic { width: 14px; height: 14px; }
+.rv-name { color: var(--fg); white-space: nowrap; flex: none; max-width: 55%; overflow: hidden; text-overflow: ellipsis; }
+.rv-dir { color: var(--fg-faint); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+.rv-st { font: 600 10.5px/1 var(--mono); width: 12px; text-align: center; flex: none; }
+.rv-st.st-A { color: #73c991; } .rv-st.st-M { color: #e2c08d; } .rv-st.st-D { color: #f48771; } .rv-st.st-R { color: #4fc1ff; }
+.rv-lines { font-size: 11px; flex: none; }
+.rv-none { display: flex; gap: 8px; align-items: flex-start; padding: 4px 12px 10px 30px; font-size: 12px; } .rv-none svg.ic { color: var(--info); margin-top: 1px; }
+.rv-none.err { color: #f48771; align-items: center; }

@@ -53,6 +53,7 @@ const P = {
   sidebar: '<rect x="1.8" y="2.3" width="12.4" height="11.4" rx="1"/><path d="M6 2.3v11.4"/>',
   maximize: '<path d="M3.5 10 8 5.5l4.5 4.5"/>',
   restore: '<path d="M3.5 6 8 10.5 12.5 6"/>',
+  edit: '<path d="M10.6 2.4 13.6 5.4 5.6 13.4 2.2 14l.6-3.4Z"/><path d="M9.2 3.8l3 3"/>',
   trash: '<path d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4"/>',
   collapse: '<path d="M4.5 8h7"/><rect x="2" y="2" width="12" height="12" rx="1"/>',
   expand: '<path d="M4.5 8h7M8 4.5v7"/><rect x="2" y="2" width="12" height="12" rx="1"/>',

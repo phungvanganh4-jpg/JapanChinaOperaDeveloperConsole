@@ -14,9 +14,10 @@ import { myTasksPanel } from "./taskflow.js";
 // ---------- team: members (humans) with their agents nested underneath ----------
 const live = (iso) => iso && Date.now() - ms(iso) < 15 * 60000;
 function taskLines(keys) {
-  return keys.map((k) => { const [mid, tid] = k.split("/"); const m = app.mod(mid); const tk = m && m.tasks.find((x) => x.id === tid); return m && tk ? `<div class="pc-task"><span class="dot st-${esc(tk.status)}" title="${esc(taskLabel(tk.status))}"></span> <b>${esc(m.name)}</b> · ${esc(tk.title)}</div>` : ""; }).join("");
+  return keys.map((k) => { const [mid, tid] = k.split("/"); const m = app.mod(mid); const tk = m && m.tasks.find((x) => x.id === tid); return m && tk ? `<div class="pc-task click" data-action="tf-open" data-mod="${esc(m.id)}" data-task="${esc(tk.id)}" tabindex="0"><span class="dot st-${esc(tk.status)}" title="${esc(taskLabel(tk.status))}"></span> <b>${esc(m.name)}</b> · ${esc(tk.title)}</div>` : ""; }).join("");
 }
-const brChips = (names) => (names.length ? `<div class="pc-now">${names.map((b) => `<span class="chip branch" title="${esc(b)}">${esc(b)}</span>`).join("")}</div>` : "");
+const brSha = (b) => (app.state.branches.find((x) => x.name === b) || {}).sha || "";
+const brChips = (names) => (names.length ? `<div class="pc-now">${names.map((b) => `<span class="chip branch" ${brSha(b) ? `data-action="open-commit" data-sha="${esc(brSha(b))}" tabindex="0"` : ""} title="${esc(b)}">${esc(b)}</span>`).join("")}</div>` : "");
 function memberCard(mb) {
   const p = app.state.people[mb.person] || { display: mb.person };
   return `<div class="member" data-key="mb-${esc(mb.person)}"><div class="person-card" data-fx="p:${esc(mb.person)}">
@@ -85,6 +86,7 @@ registerView("activity", {
 
 // ---------- GitHub ----------
 const PR_ICON = (p) => (p.state === "merged" ? ["merge", "merged"] : p.state === "closed" ? ["pr", "closed"] : p.draft ? ["prDraft", "draft"] : ["pr", "open"]);
+const taskOfIssue = (n) => { for (const m of app.state.modules) for (const tk of m.tasks) if ((tk.issue && tk.issue.number === n) || (tk.source === "issue" && tk.number === n)) return { m: m.id, t: tk.id }; return null; };
 registerView("github", {
   title: t("github.title"), icon: "github",
   badge: () => { const s = app.state; if (s.sync.api.mode === "none") return null; const n = s.pulls.filter((p) => p.state === "open").length; return n ? { text: String(n) } : null; },
@@ -97,9 +99,9 @@ registerView("github", {
         <span class="gh-ic ${cls}">${icon(ic)}</span><div class="gh-body"><div class="gh-title">${esc(p.title)} <span class="faint">#${p.number}</span></div>
         <div class="gh-sub"><span class="mono">${esc(p.branch)} → ${esc(p.base)}</span> · ${esc(p.author ? pname(p.author) : t("common.unknown"))} · ${relSpan(p.updatedAt, "", "")}</div>
         ${p.modules.length ? `<div class="pc-now" style="margin-top:3px">${p.modules.map(moduleChip).join("")}</div>` : ""}</div></div>`; }).join("");
-    const issues = [...s.issues].sort((a, b) => (a.state === "open" ? 0 : 1) - (b.state === "open" ? 0 : 1) || ms(b.updatedAt) - ms(a.updatedAt)).map((i) => `<div class="gh-item" data-key="is-${i.number}" data-action="open-url" data-url="${esc(i.url)}" tabindex="0" title="${esc(t("github.openTip", { url: i.url }))}">
+    const issues = [...s.issues].sort((a, b) => (a.state === "open" ? 0 : 1) - (b.state === "open" ? 0 : 1) || ms(b.updatedAt) - ms(a.updatedAt)).map((i) => { const own = taskOfIssue(i.number); return `<div class="gh-item" data-key="is-${i.number}" ${own ? `data-action="tf-open" data-mod="${esc(own.m)}" data-task="${esc(own.t)}"` : `data-action="open-url" data-url="${esc(i.url)}"`} tabindex="0" title="${esc(own ? t("ctx.openTask") : t("github.openTip", { url: i.url }))}">
         <span class="gh-ic ${i.state === "open" ? "open" : "merged"}">${icon(i.state === "open" ? "issue" : "issueClosed")}</span><div class="gh-body"><div class="gh-title">${esc(i.title)} <span class="faint">#${i.number}</span>${i.labels.map((l) => `<span class="label-chip">${esc(l)}</span>`).join("")}</div>
-        <div class="gh-sub">${i.assignees.length ? esc(i.assignees.map(pname).join(t("common.listSep"))) + " · " : ""}${relSpan(i.updatedAt, "", "")}</div></div></div>`).join("");
+        <div class="gh-sub">${i.assignees.length ? esc(i.assignees.map(pname).join(t("common.listSep"))) + " · " : ""}${relSpan(i.updatedAt, "", "")}</div></div></div>`; }).join("");
     const rl = api.rateLimit;
     return err + pane("gh-prs", t("github.pulls"), prs || `<div class="empty">${esc(t("github.noPulls"))}</div>`, { count: s.pulls.filter((p) => p.state === "open").length })
       + pane("gh-issues", t("github.issues"), issues || `<div class="empty">${esc(t("github.noIssues"))}</div>`, { count: s.issues.filter((i) => i.state === "open").length })

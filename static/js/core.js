@@ -76,7 +76,7 @@ document.addEventListener("click", (ev) => {
 document.addEventListener("dblclick", (ev) => {
   const el = ev.target.closest("[data-dbl]"); if (!el) return;
   const inner = ev.target.closest("button, a, input, select, textarea, [data-action]");
-  if (inner && inner !== el && el.contains(inner) && inner.tagName !== "DIV") return; // double-clicking a chip/button inside a row is not "open the row"
+  if (inner && inner !== el && el.contains(inner) && inner.tagName !== "DIV") return; // a chip/button/chevron inside a row handles its own clicks
   run(el.dataset.dbl, el, ev);
 });
 document.addEventListener("auxclick", (ev) => { if (ev.button !== 1) return; const el = ev.target.closest("[data-mid]"); if (el) { ev.preventDefault(); run(el.dataset.mid, el, ev); } });

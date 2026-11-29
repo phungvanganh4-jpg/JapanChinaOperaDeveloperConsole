@@ -537,6 +537,15 @@ All four actions require a session secret and an Issues write token (HTTP 412 wi
 - Deleted tasks never appear.
 - 编辑需求, 驳回需求 and 删除需求 live in the drawer's 「更多」 menu. 删除需求 needs a confirm dialog.
 
+## Review data (v11)
+
+All three GETs take `moduleId` and `taskId` and read locally available Git objects.
+
+- `/api/review` returns `{branch, base, pr, commits, files, summary}`. The PR head branch takes precedence over `<claimer login>/<moduleId>/<taskId>`. The base is the merge base with the default branch. A deleted merged PR uses its merge commit’s first and second parents as base and head. Missing history returns `{branch: null, reason}` with a Chinese explanation.
+- `pr` is the task’s `{number, url, state}` or null. Up to 50 commits from `base..head` carry `{sha, short, subject, date, person, agent}`. Each file has `{path, status, additions, deletions, kind, binary}`, plus `oldPath` for renames and `assetId` for textures and models. Status is A, M, D or R. The flat `summary` counts code, texture, model, data, lang and other files and totals additions and deletions. Binary changes contribute zero lines.
+- `/api/review/diff` also takes `path` and returns `{path, diff, truncated, binary}` for a changed file. The unified patch is capped at 400,000 bytes. Use the new path for a rename.
+- `/api/raw` accepts `ref=review-base` or `ref=review-head` with the repository-relative `path`. For a rename use `oldPath` on the base side. A missing blob returns HTTP 404.
+
 ## Conventions for contributors and agents
 
 - **Branch names**: `<who>/<moduleId>/<topic>`, e.g. `alice-dev/windmill/sails`. The console maps branches to modules from the name, falling back to the files they change.

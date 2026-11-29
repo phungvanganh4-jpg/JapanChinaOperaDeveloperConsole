@@ -200,6 +200,8 @@ def make_handler(app: App):
         do_HEAD = do_GET
 
         def _api_get(self, path: str, q: dict):
+            if path in ("/api/review", "/api/review/diff"):
+                return self._json(eng.review(q, diff=path.endswith("/diff")))
             if path == "/api/task/brief":
                 with eng.op_lock:
                     return self._json(eng.task_brief(q))
@@ -245,7 +247,7 @@ def make_handler(app: App):
                     return self._err(404, "找不到材质")
                 return self._image(data, "image/png", q.get("v"))
             if path == "/api/raw":
-                return self._raw(q.get("path", ""), q.get("ref", "work"), q.get("v"))
+                return self._raw(q)
             return self._err(404, "未知接口")
 
         def _asset_context(self):
@@ -306,8 +308,9 @@ def make_handler(app: App):
                 return self._send(304, b"", ctype, {"ETag": etag}, cache)
             return self._send(200, data, ctype, {"ETag": etag}, cache)
 
-        def _raw(self, rel: str, ref: str, version):
-            sp = safe_repo_path(eng.repo, rel)
+        def _raw(self, q):
+            ref, version = q.get("ref", "work"), q.get("v")
+            sp = safe_repo_path(eng.repo, q.get("path", ""))
             if sp is None:
                 raise ValueError("非法路径")
             ctype = TYPES.get(Path(sp).suffix.lower(), "application/octet-stream")
@@ -318,9 +321,12 @@ def make_handler(app: App):
                 data = f.read_bytes()
             else:
                 rev = {"head": "HEAD", "index": "", "remote": f"{eng.remote}/{eng.default_branch}"}.get(ref)
-                if rev is None:
-                    raise ValueError("ref 只能是 work / head / index / remote")
-                r = eng.git.run(["show", f"{rev}:{sp}"], binary=True)
+                if ref in ("review-base", "review-head"):
+                    _, base, head, _ = eng.review_refs(q)
+                    rev = base if ref == "review-base" else head
+                elif rev is None:
+                    raise ValueError("未知的文件版本")
+                r = eng.git.run(["--literal-pathspecs", "cat-file", "blob", f"{rev}:{sp}"], binary=True)
                 if not r.ok:
                     raise LookupError(f"{ref} 中没有这个文件")
                 data = r.out

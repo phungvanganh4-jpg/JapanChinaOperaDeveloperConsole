@@ -10,6 +10,7 @@ import { esc, avatar, pname, relSpan, abs } from "./util.js";
 import { t, th } from "./t.js";
 import { openAccount } from "./account.js";
 import { typeIcon } from "./tasktypes.js";
+import { reviewBlock } from "./review.js";
 
 export const TYPES = ["feature", "bug", "optimize", "texture", "model", "copy", "audio", "balance", "gameplay", "infra"];
 export const PRIOS = ["P0", "P1", "P2", "P3"];
@@ -150,7 +151,10 @@ function renderDrawer() {
   const head = el.querySelector(".tf-head");
   if (!tk) { morph(head, `<div class="empty">${esc(t("tf.gone"))}</div><button class="icon-btn tf-x" data-action="tf-close">${icon("close")}</button>`); return; }
   morph(head, `<div class="tf-top">${typeSlot(m, tk)}${prioSlot(m, tk)}<span class="badge st-${esc(tk.status)} ${tk.status === "review" ? "attention" : ""}">${esc(flowLabel(tk))}</span><span class="grow"></span>
-      <button class="btn secondary sm" data-action="tf-more" data-mod="${esc(m.id)}" data-task="${esc(tk.id)}">${icon("ellipsis")}${esc(t("tf.more"))}</button>
+      ${canWrite() ? `<button class="btn secondary sm tf-hbtn" data-action="tf-edit" data-mod="${esc(m.id)}" data-task="${esc(tk.id)}" title="${esc(t("tf.act.edit"))} (F2)">${icon("edit")}${esc(t("tf.hdr.edit"))}</button>
+      ${tk.status !== "review" ? `<button class="btn secondary sm tf-hbtn danger" data-action="tf-delete" data-mod="${esc(m.id)}" data-task="${esc(tk.id)}" title="${esc(t("tf.act.delete"))}">${icon("trash")}${esc(t("tf.hdr.delete"))}</button>` : ""}`
+        : `<button class="btn secondary sm tf-hbtn" data-action="tf-open-account" title="${esc(t("tf.guard.token"))}">${icon("lock")}${esc(t("tf.readOnlyLink"))}</button>`}
+      <button class="btn secondary sm" data-action="tf-more" data-mod="${esc(m.id)}" data-task="${esc(tk.id)}" title="${esc(t("tf.more"))}">${icon("ellipsis")}</button>
       <button class="icon-btn tf-x" data-action="tf-close" title="${esc(t("common.tab.close"))}">${icon("close")}</button></div>
     <h2>${esc(tk.title)}</h2>
     <div class="tf-meta"><span class="chip mod" data-action="open-module" data-id="${esc(m.id)}">${esc(m.name)}</span>
@@ -158,7 +162,7 @@ function renderDrawer() {
       ${tk.pr ? `<a href="${esc(tk.pr.url)}" target="_blank" rel="noopener">${icon("pr", "inline-ic")}PR #${tk.pr.number} · ${esc(t("tf.prState." + tk.pr.state))}</a>` : ""}
       ${tk.claimedBy ? `<span class="tf-claim">${avatar(tk.claimedBy)}${esc(t("tf.claimedBy", { name: pname(tk.claimedBy) }))}</span>` : ""}</div>
     ${canWrite() ? "" : `<div class="banner warn">${icon("lock")}<div class="b-body">${esc(t("tf.readOnly"))} <a href="#" data-action="tf-open-account">${esc(t("tf.readOnlyLink"))}</a></div></div>`}
-    ${tk.status === "rejected" ? "" : stepper(tk, "lg")}${actionsBlock(m, tk)}`);
+    ${tk.status === "rejected" ? "" : stepper(tk, "lg")}${tk.status === "rejected" ? "" : reviewBlock(m, tk, flowOf(tk).step)}${actionsBlock(m, tk)}`);
 }
 function renderThread() {
   if (!drawer) return;
@@ -308,6 +312,8 @@ registerActions({
     dialog(t("tf.dlg.approve"), "", `<div class="note">${th("tf.dlg.approveBody", { name: `<b>${esc(who)}</b>`, task: `<b>${esc(tk.title)}</b>`, issue: tk.issue ? "#" + tk.issue.number : "—" })}</div>`,
       t("tf.dlg.approveOk", { name: who }), () => act("/api/task/approve", { moduleId: m.id, taskId: tk.id }, t("tf.op.approve", { task: tk.title })));
   },
+  "tf-edit": (el) => { const { m, tk } = pick(el); const it = moreItems(m, tk)[0]; if (it && !it.disabled && it.run) it.run(); },
+  "tf-delete": (el) => { const { m, tk } = pick(el); const it = moreItems(m, tk).find((x) => x.label === t("tf.act.delete")); if (it && !it.disabled && it.run) it.run(); },
   "tf-more": (el) => { const { m, tk } = pick(el); const r = el.getBoundingClientRect(); openMenu(r.left, r.bottom + 4, moreItems(m, tk).map((it) => (it.sep || !canWrite() ? it : { ...it, label: it.label + "…", danger: it.label === t("tf.act.delete") }))); },
   "tf-new": (el) => {
     // preset: the clicked module, else the open drawer's module, else the focused tree row's, else the open module tab

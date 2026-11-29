@@ -58,6 +58,7 @@ export function realTransport() {
     textureUrl: (id, v) => `/api/texture${qs({ id, v })}`,
     vanillaUrl: (id) => `/api/texture${qs({ id })}`,
     rawUrl: (path, ref, v) => `/api/raw${qs({ path, ref, v })}`,
+    reviewRawUrl: (path, ref, moduleId, taskId) => `/api/raw${qs({ path, ref, moduleId, taskId })}`,
     async rawJson(path, ref, v) {
       const r = await fetch(`/api/raw${qs({ path, ref, v })}`, { cache: "no-store" });
       if (!r.ok) throw new HttpError(r.status);

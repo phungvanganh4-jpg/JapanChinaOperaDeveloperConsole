@@ -909,7 +909,7 @@
  },
  "explorer.empty": {
   "where": "empty tree",
-  "max": 16,
+  "max": 5,
   "vars": []
  },
  "dashboard.tab": {
@@ -4735,8 +4735,8 @@
   "vars": []
  },
  "tf.dlg.deleteBody": {
-  "where": "dialog body",
-  "max": 40,
+  "where": "delete dialog body",
+  "max": 30,
   "vars": [
    "module",
    "task"
@@ -5136,6 +5136,144 @@
  "tf.toast.deleted": {
   "where": "toast after 删除需求",
   "max": 5,
+  "vars": []
+ },
+ "explorer.toggleTip": {
+  "where": "tooltip on the tree chevron",
+  "max": 12,
+  "vars": []
+ },
+ "tf.hdr.edit": {
+  "where": "drawer header button (opens 编辑需求)",
+  "max": 2,
+  "vars": []
+ },
+ "tf.hdr.delete": {
+  "where": "drawer header button (opens 删除需求)",
+  "max": 2,
+  "vars": []
+ },
+ "rv.title": {
+  "where": "drawer section title (what the task changed)",
+  "max": 2,
+  "vars": []
+ },
+ "rv.loading": {
+  "where": "review section while loading",
+  "max": 5,
+  "vars": []
+ },
+ "rv.failed": {
+  "where": "review section load error",
+  "max": 16,
+  "vars": [
+   "error"
+  ]
+ },
+ "rv.noBranch": {
+  "where": "review section when the backend gives no reason",
+  "max": 9,
+  "vars": []
+ },
+ "rv.noBranchHint": {
+  "where": "hint under the no-branch reason",
+  "max": 14,
+  "vars": []
+ },
+ "rv.noFiles": {
+  "where": "review section with an empty diff",
+  "max": 9,
+  "vars": []
+ },
+ "rv.changed": {
+  "where": "review summary start",
+  "max": 8,
+  "vars": [
+   "n"
+  ]
+ },
+ "rv.pr": {
+  "where": "review link",
+  "max": 16,
+  "vars": [
+   "n"
+  ]
+ },
+ "rv.commits": {
+  "where": "review link: toggles the commit list",
+  "max": 8,
+  "vars": [
+   "n"
+  ]
+ },
+ "rv.branchTip": {
+  "where": "tooltip on the branch name",
+  "max": 5,
+  "vars": []
+ },
+ "rv.tabDesc": {
+  "where": "review diff tab description",
+  "max": 2,
+  "vars": []
+ },
+ "rv.kind.code": {
+  "where": "changed-file kind",
+  "max": 2,
+  "vars": []
+ },
+ "rv.kind.texture": {
+  "where": "changed-file kind",
+  "max": 2,
+  "vars": []
+ },
+ "rv.kind.model": {
+  "where": "changed-file kind",
+  "max": 2,
+  "vars": []
+ },
+ "rv.kind.data": {
+  "where": "changed-file kind",
+  "max": 2,
+  "vars": []
+ },
+ "rv.kind.lang": {
+  "where": "changed-file kind",
+  "max": 2,
+  "vars": []
+ },
+ "rv.kind.other": {
+  "where": "changed-file kind",
+  "max": 2,
+  "vars": []
+ },
+ "rv.st.A": {
+  "where": "file status tooltip",
+  "max": 2,
+  "vars": []
+ },
+ "rv.st.M": {
+  "where": "file status tooltip",
+  "max": 2,
+  "vars": []
+ },
+ "rv.st.D": {
+  "where": "file status tooltip",
+  "max": 2,
+  "vars": []
+ },
+ "rv.st.R": {
+  "where": "file status tooltip",
+  "max": 3,
+  "vars": []
+ },
+ "diff.img.review-base": {
+  "where": "image compare label (base of the task branch)",
+  "max": 3,
+  "vars": []
+ },
+ "diff.img.review-head": {
+  "where": "image compare label (head of the task branch)",
+  "max": 3,
   "vars": []
  }
 }

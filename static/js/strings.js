@@ -169,7 +169,7 @@ export const S = {
   "explorer.expandAll": "全部展开", // view action tooltip | 6
   "explorer.collapseAll": "全部折叠", // view action tooltip | 6
   "explorer.dirtyTip": "{n} 个文件有更改", // dirty marker tooltip | 14
-  "explorer.empty": "roadmap 暂无模块", // empty tree | 16
+  "explorer.empty": "还没有模块", // empty tree | 5
 
   // ---------- dashboard ----------
   "dashboard.tab": "仪表盘", // dashboard tab label and breadcrumb | 6
@@ -913,7 +913,7 @@ export const S = {
   "tf.dlg.decline": "驳回需求", // dialog title | 8
   "tf.dlg.declinePh": "必填：不做的原因", // dialog placeholder | 12
   "tf.dlg.delete": "删除需求？", // dialog title | 5
-  "tf.dlg.deleteBody": "从「{module}」计划中删除 {task}，关联议题将以「不计划」关闭。", // dialog body | 40
+  "tf.dlg.deleteBody": "删除「{module}」里的 {task}？对应议题会关闭（不计划）。", // delete dialog body | 30
   "tf.op.edit": "编辑需求：{task}", // op title | 30
   "tf.op.decline": "驳回需求：{task}", // op title | 30
   "tf.op.delete": "删除需求：{task}", // op title | 30
@@ -993,4 +993,30 @@ export const S = {
   "tf.toast.declined": "已驳回需求", // toast after 驳回需求 | 5
   "tf.toast.restored": "已恢复需求", // toast after 恢复需求 | 5
   "tf.toast.deleted": "已删除需求", // toast after 删除需求 | 5
+  "explorer.toggleTip": "展开/折叠（双击行也可）", // tooltip on the tree chevron | 12
+  "tf.hdr.edit": "编辑", // drawer header button (opens 编辑需求) | 2
+  "tf.hdr.delete": "删除", // drawer header button (opens 删除需求) | 2
+  "rv.title": "审核", // drawer section title (what the task changed) | 2
+  "rv.loading": "读取改动…", // review section while loading | 5
+  "rv.failed": "读取改动失败：{error}", // review section load error | 16
+  "rv.noBranch": "还没有可审核的改动", // review section when the backend gives no reason | 9
+  "rv.noBranchHint": "让认领人先推送分支 / 开 PR", // hint under the no-branch reason | 14
+  "rv.noFiles": "分支上没有文件改动", // review section with an empty diff | 9
+  "rv.changed": "改了 {n} 个文件", // review summary start | 8
+  "rv.pr": "在 GitHub 查看 PR #{n}", // review link | 16
+  "rv.commits": "查看提交（{n}）", // review link: toggles the commit list | 8
+  "rv.branchTip": "审核的分支", // tooltip on the branch name | 5
+  "rv.tabDesc": "审核", // review diff tab description | 2
+  "rv.kind.code": "代码", // changed-file kind | 2
+  "rv.kind.texture": "材质", // changed-file kind | 2
+  "rv.kind.model": "模型", // changed-file kind | 2
+  "rv.kind.data": "数据", // changed-file kind | 2
+  "rv.kind.lang": "语言", // changed-file kind | 2
+  "rv.kind.other": "其他", // changed-file kind | 2
+  "rv.st.A": "新增", // file status tooltip | 2
+  "rv.st.M": "修改", // file status tooltip | 2
+  "rv.st.D": "删除", // file status tooltip | 2
+  "rv.st.R": "重命名", // file status tooltip | 3
+  "diff.img.review-base": "改动前", // image compare label (base of the task branch) | 3
+  "diff.img.review-head": "改动后", // image compare label (head of the task branch) | 3
 };

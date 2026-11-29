@@ -2,7 +2,8 @@
 // Calm at rest: no twisties. A module's status dot turns into a chevron on hover / keyboard focus; a collapsed module
 // that still hides open tasks keeps its chevron. Finished modules sit in 「已完成（n）」 per group, done / declined tasks
 // in folds per module. Task rows: [type][P] 名称 … [我 / claimer][status]; type and P are click-to-set slots.
-// Mouse: click a module = toggle, double-click = open tab; click a task = drawer; right-click = context menu.
+// Mouse: single click OPENS (module → module tab, task → drawer); the chevron (shown on hover, or pinned while it hides
+// open tasks), double-click and ←/→ expand or collapse. Groups and 已完成 folds have nothing to open, so a click toggles.
 // Keyboard: ↑↓ Home End move, → expand/enter, ← collapse/parent, Enter open, Space toggle, F2 edit, Shift+F10 menu.
 import { app } from "./store.js";
 import { registerView } from "./layout.js";
@@ -37,7 +38,7 @@ function build(s) {
   const selTask = drawerKey();
   const selMod = !selTask && (app.ui.active || "").startsWith("module:") ? app.ui.active.slice(7) : null;
   const push = (key, anc, sel, html) => rows.push({ key, anc, sel, html });
-  const lead = (rest, { can = false, pin = false } = {}) => `<span class="lead ${can ? "can" : ""} ${pin ? "pin" : ""}">${rest}${can ? chev : ""}</span>`;
+  const lead = (rest, { can = false, pin = false, tog = "" } = {}) => `<span class="lead ${can ? "can" : ""} ${pin ? "pin" : ""}" ${can && tog ? `${tog} title="${esc(t("explorer.toggleTip"))}"` : ""}>${rest}${can ? chev : ""}</span>`;
   const attrs = (key, anc, extra) => `data-tk="${esc(key)}" data-parent="${esc(anc[anc.length - 1] || "")}" role="treeitem" aria-level="${anc.length + 1}" ${extra}`;
 
   const taskRow = (m, tk, anc) => {
@@ -59,9 +60,10 @@ function build(s) {
     const types = sortTasks(open).map((tk) => tk.type).filter(Boolean);
     const sel = selMod === m.id;
     const tip = `${m.name} · ${statusLabel(m.status)} · ${t("common.progressTip", { done: m.progress.done, total: m.progress.total, pct: pctOf(m.progress) })}`;
+    const tog = `data-action="tree-toggle-key" data-id2="${esc(ek)}" data-def="${open.length ? 1 : 0}"`;
     push(key, anc, sel, (g) => `<div class="row tree-row m-row ${sel ? "selected" : ""}" data-key="m-${esc(m.id)}" data-fx="mod:${esc(m.id)}" data-id="${esc(m.id)}"
-      ${attrs(key, anc, `${has ? `data-action="tree-toggle-key" data-id2="${esc(ek)}" data-def="${open.length ? 1 : 0}" aria-expanded="${expanded}"` : ""} data-dbl="open-module-pinned"`)} title="${esc(tip)}">
-      ${g}${lead(`<span class="dot st-${esc(m.status)}"></span>`, { can: has, pin: has && !expanded && open.length > 0 })}<span class="label">${esc(m.name)}</span>
+      ${attrs(key, anc, `data-action="open-module" ${has ? `data-dbl="tree-toggle-key" data-id2="${esc(ek)}" data-def="${open.length ? 1 : 0}" aria-expanded="${expanded}"` : ""}`)} title="${esc(tip)}">
+      ${g}${lead(`<span class="dot st-${esc(m.status)}"></span>`, { can: has, pin: has && !expanded && open.length > 0, tog })}<span class="label">${esc(m.name)}</span>
       <span class="end">${top ? prioBadge(top) : ""}${open.length ? `<span class="ocount" title="${esc(t("explorer.openTasks", { n: open.length }))}">${open.length}</span>` : ""}${typeStack(types)}${agentSquares(m.id, { hollow: false })}
         <span class="hide-on-hover">${progressBar(m.progress, "mini")}</span><span class="hover-actions"><button class="icon-btn xs" data-action="tf-new" data-mod="${esc(m.id)}" title="${esc(t("tf.act.new"))}" aria-label="${esc(t("tf.act.new"))}">${icon("plus")}</button></span></span></div>`);
     if (!expanded) return;

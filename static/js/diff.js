@@ -107,12 +107,14 @@ function loadImages(tab) {
   const kind = c ? c.kind : "modified";
   const v = app.state.version;
   const oldPath = (c && c.origPath) || tab.params.path;
-  tab.img = {
-    old: kind === "untracked" || (kind === "added" && tab.params.staged) ? null : app.api.rawUrl(oldPath, tab.params.staged ? "head" : "index", v),
-    new: kind === "deleted" ? null : app.api.rawUrl(tab.params.path, tab.params.staged ? "index" : "work", v),
-    oldRef: tab.params.staged ? "head" : "index", newRef: tab.params.staged ? "index" : "work",
-    w: 0, h: 0, changed: null,
-  };
+  loadImagePair(tab,
+    kind === "untracked" || (kind === "added" && tab.params.staged) ? null : app.api.rawUrl(oldPath, tab.params.staged ? "head" : "index", v),
+    kind === "deleted" ? null : app.api.rawUrl(tab.params.path, tab.params.staged ? "index" : "work", v),
+    tab.params.staged ? "head" : "index", tab.params.staged ? "index" : "work");
+}
+/** Load an old/new PNG pair into tab.img (sizes, changed-pixel count) for imageDiff(); either URL may be null (added / deleted). */
+export function loadImagePair(tab, oldUrl, newUrl, oldRef, newRef) {
+  tab.img = { old: oldUrl, new: newUrl, oldRef, newRef, w: 0, h: 0, changed: null };
   tab.view = tab.view || { mode: "side", zoom: 0, pos: 50 };
   const imgs = {};
   const done = () => {
@@ -145,7 +147,7 @@ function loadImages(tab) {
   }
 }
 
-function imageDiff(tab) {
+export function imageDiff(tab) {
   const I = tab.img, V = tab.view;
   if (!I) return "";
   const z = V.zoom || 8;

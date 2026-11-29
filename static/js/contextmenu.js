@@ -56,9 +56,9 @@ registerContext("[data-action=tf-open], .tcard, .my-row", (el) => {
 registerContext(".tree-row.m-row, .mcard", (el) => {
   const id = el.dataset.id; const m = app.mod(id); if (!m) return [];
   const has = m.tasks.length > 0, open = app.ui.expanded[moduleKey(id)] ?? m.tasks.some((x) => !["done", "rejected"].includes(x.status));
-  return [{ label: t("ctx.openModule"), icon: "modules", kbd: t("ctx.dblClick"), run: () => openModule(id, false) },
+  return [{ label: t("ctx.openModule"), icon: "modules", kbd: "Enter", run: () => openModule(id, false) },
+    ...(has && el.classList.contains("tree-row") ? [{ label: open ? t("ctx.collapse") : t("ctx.expand"), icon: "chevR", kbd: t("ctx.dblClick"), run: () => toggleKey(moduleKey(id), m.tasks.some((x) => !["done", "rejected"].includes(x.status))) }] : []),
     { label: t("ctx.newTaskHere"), icon: "plus", run: call("tf-new", { mod: id }) },
-    ...(has && el.classList.contains("tree-row") ? [{ label: open ? t("ctx.collapse") : t("ctx.expand"), icon: "chevR", run: () => toggleKey(moduleKey(id), m.tasks.some((x) => !["done", "rejected"].includes(x.status))) }] : []),
     { sep: true }, { label: t("ctx.copyModuleId"), icon: "copy", run: () => copy(id, t("ctx.moduleId")) }];
 });
 // ---------- group rows ----------
