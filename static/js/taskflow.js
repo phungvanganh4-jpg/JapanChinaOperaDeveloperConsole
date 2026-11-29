@@ -11,6 +11,7 @@ import { t, th } from "./t.js";
 import { openAccount } from "./account.js";
 import { typeIcon } from "./tasktypes.js";
 import { reviewBlock } from "./review.js";
+import { openTab } from "./tabs.js";
 
 export const TYPES = ["feature", "bug", "optimize", "texture", "model", "copy", "audio", "balance", "gameplay", "infra"];
 export const PRIOS = ["P0", "P1", "P2", "P3"];
@@ -29,7 +30,9 @@ export const prioSlot = (m, tk) => `<button class="slot prio-slot" data-action="
 /** Set type/priority right away (POST /api/task/edit → the task's issue, created lazily). Row shows a spinner meanwhile. */
 export function setMeta(m, tk, patch) {
   const done = patch.priority ? t("tf.toast.prioSet", { p: patch.priority }) : t("tf.toast.typeSet", { type: t("tf.type." + patch.type) });
-  return act("/api/task/edit", { moduleId: m.id, taskId: tk.id, ...patch }, t("tf.op.edit", { task: tk.title }), () => done);
+  const prev = patch.priority ? { priority: tk.priority || null } : { type: tk.type || null };
+  return act("/api/task/edit", { moduleId: m.id, taskId: tk.id, ...patch }, t("tf.op.edit", { task: tk.title }), () => done,
+    { what: `${done.replace(/^已/, "")} · ${tk.title}`, inv: { path: "/api/task/edit", body: { moduleId: m.id, taskId: tk.id, ...prev } } });
 }
 /** Every edit writes the task's issue, so without a token pickers and menus offer the fix instead of dead items. */
 export const tokenFixItem = () => ({ label: t("tf.guard.pick"), icon: "lock", run: () => { closeTaskPanel(); openAccount(2); } });
@@ -121,6 +124,8 @@ export function myTasksPanel(compact = false) {
 let drawer = null;
 const drawerRoot = () => { let el = document.getElementById("tf-drawer"); if (!el) { el = document.createElement("div"); el.id = "tf-drawer"; document.body.appendChild(el); } return el; };
 export function openTaskPanel(mid, tid, { focusComposer = false } = {}) {
+  // a task always opens together with its requirement: open / focus the module tab, then the task panel on top of it
+  if (app.mod(mid)) openTab({ id: "module:" + mid, kind: "module", params: { id: mid } }, { preview: true });
   if (drawer && drawer.mid === mid && drawer.tid === tid && !document.getElementById("tf-drawer").hidden) { // already open: don't refetch or wipe the draft
     if (focusComposer) { const ta = document.getElementById("tf-compose"); if (ta) ta.focus(); }
     return;
@@ -185,19 +190,44 @@ app.on("rerender", () => { if (drawer) renderDrawer(); });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.defaultPrevented && drawer && !document.querySelector("#overlay-root > *")) closeTaskPanel(); });
 
 // ---------- actions ----------
-async function act(path, body, title, okToast) {
+/** undo: {what, inv: {path, body} | null}; inv null = recorded but not undoable (submit / approve / reject). */
+async function act(path, body, title, okToast, undo = null) {
   const key = `${body.moduleId}/${body.taskId}`;
   if (inflight.has(key)) return null;
   inflight.add(key); renderDrawer(); requestRender();
   try {
-    const r = await runOp("task", path, body, title, okToast ? { quiet: true } : {});
+    const canUndo = !!(undo && undo.inv);
+    const r = await runOp("task", path, body, title, okToast || canUndo ? { quiet: true } : {});
     if (r && r.ok) {
-      if (okToast) setTimeout(() => toast("ok", okToast(r)), 350);
+      const entry = undo ? pushUndo(undo) : null;
+      if (okToast || canUndo) setTimeout(() => toast("ok", okToast ? okToast(r) : r.message || t("common.done"), "", undefined,
+        canUndo ? { action: { label: t("tf.undo.btn"), run: () => runUndo(entry) } } : {}), 350);
       if (drawer) loadComments();
     }
     return r;
   } finally { inflight.delete(key); renderDrawer(); requestRender(); }
 }
+// ---------- undo: Ctrl+Z (outside text fields) and the toast 「撤销」 button ----------
+const undoStack = [];
+function pushUndo(entry) { undoStack.push(entry); if (undoStack.length > 20) undoStack.shift(); return entry; }
+/** Run one entry's inverse (busy row + toast like any op); a failed undo shows the error and is dropped either way. */
+function runUndo(entry) {
+  const i = undoStack.indexOf(entry); if (i >= 0) undoStack.splice(i, 1);
+  if (!entry.inv) { toast("info", t("tf.undo.cannot"), entry.what); return null; }
+  return act(entry.inv.path, entry.inv.body, t("tf.undo.op", { what: entry.what }), () => t("tf.undo.done", { what: entry.what }));
+}
+export function undoLast() {
+  const e = undoStack[undoStack.length - 1];
+  if (!e) { toast("info", t("tf.undo.empty")); return null; }
+  return runUndo(e);
+}
+document.addEventListener("keydown", (e) => {
+  if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || (e.key || "").toLowerCase() !== "z") return;
+  const tg = e.target;
+  if (tg && tg.closest && tg.closest("input, textarea, select, [contenteditable=true], [contenteditable='']")) return;   // native undo there
+  if (document.querySelector("#overlay-root > *")) return;                                                          // a dialog or menu is open
+  e.preventDefault(); undoLast();
+});
 const cur = () => drawer && find(drawer.mid, drawer.tid);
 const pick = (el) => (el && el.dataset && el.dataset.task ? find(el.dataset.mod, el.dataset.task) : cur());
 const field = (label, input) => `<div class="field"><label>${esc(label)}</label>${input}</div>`;
@@ -252,14 +282,19 @@ export function moreItems(m, tk) {
         const body = { moduleId: m.id, taskId: tk.id }, title = dlg.querySelector('[name="title"]').value.trim(), desc = dlg.querySelector('[name="desc"]').value.trim(), type = dlg.querySelector('[name="type"]').value;
         if (title && title !== tk.title) body.title = title; if (desc !== (tk.description || "")) body.description = desc;
         if (type !== tk.type) body.type = type; if (p && p !== tk.priority) body.priority = p;
-        return Object.keys(body).length > 2 ? act("/api/task/edit", body, t("tf.op.edit", { task: tk.title }), () => t("tf.toast.edited")) : null;
+        const prev = { moduleId: m.id, taskId: tk.id };
+        for (const k of Object.keys(body)) if (!["moduleId", "taskId"].includes(k)) prev[k] = k === "description" ? tk.description || "" : tk[k] ?? null;
+        return Object.keys(body).length > 2 ? act("/api/task/edit", body, t("tf.op.edit", { task: tk.title }), () => t("tf.toast.edited"),
+          { what: `${t("tf.act.edit")} · ${tk.title}`, inv: { path: "/api/task/edit", body: prev } }) : null;
       }, { prio: tk.priority, validate: (dlg) => dlg.querySelector('[name="title"]').value.trim().length > 0 }) },
       { label: t("tf.act.decline"), icon: "close", disabled: !can || !declinable, run: () => dialog(t("tf.dlg.decline"), tk.title, field(t("tf.dlg.reason"), `<textarea class="textarea" name="reason" rows="3" placeholder="${esc(t("tf.dlg.declinePh"))}"></textarea>`), t("tf.act.decline"),
-        (dlg) => act("/api/task/decline", { moduleId: m.id, taskId: tk.id, reason: dlg.querySelector('[name="reason"]').value.trim() }, t("tf.op.decline", { task: tk.title }), () => t("tf.toast.declined")),
+        (dlg) => act("/api/task/decline", { moduleId: m.id, taskId: tk.id, reason: dlg.querySelector('[name="reason"]').value.trim() }, t("tf.op.decline", { task: tk.title }), () => t("tf.toast.declined"),
+          { what: `${t("tf.act.decline")} · ${tk.title}`, inv: { path: "/api/task/restore", body: { moduleId: m.id, taskId: tk.id } } }),
         { danger: true, validate: (dlg) => dlg.querySelector('[name="reason"]').value.trim().length > 0 }) },
       { sep: true },
       { label: t("tf.act.delete"), icon: "trash", disabled: !can, run: () => dialog(t("tf.dlg.delete"), "", `<div class="note danger-note">${th("tf.dlg.deleteBody", { task: `<b>${esc(tk.title)}</b>`, module: esc(m.name) })}</div>`, t("tf.act.delete"),
-        () => act("/api/task/delete", { moduleId: m.id, taskId: tk.id }, t("tf.op.delete", { task: tk.title }), () => t("tf.toast.deleted")).then((r) => { if (r && r.ok) setTimeout(closeTaskPanel, 0); return r; }), { danger: true }) },
+        () => act("/api/task/delete", { moduleId: m.id, taskId: tk.id }, t("tf.op.delete", { task: tk.title }), () => t("tf.toast.deleted"),
+          { what: `${t("tf.act.delete")} · ${tk.title}`, inv: { path: "/api/task/undelete", body: { moduleId: m.id, taskId: tk.id } } }).then((r) => { if (r && r.ok) setTimeout(closeTaskPanel, 0); return r; }), { danger: true }) },
     ];
 }
 
@@ -278,9 +313,12 @@ registerActions({
   },
   "tf-close": () => closeTaskPanel(),
   "tf-open-account": (el, ev) => { if (ev) ev.preventDefault(); closeTaskPanel(); openAccount(2); },
-  "tf-claim": (el) => { const { m, tk } = pick(el); return act("/api/task/claim", { moduleId: m.id, taskId: tk.id }, t("tf.op.claim", { task: tk.title }), () => { const x = find(m.id, tk.id).tk || tk; return t("tf.toast.claimed", { task: x.title, issue: x.issue ? `Issue #${x.issue.number}` : "Issue" }); }); },
-  "tf-restore": (el) => { const { m, tk } = pick(el); return act("/api/task/restore", { moduleId: m.id, taskId: tk.id }, t("tf.op.restore", { task: tk.title }), () => t("tf.toast.restored")); },
-  "tf-unclaim": (el) => { const { m, tk } = pick(el); return act("/api/task/unclaim", { moduleId: m.id, taskId: tk.id }, t("tf.op.unclaim", { task: tk.title })); },
+  "tf-claim": (el) => { const { m, tk } = pick(el); return act("/api/task/claim", { moduleId: m.id, taskId: tk.id }, t("tf.op.claim", { task: tk.title }), () => { const x = find(m.id, tk.id).tk || tk; return t("tf.toast.claimed", { task: x.title, issue: x.issue ? `Issue #${x.issue.number}` : "Issue" }); },
+    { what: `${t("tf.act.claim")} · ${tk.title}`, inv: { path: "/api/task/unclaim", body: { moduleId: m.id, taskId: tk.id } } }); },
+  "tf-restore": (el) => { const { m, tk } = pick(el); return act("/api/task/restore", { moduleId: m.id, taskId: tk.id }, t("tf.op.restore", { task: tk.title }), () => t("tf.toast.restored"),
+    { what: `${t("tf.act.restore")} · ${tk.title}`, inv: { path: "/api/task/decline", body: { moduleId: m.id, taskId: tk.id, reason: tk.declineReason || t("tf.undo.reason") } } }); },
+  "tf-unclaim": (el) => { const { m, tk } = pick(el); return act("/api/task/unclaim", { moduleId: m.id, taskId: tk.id }, t("tf.op.unclaim", { task: tk.title }), null,
+    { what: `${t("tf.act.unclaim")} · ${tk.title}`, inv: { path: "/api/task/claim", body: { moduleId: m.id, taskId: tk.id } } }); },
   "tf-brief": (el) => { const { m, tk } = pick(el); return copyBrief(m, tk, "text"); },
   "tf-rules": (el) => { const { m, tk } = pick(el); return copyBrief(m, tk, "rules"); },
   "tf-comment": async () => {
@@ -298,19 +336,19 @@ registerActions({
       + field(t("tf.dlg.pr"), `<select class="select" name="pr"><option value="">${esc(t("tf.dlg.noPr"))}</option>${prs.map((p) => `<option value="${p.number}" ${tk.pr && tk.pr.number === p.number ? "selected" : ""}>#${p.number} ${esc(p.title)}</option>`).join("")}</select>`)
       + field(t("tf.dlg.note"), `<textarea class="textarea" name="note" rows="3" placeholder="${esc(t("tf.dlg.notePh2"))}"></textarea>`), t("tf.act.submit"), (dlg) => {
       const pr = parseInt(dlg.querySelector('[name="pr"]').value, 10), note = dlg.querySelector('[name="note"]').value.trim();
-      return act("/api/task/submit", { moduleId: m.id, taskId: tk.id, ...(pr > 0 ? { pr } : {}), ...(note ? { note } : {}) }, t("tf.op.submit", { task: tk.title }), () => t("tf.toast.submitted"));
+      return act("/api/task/submit", { moduleId: m.id, taskId: tk.id, ...(pr > 0 ? { pr } : {}), ...(note ? { note } : {}) }, t("tf.op.submit", { task: tk.title }), () => t("tf.toast.submitted"), { what: `${t("tf.act.submit")} · ${tk.title}`, inv: null });
     });
   },
   "tf-reject": (el) => {
     const { m, tk } = pick(el);
     dialog(t("tf.dlg.reject"), tk.title, field(t("tf.dlg.reason"), `<textarea class="textarea" name="reason" rows="4" placeholder="${esc(t("tf.dlg.reasonPh"))}"></textarea>`), t("tf.act.reject"),
-      (dlg) => act("/api/task/reject", { moduleId: m.id, taskId: tk.id, reason: dlg.querySelector('[name="reason"]').value.trim() }, t("tf.op.reject", { task: tk.title })),
+      (dlg) => act("/api/task/reject", { moduleId: m.id, taskId: tk.id, reason: dlg.querySelector('[name="reason"]').value.trim() }, t("tf.op.reject", { task: tk.title }), null, { what: `${t("tf.act.reject")} · ${tk.title}`, inv: null }),
       { danger: true, validate: (dlg) => dlg.querySelector('[name="reason"]').value.trim().length > 0 });
   },
   "tf-approve": (el) => {
     const { m, tk } = pick(el); const who = pname(meKey());
     dialog(t("tf.dlg.approve"), "", `<div class="note">${th("tf.dlg.approveBody", { name: `<b>${esc(who)}</b>`, task: `<b>${esc(tk.title)}</b>`, issue: tk.issue ? "#" + tk.issue.number : "—" })}</div>`,
-      t("tf.dlg.approveOk", { name: who }), () => act("/api/task/approve", { moduleId: m.id, taskId: tk.id }, t("tf.op.approve", { task: tk.title })));
+      t("tf.dlg.approveOk", { name: who }), () => act("/api/task/approve", { moduleId: m.id, taskId: tk.id }, t("tf.op.approve", { task: tk.title }), null, { what: `${t("tf.act.approve")} · ${tk.title}`, inv: null }));
   },
   "tf-edit": (el) => { const { m, tk } = pick(el); const it = moreItems(m, tk)[0]; if (it && !it.disabled && it.run) it.run(); },
   "tf-delete": (el) => { const { m, tk } = pick(el); const it = moreItems(m, tk).find((x) => x.label === t("tf.act.delete")); if (it && !it.disabled && it.run) it.run(); },

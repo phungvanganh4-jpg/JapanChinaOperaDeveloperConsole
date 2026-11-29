@@ -118,9 +118,10 @@ export function toast(kind, msg, detail = "", ms, opts = {}) {
   const ic = { ok: "pass", error: "error", info: "info", warn: "warning" }[kind] || "info";
   el.innerHTML = `${icon(ic, "lead")}<div class="tmsg">${esc(msg)}${detail ? `<small>${esc(detail)}</small>` : ""}</div><button class="icon-btn" aria-label="${esc(t("common.closeToast"))}">${icon("close")}</button>`;
   el.querySelector("button").onclick = () => el.remove();
-  if (opts.retry) {
-    const b = document.createElement("button"); b.className = "btn secondary sm"; b.textContent = t("common.retry");
-    b.onclick = () => { el.remove(); opts.retry(); };
+  if (opts.retry || opts.action) {
+    const a = opts.action || { label: t("common.retry"), run: opts.retry };
+    const b = document.createElement("button"); b.className = "btn secondary sm"; b.textContent = a.label;
+    b.onclick = () => { el.remove(); a.run(); };
     el.querySelector(".tmsg").appendChild(document.createElement("div")).appendChild(b);
   }
   root.appendChild(el);

@@ -25,11 +25,11 @@ from pathlib import Path
 
 from ghapi import API, APIError, GitHubAPI
 from gitio import (LOG_FMT, Git, classify_remote_error, first_line, iso_utc, now_iso,
-                   parse_log, parse_status, push_access, safe_repo_path)
+                   parse_log, parse_status, push_access, resolve_proxy, safe_repo_path)
 from people import People
 
 TASK_STATUSES = ("todo", "doing", "review", "done", "blocked", "rejected")
-REQUIREMENT_ACTIONS = ("edit", "decline", "restore", "delete")
+REQUIREMENT_ACTIONS = ("edit", "decline", "restore", "delete", "undelete")
 TASK_META = {"type": ("feature", "bug", "optimize", "texture", "model", "copy", "audio", "balance", "gameplay", "infra"),
              "priority": ("P0", "P1", "P2", "P3")}
 TASK_MARK = re.compile(r"<!-- devconsole:task [^\r\n]*? -->")
@@ -179,7 +179,8 @@ class Engine:
         self.base, self.cfg = base, cfg
         self.repo = (base / cfg.get("repoPath", "../RegionMemes")).resolve()
         self.remote = cfg.get("remote", "origin")
-        self.git = Git(self.repo, token, cfg.get("gitCredentialUser"))
+        self.proxy = resolve_proxy(cfg.get("proxy", "auto"))
+        self.git = Git(self.repo, token, cfg.get("gitCredentialUser"), self.proxy)
         self._project_sig = None
         self.people = People([], {})
         self.regions = {}
@@ -209,6 +210,8 @@ class Engine:
         self._graph_cache = (None, {})
         self._api_version = 0
         self._ci_cache = {}
+        self._ci_warnings = {}
+        self._poll_failures = 0
         self.state_dir = base / ".state" / hashlib.md5(str(self.repo).lower().encode()).hexdigest()[:10]
         self.state_dir.mkdir(parents=True, exist_ok=True)
         self.comment_facts = {}
@@ -219,14 +222,14 @@ class Engine:
         self.owner, self.name = (m.group(1), m.group(2)) if m else ("", self.repo.name)
         head = self.git.run(["symbolic-ref", "--short", f"refs/remotes/{self.remote}/HEAD"]).out.strip()
         self.default_branch = head.split("/", 1)[1] if "/" in head else "main"
-        self.api = GitHubAPI(self.owner, self.name, token, self.cfg.get("apiBase", API)) if token and self.owner else None
+        self.api = GitHubAPI(self.owner, self.name, token, self.cfg.get("apiBase", API), self.proxy) if token and self.owner else None
         self.accounts = []
         self._accounts_at = float("-inf")
         self.token_info = {"present": bool(token), "source": token_source, "login": None, "ok": None, "error": None, "hint": None}
         self._configure_hooks(None if token else cfg.get("gitCredentialUser"), startup=True)
         self.access = {"canPush": None, "checkedAt": None, "checkError": None}
         self.api_data = {"pulls": [], "issues": [], "ok": False, "error": None}
-        self.sync = {"status": "syncing", "lastRemoteCheckAt": None, "lastFetchAt": None, "lastError": None,
+        self.sync = {"proxy": self.proxy.public(), "status": "syncing", "lastRemoteCheckAt": None, "lastFetchAt": None, "lastError": None,
                      "pollSeconds": cfg.get("remotePollSeconds", 10), "remoteHead": None, "localTrackingHead": None}
         if cfg.get("useLoginToken") and cfg.get("gitCredentialUser"):
             ok, message, _ = self.use_login(startup=True)
@@ -258,6 +261,10 @@ class Engine:
 
     # ------------------------------------------------------------------ lifecycle
     def start(self) -> None:
+        proxy = self.sync["proxy"]
+        source = {"system": "系统代理", "env": "环境变量", "explicit": "手动设置"}
+        detail = f"{proxy['url']}（{source[proxy['mode']]}）" if proxy["url"] else "直连"
+        self.log("info", "server", "网络代理：" + detail)
         self._tick_local()
         self.log("info", "server", f"仓库 {self.owner}/{self.name}（{self.repo}），默认分支 {self.default_branch}")
         self.log("info", "github", "已配置 GitHub 令牌，PR/Issue 同步已开启" if self.api
@@ -359,6 +366,9 @@ class Engine:
         with self.state_lock:
             if self.api is not api:
                 return
+            self._poll_failures = self._poll_failures + 1 if error else 0
+            if self._poll_failures == 1:
+                return
             if login and not self.token_info["login"]:
                 self._configure_hooks(login, startup=True)
             hint = self.token_info["hint"] if self.token_info["login"] else (None if login else error)
@@ -386,7 +396,11 @@ class Engine:
                     break
                 page += 1
         except APIError as exc:
-            self.log("warn", "github", f"无法读取 {sha[:7]} 的检查结果：{exc}")
+            now = time.monotonic()
+            if self._ci_warnings.get(sha, 0) <= now:
+                self._ci_warnings = {key: until for key, until in self._ci_warnings.items() if until > now}
+                self._ci_warnings[sha] = now + 600
+                self.log("warn", "github", f"无法读取 {sha[:7]} 的检查结果：{exc}")
             return None
         completed = [c.get("conclusion") for c in checks if c["status"] == "completed"]
         if any(c not in ("success", "neutral", "skipped") for c in completed):
@@ -1115,7 +1129,7 @@ class Engine:
         if not account or not re.fullmatch(r"[\w-]+", account, re.ASCII):
             return self._token_failure("请先选择 GitHub 账号")
         try:
-            result = Git(self.repo, cred_user=account).run(["credential", "fill"], timeout=20,
+            result = Git(self.repo, cred_user=account, proxy=self.proxy).run(["credential", "fill"], timeout=20,
                         input_text=f"protocol=https\nhost=github.com\nusername={account}\n\n")
             password = re.search(r"^password=([^\r\n]+)", result.out, re.M) if result.ok else None
         except OSError:
@@ -1135,7 +1149,7 @@ class Engine:
                 return self._token_failure("令牌格式无效")
             if not self.owner:
                 return self._token_failure("令牌验证需要 GitHub 仓库")
-            api = GitHubAPI(self.owner, self.name, token, self.cfg.get("apiBase", API))
+            api = GitHubAPI(self.owner, self.name, token, self.cfg.get("apiBase", API), self.proxy)
             try:
                 login = self._validate_token(api)
             except APIError as exc:
@@ -1153,6 +1167,7 @@ class Engine:
             self.api = api
             self._api_version += 1
             self._ci_cache.clear()
+            self._poll_failures = 0
             self.api_data = {"pulls": [], "issues": [], "ok": False, "error": None}
             self.token_info = {"present": bool(token), "source": source if token else None,
                                "login": login, "ok": True if token else None, "error": None, "hint": None}
@@ -1430,6 +1445,21 @@ class Engine:
             api.create_issue(text_field("title", True), text_field("description"),
                              [f"module:{mid}"] + [f"{k}:{v}" for k, v in meta.items() if v])
             return
+        if action == "undelete":
+            tid = body.get("taskId")
+            if not isinstance(tid, str) or not any(m["id"] == mid for m in self.state["modules"]):
+                raise ValueError("找不到任务")
+            with self.api_poll_lock:
+                if re.fullmatch(r"#[1-9][0-9]*", tid):
+                    issue = api.get(f"{api.repo}/issues/{tid[1:]}")
+                    if f"module:{mid}" not in [l["name"] for l in issue["labels"]]:
+                        raise ValueError("找不到任务")
+                else:
+                    issue = api.find_issue(mid, tid)
+                if not issue or "devconsole:deleted" not in [l["name"] for l in issue["labels"]]:
+                    raise ValueError("需求未删除")
+                self.apply_requirement_update(action, issue, {})
+            return
         _, task = self.task_context(body)
         tid = task["id"]
         issue = (api.get(f"{api.repo}/issues/{task['number']}") if task["number"]
@@ -1457,11 +1487,7 @@ class Engine:
             with self.api_poll_lock:
                 if not issue:
                     issue = self.create_task_issue(mid, task)
-                updated = self.update_requirement_issue(action, issue, updates)
-                with self.state_lock:
-                    issues = self.api_data["issues"]
-                    self.api_data["issues"] = [updated] + [i for i in issues if i["number"] != updated["number"]]
-                    self._api_version += 1
+                self.apply_requirement_update(action, issue, updates)
             return
         actor = self.task_actor()
         assignees = [a["login"] for a in (issue or {}).get("assignees", [])]
@@ -1523,6 +1549,13 @@ class Engine:
             with self.state_lock:
                 self.comment_facts.pop(number, None)
 
+    def apply_requirement_update(self, action, issue, updates):
+        updated = self.update_requirement_issue(action, issue, updates)
+        with self.state_lock:
+            issues = self.api_data["issues"]
+            self.api_data["issues"] = [updated] + [i for i in issues if i["number"] != updated["number"]]
+            self._api_version += 1
+
     def update_requirement_issue(self, action, issue, updates):
         labels = [l["name"] for l in issue["labels"]]
         api, number = self.api, issue["number"]
@@ -1536,6 +1569,9 @@ class Engine:
             new_labels = [f"{k}:{updates[k]}" for k in TASK_META if updates.get(k)]
             changed_keys = TASK_META.keys() & updates.keys()
             retained = [l for l in labels if l.partition(":")[0] not in changed_keys]
+        elif action == "undelete":
+            changes.update(state="open", state_reason="reopened")
+            retained = [l for l in labels if l not in ("devconsole:deleted", "status:rejected")]
         else:
             retained = [l for l in labels if not l.startswith("status:")]
             if action == "restore":

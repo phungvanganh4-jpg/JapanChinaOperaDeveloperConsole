@@ -1019,4 +1019,10 @@ export const S = {
   "rv.st.R": "重命名", // file status tooltip | 3
   "diff.img.review-base": "改动前", // image compare label (base of the task branch) | 3
   "diff.img.review-head": "改动后", // image compare label (head of the task branch) | 3
+  "tf.undo.btn": "撤销", // button on success toasts of undoable task operations | 2
+  "tf.undo.done": "已撤销：{what}", // toast after an undo succeeds | 20
+  "tf.undo.op": "撤销：{what}", // op title (GIT 操作 panel) for an undo | 20
+  "tf.undo.cannot": "该操作不能撤销", // toast when Ctrl+Z hits submit / approve / reject | 7
+  "tf.undo.empty": "没有可撤销的操作", // toast when Ctrl+Z has nothing to undo | 8
+  "tf.undo.reason": "撤销恢复", // decline reason used when undoing a restore without a stored reason | 4
 };

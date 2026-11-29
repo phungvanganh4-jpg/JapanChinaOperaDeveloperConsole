@@ -528,8 +528,9 @@ The user said: "编辑计划肯定需要，要可以编辑内容、编辑类别�
 | 驳回需求 | `/api/task/decline` | `{moduleId, taskId, reason}` | Comment the reason, close it with `state_reason: not_planned`, add label `status:rejected`. Allowed from todo/doing (not from review or done) |
 | 恢复需求 | `/api/task/restore` | `{moduleId, taskId}` | `rejected` → `todo`. Reopens the issue and removes the label |
 | 删除需求 | `/api/task/delete` | `{moduleId, taskId}` | Allowed outside review. Closes the issue as not_planned with `devconsole:deleted`. The console hides tasks with that label |
+| 撤销删除 | `/api/task/undelete` | `{moduleId, taskId}` | Reopens the issue, clears deleted and rejected labels, and restores doing if assigned or todo otherwise |
 
-All four actions require a session secret and an Issues write token (HTTP 412 without a token). Seed issues are created lazily.
+All actions require a session secret and an Issues write token (HTTP 412 without a token). Seed issues are created lazily.
 
 **UI.**
 - Sort order within every task list: priority P0 → P3 (no priority last), then type in the fixed order feature, bug, optimize, gameplay, texture, model, audio, copy, balance, infra, then title.

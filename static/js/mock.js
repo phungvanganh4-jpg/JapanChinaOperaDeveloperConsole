@@ -294,6 +294,7 @@ export async function mockTransport(opts = {}) {
     tk.updatedAt = nowIso();
     return fn(m, tk);
   }, 400);
+  const trash = new Map(); // deleted tasks, for /api/task/undelete
   const tfOp = (title, fn, ms = 500) => runOp("task", title, () => (s.auth.token && s.auth.token.present && s.auth.token.ok !== false ? fn() : { ok: false, message: "需要 GitHub 令牌", output: "HTTP 412" }), ms);
   function stage(paths) {
     for (const p of paths) {
@@ -377,7 +378,13 @@ export async function mockTransport(opts = {}) {
       return { ok: true, message: `已驳回需求：${tk.title}` };
     }),
     "/api/task/restore": (b) => editOp("恢复需求", b, (m, tk) => { if (tk.status !== "rejected") return { ok: false, message: "需求没有被驳回" }; tk.status = "todo"; tk.declineReason = null; if (tk.issue) tk.issue.state = "open"; return { ok: true, message: `已恢复需求：${tk.title}` }; }),
-    "/api/task/delete": (b) => editOp("删除需求", b, (m, tk) => { m.tasks = m.tasks.filter((x) => x !== tk); return { ok: true, message: `已删除需求：${tk.title}` }; }),
+    "/api/task/delete": (b) => editOp("删除需求", b, (m, tk) => { trash.set(`${m.id}/${tk.id}`, { tk, at: m.tasks.indexOf(tk) }); m.tasks = m.tasks.filter((x) => x !== tk); return { ok: true, message: `已删除需求：${tk.title}` }; }),
+    "/api/task/undelete": (b) => tfOp("恢复删除的需求", () => {
+      const k = `${b.moduleId}/${b.taskId}`, x = trash.get(k), m = s.modules.find((y) => y.id === b.moduleId);
+      if (!x || !m) return { ok: false, message: "找不到已删除的需求" };
+      trash.delete(k); m.tasks.splice(Math.min(x.at, m.tasks.length), 0, x.tk); if (x.tk.issue) x.tk.issue.state = "open"; x.tk.updatedAt = nowIso();
+      return { ok: true, message: `已恢复：${x.tk.title}` };
+    }, 400),
     "/api/task/new": (b) => tfOp("新建任务", () => {
       const m = s.modules.find((x) => x.id === b.moduleId); if (!m) return { ok: false, message: "找不到模块" };
       if (!String(b.title || "").trim()) return { ok: false, message: "标题不能为空" };

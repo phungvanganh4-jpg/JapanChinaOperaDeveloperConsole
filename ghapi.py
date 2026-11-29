@@ -6,12 +6,24 @@ Only used when a token is configured. Conditional requests that come back
 from __future__ import annotations
 
 import datetime as dt
+import http.client
 import json
-from urllib.parse import quote, urlencode
+import ssl
+import time
 import urllib.error
 import urllib.request
+from functools import lru_cache
+from urllib.parse import quote, urlencode
+
+from gitio import resolve_proxy
 
 API = "https://api.github.com"
+
+
+@lru_cache(maxsize=16)
+def proxy_opener(url):
+    proxies = {"https": url, "http": url} if url else {}
+    return urllib.request.build_opener(urllib.request.ProxyHandler(proxies))
 
 
 class APIError(Exception):
@@ -21,7 +33,8 @@ class APIError(Exception):
 
 
 class GitHubAPI:
-    def __init__(self, owner: str, name: str, token: str, api_base: str = API):
+    def __init__(self, owner: str, name: str, token: str, api_base: str = API, proxy=None):
+        self.opener = proxy_opener((proxy or resolve_proxy()).url)
         self.base = api_base.rstrip("/")
         self.repo = f"/repos/{owner}/{name}"
         self.labels = set()
@@ -68,8 +81,20 @@ class GitHubAPI:
         req.add_unredirected_header("Authorization", f"Bearer {self._token}")
         if method == "GET" and not with_headers and url in self._etag:
             req.add_header("If-None-Match", self._etag[url])
+        delays = (0.5, 1.5) if method == "GET" else ()
+        for attempt in range(len(delays) + 1):
+            try:
+                return self._send(req, with_headers)
+            except (urllib.error.URLError, TimeoutError, ConnectionError, ssl.SSLError,
+                    EOFError, http.client.IncompleteRead):
+                if attempt == len(delays):
+                    raise APIError("网络不稳定，GitHub 请求失败，请重试") from None
+                time.sleep(delays[attempt])
+
+    def _send(self, req, with_headers):
+        method, url = req.get_method(), req.full_url
         try:
-            with urllib.request.urlopen(req, timeout=20) as resp:
+            with self.opener.open(req, timeout=20) as resp:
                 self._note_rate(resp.headers)
                 data = json.loads(resp.read() or b"null")
                 etag = resp.headers.get("ETag")
@@ -90,8 +115,6 @@ class GitHubAPI:
             if e.code == 404:
                 raise APIError("找不到仓库，或令牌无权访问这个私有仓库", e.code) from None
             raise APIError(f"GitHub API 返回 HTTP {e.code}", e.code) from None
-        except urllib.error.URLError as e:
-            raise APIError(f"无法连接 GitHub API：{e.reason}") from None
 
     def pages(self, path, **query):
         rows = []

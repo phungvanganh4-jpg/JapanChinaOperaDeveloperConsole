@@ -6,6 +6,7 @@
   "remotePollSeconds": 10,
   "fullFetchSeconds": 60,
   "localPollSeconds": 2,
+  "proxy": "auto",
   "apiBase": "https://api.github.com",
   "apiPollSeconds": 30,
   "recentCommits": 60,

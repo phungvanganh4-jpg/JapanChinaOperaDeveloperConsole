@@ -16,7 +16,6 @@ import queue
 import secrets
 import socket
 import stat
-import subprocess
 import sys
 import threading
 import time
@@ -31,7 +30,7 @@ sys.path.insert(0, str(BASE))
 
 from assets import Assets  # noqa: E402
 from engine import REQUIREMENT_ACTIONS, Engine, local_settings  # noqa: E402
-from gitio import Git, safe_repo_path  # noqa: E402
+from gitio import Git, resolve_proxy, safe_repo_path  # noqa: E402
 
 STATIC = BASE / "static"
 SESSION_SECRET = secrets.token_urlsafe(32)
@@ -41,8 +40,18 @@ TYPES = {".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css"
          ".woff2": "font/woff2", ".ogg": "audio/ogg", ".txt": "text/plain", ".md": "text/markdown"}
 
 
+def client_disconnected(error):
+    return (isinstance(error, (BrokenPipeError, ConnectionResetError, ConnectionAbortedError))
+            or getattr(error, "winerror", None) == 10054)
+
+
 class ConsoleHTTPServer(ThreadingHTTPServer):
     allow_reuse_address = False
+
+    def handle_error(self, request, client_address):
+        if client_disconnected(sys.exc_info()[1]):
+            return
+        super().handle_error(request, client_address)
 
     def server_bind(self):
         if os.name == "nt":
@@ -191,9 +200,9 @@ def make_handler(app: App):
                 return self._static(url.path)
             except (ValueError, LookupError) as e:
                 return self._err(400 if isinstance(e, ValueError) else 404, str(e))
-            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
-                return
             except Exception as e:
+                if client_disconnected(e):
+                    return
                 traceback.print_exc()
                 return self._err(500, f"内部错误：{e}")
 
@@ -443,16 +452,16 @@ def make_handler(app: App):
                 return self._err(404, "未知接口")
             except ValueError as e:
                 return self._err(400, str(e))
-            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
-                return
             except Exception as e:
+                if client_disconnected(e):
+                    return
                 traceback.print_exc()
                 return self._err(500, f"内部错误：{e}")
 
     return Handler
 
 
-def bootstrap(repo, url, user, token):
+def bootstrap(repo, url, user, token, proxy_setting="auto"):
     if (repo / ".git").exists():
         return
     if url and not repo.exists() and sys.stdin and sys.stdin.isatty():
@@ -461,10 +470,11 @@ def bootstrap(repo, url, user, token):
         except EOFError:  # Windows NUL can report isatty() even when there is no input.
             answer = "n"
         if answer in ("", "y", "yes"):
-            status = subprocess.run(["git", *Git._extra(user, token), "clone", "--", url, str(repo)],
-                                    env=Git._env(False, token)).returncode
-            if status:
-                raise SystemExit(status)
+            result = Git(Path.cwd(), token, user, resolve_proxy(proxy_setting)).run(
+                ["clone", "--", url, str(repo)], timeout=600)
+            if not result.ok:
+                print(result.err, file=sys.stderr)
+                raise SystemExit(result.code)
             return
     print(f'找不到仓库 {repo}，请设置 local.json 的 repoPath，或运行 git clone "{url or "<repoUrl>"}" "{repo}"。', file=sys.stderr)
     raise SystemExit(2)
@@ -489,7 +499,7 @@ def main() -> None:
     host = "127.0.0.1"
     token, source = load_token(BASE, cfg)
     bootstrap((BASE / cfg.get("repoPath", "../RegionMemes")).resolve(), cfg.get("repoUrl"),
-              cfg.get("gitCredentialUser"), token)
+              cfg.get("gitCredentialUser"), token, cfg.get("proxy", "auto"))
     engine = Engine(BASE, cfg, token, source)
     assets = Assets(engine.repo, BASE, engine.git, mc_version(engine.repo), engine.log, cfg.get("vanillaJar"))
     engine.start()

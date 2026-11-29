@@ -5275,5 +5275,39 @@
   "where": "image compare label (head of the task branch)",
   "max": 3,
   "vars": []
+ },
+ "tf.undo.btn": {
+  "where": "button on success toasts of undoable task operations",
+  "max": 2,
+  "vars": []
+ },
+ "tf.undo.done": {
+  "where": "toast after an undo succeeds",
+  "max": 20,
+  "vars": [
+   "what"
+  ]
+ },
+ "tf.undo.op": {
+  "where": "op title (GIT 操作 panel) for an undo",
+  "max": 20,
+  "vars": [
+   "what"
+  ]
+ },
+ "tf.undo.cannot": {
+  "where": "toast when Ctrl+Z hits submit / approve / reject",
+  "max": 7,
+  "vars": []
+ },
+ "tf.undo.empty": {
+  "where": "toast when Ctrl+Z has nothing to undo",
+  "max": 8,
+  "vars": []
+ },
+ "tf.undo.reason": {
+  "where": "decline reason used when undoing a restore without a stored reason",
+  "max": 4,
+  "vars": []
  }
 }

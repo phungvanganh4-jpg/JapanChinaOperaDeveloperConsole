@@ -8,6 +8,7 @@ import re
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 UTC = dt.timezone.utc
 NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -18,6 +19,58 @@ LOG_FIELDS = ["%H", "%P", "%an", "%ae", "%aI", "%S", "%D", "%s",
               "%(trailers:key=Co-authored-by,valueonly,separator=%x1d)", "%cn", "%ce",
               "%(trailers:key=Owner,valueonly,separator=%x1d)"]
 LOG_FMT = "%x1e" + "%x1f".join(LOG_FIELDS) + "%x1f"
+
+
+def read_system_proxy():
+    if os.name == "nt":
+        import winreg
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER,
+                                r"Software\Microsoft\Windows\CurrentVersion\Internet Settings") as key:
+                if winreg.QueryValueEx(key, "ProxyEnable")[0]:
+                    return winreg.QueryValueEx(key, "ProxyServer")[0]
+        except OSError:
+            pass
+    return ""
+
+
+def system_proxy_url(value):
+    if re.match(r"\s*[a-zA-Z]+\s*=", value):
+        entries = {}
+        for item in value.split(";"):
+            protocol, sep, address = item.partition("=")
+            if sep:
+                entries[protocol.strip().lower()] = address.strip()
+        value = entries.get("https") or entries.get("http", "")
+    value = value.strip()
+    return "http://" + value if value and "://" not in value else value
+
+
+@dataclass(frozen=True)
+class Proxy:
+    mode: str
+    url: str = ""
+
+    def public(self):
+        address = urlsplit(self.url)
+        host = address.netloc.rsplit("@", 1)[-1]
+        return {"mode": self.mode, "url": f"{address.scheme}://{host}" if host else None}
+
+
+def resolve_proxy(setting="auto"):
+    if setting == "auto":
+        for key in ("HTTPS_PROXY", "HTTP_PROXY"):
+            value = os.environ.get(key.lower()) or os.environ.get(key)
+            if value:
+                address = urlsplit(value if "://" in value else "//" + value)
+                if (address.hostname, address.port) != ("127.0.0.1", 17891):
+                    return Proxy("env", value if "://" in value else "http://" + value)
+        value = system_proxy_url(read_system_proxy())
+        if value:
+            return Proxy("system", value)
+    elif setting != "none":
+        return Proxy("explicit", setting)
+    return Proxy("direct")
 
 
 def now_iso() -> str:
@@ -51,8 +104,9 @@ class GitResult:
 
 
 class Git:
-    def __init__(self, repo: Path, token: str | None = None, cred_user: str | None = None):
+    def __init__(self, repo: Path, token: str | None = None, cred_user: str | None = None, proxy: Proxy | None = None):
         self.repo = repo
+        self.proxy = proxy or resolve_proxy()
         self.credentials = (cred_user, token)
 
     @staticmethod
@@ -66,7 +120,7 @@ class Git:
         return args
 
     @staticmethod
-    def _env(interactive: bool, token: str | None) -> dict:
+    def _env(interactive: bool, token: str | None, proxy_auth: bool = False) -> dict:
         env = dict(os.environ)
         for key in ("GIT_ASKPASS", "SSH_ASKPASS", "REGIONMEMES_GITHUB_TOKEN", "GITHUB_TOKEN"):
             env.pop(key, None)
@@ -77,10 +131,11 @@ class Git:
             env.pop("GIT_TERMINAL_PROMPT", None)
         else:
             env.update(GCM_INTERACTIVE="never", GIT_TERMINAL_PROMPT="0")
-        if token:
+        if token or proxy_auth:
             for key in list(env):
                 if key.startswith(("GIT_TRACE", "GCM_TRACE")) or key == "GIT_CURL_VERBOSE":
                     env.pop(key)
+        if token:
             basic = base64.b64encode(f"x-access-token:{token}".encode()).decode()
             i = int(env.get("GIT_CONFIG_COUNT") or 0)
             env["GIT_CONFIG_COUNT"] = str(i + 1)
@@ -92,8 +147,11 @@ class Git:
             input_text: str | None = None, binary: bool = False):
         user, token = self.credentials
         cmd = ["git", "--no-optional-locks", "-c", "core.quotepath=false", "-c", "color.ui=never",
-               "-c", "i18n.logOutputEncoding=utf-8", *self._extra(user, token), "-C", str(self.repo), *args]
-        env = self._env(interactive, token if args[0] in ("fetch", "push", "ls-remote") else None)
+               "-c", "i18n.logOutputEncoding=utf-8", "-c", "http.proxy=" + self.proxy.url,
+               *self._extra(user, token), "-C", str(self.repo), *args]
+        address = urlsplit(self.proxy.url)
+        remote_token = token if args[0] in ("fetch", "push", "ls-remote", "clone") else None
+        env = self._env(interactive, remote_token, address.username is not None)
         try:
             p = subprocess.Popen(cmd, stdin=subprocess.PIPE if input_text is not None else None,
                                  stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, creationflags=NO_WINDOW)
@@ -122,6 +180,13 @@ class Git:
                 stderr = stderr.replace(value, b"[redacted]")
                 if not binary:
                     stdout = stdout.replace(value, b"[redacted]")
+        if address.username is not None:
+            if not binary:
+                stdout = stdout.replace(self.proxy.url.encode(), self.proxy.public()["url"].encode())
+            for secret in (address.netloc.rsplit("@", 1)[0], address.password, address.username):
+                if secret:
+                    for value in (secret, unquote(secret)):
+                        stderr = stderr.replace(value.encode(), b"[redacted]")
         err = stderr.decode("utf-8", "replace")
         if binary:
             return GitResult(p.returncode, stdout, err)
@@ -132,7 +197,7 @@ AUTH_HINTS = ("could not read username", "authentication failed", "terminal prom
               "cannot prompt", "returned error: 403", "returned error: 401", "repository not found",
               "permission denied", "invalid username or password", "denied to")
 NET_HINTS = ("could not resolve host", "failed to connect", "timed out", "connection reset",
-             "connection was reset", "network is unreachable", "couldn't connect", "ssl", "proxy")
+             "connection was reset", "schannel", "10054", "network is unreachable", "couldn't connect", "ssl", "proxy")
 
 
 def classify_remote_error(text: str) -> str:

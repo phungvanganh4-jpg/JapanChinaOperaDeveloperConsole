@@ -58,3 +58,9 @@ python server.py --port 9000 --repo D:\path\to\RegionMemes --no-browser
 | `assets.py` | 材质和模型的索引与解析 |
 | `CONTRACT.md` | 前后端接口契约 |
 | `static/` | 前端界面 |
+
+### 网络代理
+
+`proxy` 默认为 `"auto"`，Git 和 GitHub API 优先使用 HTTPS_PROXY / HTTP_PROXY，其次使用 Windows 系统代理。
+在 `local.json` 中设置 `"proxy": "http://127.0.0.1:7890"` 可指定代理。
+设置 `"proxy": "none"` 可强制直连。
