@@ -14,6 +14,7 @@ import mimetypes
 import os
 import queue
 import secrets
+import select
 import socket
 import stat
 import sys
@@ -43,6 +44,44 @@ TYPES = {".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css"
 def client_disconnected(error):
     return (isinstance(error, (BrokenPipeError, ConnectionResetError, ConnectionAbortedError))
             or getattr(error, "winerror", None) == 10054)
+
+
+AUTO_EXIT_SECONDS = 45
+
+
+class _SseState:
+    """Open event-stream connections; drives the exit-when-browser-closes watcher."""
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.count = 0
+        self.seen = False
+        self.zero_since = 0.0
+
+
+SSE_STATE = _SseState()
+
+
+def peer_closed(sock) -> bool:
+    """True once the client has closed its end (the SSE client never sends data)."""
+    try:
+        r, _, _ = select.select([sock], [], [], 0)
+        return bool(r) and sock.recv(1, socket.MSG_PEEK) == b""
+    except (OSError, ValueError):
+        return True
+
+
+def watch_browser(httpd, engine, delay=AUTO_EXIT_SECONDS):
+    def loop():
+        while not engine.stop.is_set():
+            time.sleep(1)
+            with SSE_STATE.lock:
+                idle = SSE_STATE.seen and SSE_STATE.count == 0 and time.monotonic() - SSE_STATE.zero_since >= delay
+            if idle:
+                print("浏览器已关闭，控制台退出", flush=True)
+                httpd.shutdown()
+                return
+    threading.Thread(target=loop, daemon=True, name="browser-watch").start()
 
 
 class ConsoleHTTPServer(ThreadingHTTPServer):
@@ -377,6 +416,9 @@ def make_handler(app: App):
             with eng.state_lock:
                 q = eng.subscribe()
                 initial = eng.state_json
+            with SSE_STATE.lock:
+                SSE_STATE.count += 1
+                SSE_STATE.seen = True
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream; charset=utf-8")
             self.send_header("Cache-Control", "no-store")
@@ -393,21 +435,31 @@ def make_handler(app: App):
                 write("snapshot", initial)
                 for entry in list(eng.logs)[-50:]:
                     write("log", json.dumps(entry, ensure_ascii=False))
+                idle = 0
                 while not eng.stop.is_set():
                     try:
-                        item = q.get(timeout=15)
+                        item = q.get(timeout=1)
                         if item is None:
                             return
                         event, data = item
+                        idle = 0
                     except queue.Empty:
-                        self.wfile.write(b": ping\n\n")
-                        self.wfile.flush()
+                        if peer_closed(self.connection):
+                            return
+                        idle += 1
+                        if idle >= 15:
+                            idle = 0
+                            self.wfile.write(b": ping\n\n")
+                            self.wfile.flush()
                         continue
                     write(event, data)
             except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
                 pass
             finally:
                 eng.unsubscribe(q)
+                with SSE_STATE.lock:
+                    SSE_STATE.count -= 1
+                    SSE_STATE.zero_since = time.monotonic()
 
         # ---------------------------------------------------------------- POST
         def do_POST(self):
@@ -499,6 +551,7 @@ def main() -> None:
     ap.add_argument("--repo")
     ap.add_argument("--port", type=int)
     ap.add_argument("--no-browser", action="store_true")
+    ap.add_argument("--stay", action="store_true", help="关闭浏览器后继续运行")
     args = ap.parse_args()
     cfg = load_config(Path(args.config), BASE)
     if args.repo:
@@ -518,6 +571,9 @@ def main() -> None:
     httpd.daemon_threads = True
     url = f"http://{host}:{port}/"
     print(f"DevConsole 已启动：{url}  （Ctrl+C 退出）", flush=True)
+    if not args.stay:
+        print(f"关闭浏览器页面约 {AUTO_EXIT_SECONDS} 秒后控制台自动退出（加 --stay 可保持运行）", flush=True)
+        watch_browser(httpd, engine)
     if not args.no_browser:
         threading.Timer(0.8, lambda: webbrowser.open(url)).start()
     try:

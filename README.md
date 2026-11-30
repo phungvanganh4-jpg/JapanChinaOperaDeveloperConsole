@@ -12,6 +12,8 @@ python server.py            # 默认打开 http://127.0.0.1:8765/
 python server.py --port 9000 --repo D:\path\to\RegionMemes --no-browser
 ```
 
+关闭浏览器页面约 45 秒后控制台会自动退出（重新载入页面不受影响）；加 `--stay` 可保持运行。
+
 把控制台克隆到你的项目仓库旁边，仓库路径在 `config.json` 的 `repoPath` 里设置（默认 `../RegionMemes`，也可在 `local.json` 或用 `--repo` 覆盖）。项目的团队名单、地区和 agent 归属放在项目仓库根目录的 `.devconsole.json` 里（`people`、`regions`、`agentOwners`），合并顺序为 `config.json` < `.devconsole.json` < `local.json`；改动后控制台自动重新载入。仓库不存在时，可在 `local.json` 写 `repoUrl`，启动时会询问是否克隆。服务只监听本机 127.0.0.1。
 
 ## 登录 GitHub
