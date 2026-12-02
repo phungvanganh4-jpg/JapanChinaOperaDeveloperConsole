@@ -38,6 +38,24 @@ function loadExtras(force = false) {
       .finally(() => { app.emit("as13-data", k); requestRender(); });
   }
 }
+// ---------- used by asset-tab.js: which geo / bbmodel model wears a texture, and is it a real player skin ----------
+async function need(k) { if (X[k] === undefined) { try { X[k] = await app.api.get(EP[k]); } catch { X[k] = null; } } return X[k]; }
+const stem = (p) => basename(String(p || "")).replace(/\.png$/i, "").toLowerCase();
+/** Models whose texture is this repo path first; then models offering it as a candidate with a related name (never for skins). */
+export async function geoModelsFor(path, skin = false) {
+  const list = (await need("models3d")) || [];
+  if (!Array.isArray(list)) return [];
+  const exact = list.filter((m) => m.texture === path);
+  if (exact.length || skin) return exact;
+  const s = stem(path);
+  return list.filter((m) => (m.candidates || []).includes(path) && ((m.candidates || []).length <= 4 || s.includes(String(m.name).toLowerCase()) || String(m.name).toLowerCase().includes(s))).slice(0, 8);
+}
+export async function isSkinPath(path) {
+  const sk = await need("skins");
+  return !!(sk && sk.groups && sk.groups.some((g) => !isEquip(g) && g.skins.some((s) => s.path === path)));
+}
+export const getGeoModel = (path) => app.api.get("/api/models3d/model", { path, v: v() });
+
 app.on("assets", () => { if (extrasLoaded) loadExtras(true); });   // the asset index was rebuilt (local edits): skins etc. may have changed too
 app.on("sse-assets", (d) => {
   clearTimeout(pendTimer);

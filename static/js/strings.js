@@ -503,6 +503,8 @@ export const S = {
   "assets.variantDefault": "（默认）", // name of the unnamed variant | 5
   "assets.usedBy": "使用此材质的模型", // texture → model picker label | 9
   "assets.entityNote": "按 64×64 人形布局渲染", // note above entity preview | 25
+  "assets.geoNote": "按 {name} 模型渲染", // note above a texture rendered on its geo / bbmodel model | 30
+  "assets.noModel": "没有找到使用这张贴图的模型", // note on an entity texture that is neither a skin nor used by a model | 16
   "assets.modelTextures": "模型材质", // texture strip label | 5
   "assets.source.repo": "仓库", // texture source tooltip | 4
   "assets.source.vanilla": "原版", // texture source tooltip | 4

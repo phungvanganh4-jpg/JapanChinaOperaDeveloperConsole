@@ -2621,6 +2621,18 @@
   "max": 25,
   "vars": []
  },
+ "assets.geoNote": {
+  "where": "note above a texture rendered on its geo / bbmodel model",
+  "max": 30,
+  "vars": [
+   "name"
+  ]
+ },
+ "assets.noModel": {
+  "where": "note on an entity texture that is neither a skin nor used by a model",
+  "max": 16,
+  "vars": []
+ },
  "assets.modelTextures": {
   "where": "texture strip label",
   "max": 5,

@@ -10,6 +10,7 @@ import { ensureAssets, texUrl, confirmVanillaDownload } from "./side-assets.js";
 import { TexView, ZOOMS } from "./texview.js";
 import { createViewer } from "./mcrender-loader.js";
 import { ctx as mcctx, loadEntities, loadMcgui } from "./mcctx.js";
+import { geoModelsFor, isSkinPath, getGeoModel } from "./side-assets-v13.js";   // v13: geo / bbmodel models that wear a texture
 
 const PRESETS = ["gui", "iso", "front", "side", "top"];
 const modelCache = new Map();
@@ -79,7 +80,14 @@ async function load(tab) {
       }
       if (!tab.modelId || !tab.candidates.includes(tab.modelId)) tab.modelId = tab.candidates[0] || null;
       tab.models = tab.modelId ? [await getModel(tab.modelId)] : [];
-      tab.layout ||= tab.guiTex ? "gui" : tab.entity || tab.candidates.length ? "split" : "tex";
+      // v13: a geo / bbmodel model that uses this texture wins; the humanoid layout is only for real skins
+      tab.skin = !!(tab.entity && ((await isSkinPath(x.path).catch(() => false)) || (x.width === 64 && (x.height === 64 || x.height === 32))));
+      tab.geos = tab.candidates.length ? [] : await geoModelsFor(x.path, tab.skin).catch(() => []);
+      if (tab.geos.length && !tab.geos.some((g) => g.path === tab.geoPath)) tab.geoPath = tab.geos[0].path;
+      tab.geoModel = tab.geos.length ? await getGeoModel(tab.geoPath).catch(() => null) : null;
+      tab.no3d = !tab.candidates.length && !tab.geos.length && !(tab.entity && (tab.skin || tab.tree));
+      if (tab.no3d && has3d(tab)) tab.layout = "tex";
+      tab.layout ||= tab.guiTex ? "gui" : tab.no3d ? "tex" : "split";
     } else if (type === "model" || type === "item") {
       let mid = id;
       if (type === "item") { tab.rec = A.items.find((r) => r.id === id); mid = tab.rec && tab.rec.model; if (!mid) throw new Error(t("assets.itemNoModel", { id })); }
@@ -128,8 +136,9 @@ function assetSig() { return app.state.local.changes.filter((c) => /\/assets\/|\
 function show3d(tab) {
   const v = tab.viewer;
   if (!v || !has3d(tab)) return;
-  const p = tab.entity && tab.tex && tab.tree && v.showEntityModel ? v.showEntityModel(tab.tree, tab.tex.url)
-    : tab.entity && tab.tex ? v.showEntity(tab.tex.url, { layout: "humanoid" }) : v.showModels(tab.models || []);
+  const p = tab.geoModel && tab.tex && v.showGeoModel ? v.showGeoModel(tab.geoModel, tab.tex.url)
+    : tab.entity && tab.tex && tab.tree && v.showEntityModel ? v.showEntityModel(tab.tree, tab.tex.url)
+    : tab.entity && tab.tex && (tab.skin || tab.params.type === "entity") ? v.showEntity(tab.tex.url, { layout: "humanoid" }) : v.showModels(tab.models || []);
   Promise.resolve(p).catch((e) => { tab.err3d = e.message || String(e); tab._last = null; requestRender(); });
 }
 
@@ -151,7 +160,7 @@ function texTools(tab) {
       <span class="faint tex-frame-label">${esc(t("assets.tex.frame", { i: tv.frame + 1, n: tv.frames.length, index: tv.frames[tv.frame] }))}</span></div>` : ""}`;
 }
 function v3dTools(tab) {
-  const o = tab.v3 || (tab.v3 = { preset: tab.entity ? "front" : "iso", grid: true, animate: true });
+  const o = tab.v3 || (tab.v3 = { preset: tab.entity && !(tab.geos || []).length ? "front" : "iso", grid: true, animate: true });
   return `<div class="panel-tools"><div class="seg">${PRESETS.map((p) => `<button class="${o.preset === p ? "on" : ""}" data-action="v3-preset" data-id="${p}">${esc(t("assets.view." + p))}</button>`).join("")}</div><span class="grow"></span>
     <button class="icon-btn ${o.grid ? "on" : ""}" data-action="v3-toggle" data-id="grid" aria-pressed="${o.grid}" title="${esc(t("assets.view.grid"))}">${icon("grid")}</button>
     <button class="icon-btn ${o.animate ? "on" : ""}" data-action="v3-toggle" data-id="animate" aria-pressed="${o.animate}" title="${esc(t("assets.view.animate"))}">${icon("play")}</button>
@@ -166,7 +175,7 @@ function render(tab) {
     <span class="dh-path" title="${esc(rec ? rec.path : id)}">${esc(id)}</span><span class="badge plain">${esc(typeLabel)}</span>
     ${rec && rec.changed ? `<span class="dirty-ind">${esc(t("assets.changed"))}</span>` : ""}${rec ? rec.modules.map(moduleChip).join("") : ""}<span class="grow"></span>
     <div class="seg">${[...(tab.guiTex ? [["gui", "creative", "assets.layout.gui"]] : []), ["tex", "texture", "assets.layout.tex"], ["3d", "cube", "assets.layout.3d"], ["split", "split", "assets.layout.split"]].map(([k, ic, key]) =>
-      `<button class="${tab.layout === k ? "on" : ""}" data-action="asset-layout" data-id="${k}" ${k !== "3d" && !tab.tex ? "disabled" : ""} ${(k === "3d" || k === "split") && type === "texture" && !tab.entity && !(tab.candidates || []).length ? "disabled" : ""}>${icon(ic)}${esc(t(key))}</button>`).join("")}</div>
+      `<button class="${tab.layout === k ? "on" : ""}" data-action="asset-layout" data-id="${k}" ${k !== "3d" && !tab.tex ? "disabled" : ""} ${(k === "3d" || k === "split") && type === "texture" && (tab.no3d || (!tab.entity && !(tab.candidates || []).length && !(tab.geos || []).length)) ? "disabled" : ""}>${icon(ic)}${esc(t(key))}</button>`).join("")}</div>
     <button class="icon-btn" data-action="asset-reload" title="${esc(t("common.refresh"))}">${icon("refresh")}</button></div>`;
   if (tab.err) return `<div class="asset">${head}<div class="banner error" style="margin:14px">${icon("error")}<div class="b-body">${esc(tab.err)}</div></div></div>`;
   if (!tab.layout) return `<div class="asset">${head}<div class="diff-note">${esc(t("common.loading"))}</div></div>`;
@@ -186,7 +195,12 @@ function render(tab) {
     pickers = `<div class="asset-pick">${e ? `<span class="chip" data-action="open-asset" data-type="entity" data-id="${esc(e.id)}" title="${esc(e.renderer || "")}">${icon("entity", "inline-ic")}${esc(e.name || e.id)}</span>
       <span class="faint">${esc(t("assets.entity.model", { kind: e.model.kind === "builtin" ? e.model.name : e.model.kind === "java" ? e.model.className : "?" }))}</span>
       <span class="badge plain" title="${esc(t("assets.entity.scaleTip"))}">${esc(t("assets.entity.scale", { scale: e.scale }))}</span>${h ? `<span class="faint">${esc(t("assets.entity.height", { h: h.toFixed(2) }))}</span>` : ""}`
-      : `<span class="faint">${esc(t("assets.entityNote"))}</span>`}</div>`;
+      : `<span class="faint">${esc(t(tab.skin || type === "entity" ? "assets.entityNote" : "assets.noModel"))}</span>`}</div>`;
+  }
+  if (type === "texture" && (tab.geos || []).length) {   // v13: rendered on the geo / bbmodel model that wears it
+    const g = tab.geos.find((x) => x.path === tab.geoPath) || tab.geos[0];
+    pickers = `<div class="asset-pick"><span class="faint" title="${esc(g.path)}">${esc(t("assets.geoNote", { name: g.name }))}</span>${tab.geos.length > 1 ? `<div class="seg wrap">${tab.geos.map((x) =>
+      `<button class="${x.path === g.path ? "on" : ""}" data-action="tex-geo" data-id="${esc(x.path)}" title="${esc(x.path)}">${esc(tab.geos.filter((y) => y.name === x.name).length > 1 ? `${x.name} · ${x.kind}` : x.name)}</button>`).join("")}</div>` : ""}</div>`;
   }
   const refs = type === "texture" ? [] : texRefs(tab);
   const strip = refs.length ? `<div class="asset-strip"><span class="faint">${esc(t("assets.modelTextures"))}</span>${refs.map((r) => `<button class="tex-chip ${tab.tex && tab.tex.id === r.id ? "on" : ""} src-${esc(r.source)}" data-action="asset-pick-tex" data-id="${esc(r.id)}" ${r.url ? "" : "disabled"} title="${esc(`${r.id} · ${t("assets.source." + r.source)}`)}">
@@ -261,6 +275,7 @@ registerActions({
     if (r && r.url) { tb.tex = { id: r.id, url: r.url, animation: r.animation, source: r.source }; if (tb.layout === "3d") tb.layout = "split"; tb._last = null; requestRender(); }
   },
   "bs-variant": async (el) => { const tb = active(); if (!tb) return; tb.vi = +el.dataset.id; await loadVariant(tb); tb._last = null; requestRender(); show3d(tb); },
+  "tex-geo": async (el) => { const tb = active(); if (!tb) return; tb.geoPath = el.dataset.id; tb.geoModel = await getGeoModel(tb.geoPath).catch(() => null); tb._last = null; requestRender(); show3d(tb); },
   "tex-model": async (el) => { const tb = active(); if (!tb) return; tb.modelId = el.dataset.id; tb.models = [await getModel(tb.modelId)]; tb._last = null; requestRender(); show3d(tb); },
   "tex-zoom": (el) => { const tv = active()?.tv; if (!tv) return; const i = ZOOMS.indexOf(tv.zoom); tv.setZoom(ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, i + +el.dataset.id))]); },
   "tex-zoom-set": (el) => { const tv = active()?.tv; if (tv) tv.setZoom(+el.value); },
