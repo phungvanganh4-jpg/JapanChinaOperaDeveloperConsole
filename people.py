@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import re
+from collections import Counter, defaultdict
 
 PALETTE = ["#4fc1ff", "#c586c0", "#dcdcaa", "#4ec9b0", "#ce9178", "#9cdcfe", "#d7ba7d",
            "#f48771", "#b5cea8", "#569cd6", "#ff8c00", "#73c991", "#e2c08d", "#a074c4"]
@@ -129,3 +130,23 @@ class People:
         p = self.p[key]
         avatar = f"https://avatars.githubusercontent.com/{p['github']}?s=64" if p.get("github") else None
         return {**p, "avatar": avatar}
+
+    def infer_owners(self, evidence):
+        votes, totals = defaultdict(Counter), Counter()
+        for (name, email, agents, coauthors, owners), count in evidence.items():
+            _, agent = self.attribute(dict(authorName=name, authorEmail=email, agents=agents, coauthors=coauthors))
+            if not agent or not owners:
+                continue
+            totals[agent] += count
+            for key in {self.label(owner) for owner in owners}:
+                if key and not self.is_agent(key):
+                    votes[agent][key] += count
+        result = {}
+        for agent, counts in votes.items():
+            candidates = [key for key, n in counts.items() if n >= 3 and n * 5 >= totals[agent] * 3]
+            if len(candidates) == 1:
+                result[agent] = candidates[0], "trailer"
+        for agent, owner in self.agent_owners.items():
+            if owner:
+                result[self.label(agent, "agent")] = self.label(owner), "config"
+        return result

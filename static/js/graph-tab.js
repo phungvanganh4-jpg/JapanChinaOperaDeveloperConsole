@@ -18,7 +18,8 @@ let modP = null;
 const loadGraphView = () => (modP ||= import("./graph-view.js").catch((e) => { modP = null; throw e; }));
 export const openGraph = () => openTab({ id: "graph", kind: "graph", params: {} });
 const sig = (s) => [s.sync.remoteHead, s.branches.map((b) => b.name + b.sha + b.merged).join(","), (s.pulls || []).map((p) => p.number + p.state).join(","),
-  (s.runs || []).map((r) => r.runId + r.status).join(",")].join("|");
+  (s.runs || []).map((r) => r.runId + r.status).join(","),
+  ((s.refs && s.refs.local) || []).map((b) => b.name + b.sha).join(",")].join("|");   // v13: local branches are graph nodes too
 const graphMode = () => (app.ui.graphMode === "history" ? "history" : "tree");
 
 function pushData(tab) {

@@ -11,8 +11,17 @@ import { apiCta } from "./account.js";
 import { taskSegs } from "./dashboard.js";
 import { ensureAssets, thumb } from "./side-assets.js";
 import { pairAvatar, ownersOf, agentSquares, moduleAgents } from "./members.js";
+import { moduleItems, topLevel, sortLocal, childrenOf, statusMark, aiBadge, typeMark, prioMark } from "./localwork.js";
 import { typeChip, prioBadge, prioRank, canWrite, stepper, flowOf, meKey, sortTasks, typeSlot, prioSlot } from "./taskflow.js";
 
+// v13: an agent-reported item on the board (opens the AI drawer; 失败 goes to the 已阻塞 column)
+function localCard(it) {
+  return `<div class="tcard lw-card ${it.status === "review" ? "attention" : ""} p-${esc(it.priority || "none")}" data-key="lc-${esc(it.id)}" data-action="lw-open" data-id="${esc(it.id)}" tabindex="0" role="button" title="${esc(it.summary || it.title)}">
+    <div class="tc-top">${typeMark(it)}${prioMark(it)}${aiBadge(it)}<span class="grow"></span>${it.status === "failed" ? statusMark(it) : ""}</div>
+    <div class="tt">${esc(it.title)}</div>
+    <div class="mine">${it.agent ? avatar(it.agent) : ""}<span class="faint">${esc(it.agent ? pname(it.agent) : t("lw.noAgent"))}</span>${childrenOf(it).length ? `<span class="faint">· ${esc(t("lw.children", { n: childrenOf(it).length }))}</span>` : ""}</div></div>`;
+}
+const LOCAL_COL = { todo: "todo", doing: "doing", review: "review", done: "done", failed: "blocked" };
 function taskCard(m, tk) {
   const claimer = tk.claimedBy || tk.owner;
   const agents = [tk.agent].filter((k) => k && app.state.people[k]);
@@ -75,10 +84,12 @@ function render(tab) {
   if (!m) return `<div class="empty" style="padding:40px">${esc(t("module.missing", { id: tab.params.id }))}</div>`;
   const g = app.group(m.group);
   const pct = pctOf(m.progress);
+  const loc = sortLocal(topLevel(moduleItems(m.id)));
   const cols = TASK_ORDER.map((st) => {
     const tasks = sortTasks(m.tasks.filter((x) => x.status === st));
-    return `<div class="kcol ${st === "review" ? "attention" : ""}" data-key="col-${st}"><div class="kcol-head"><span class="dot st-${st}"></span><b>${esc(taskLabel(st))}</b><span class="n">${tasks.length}</span></div>
-      ${tasks.map((tk) => taskCard(m, tk)).join("") || `<div class="kcol-empty">—</div>`}</div>`;
+    const lc = loc.filter((x) => LOCAL_COL[x.status] === st);
+    return `<div class="kcol ${st === "review" ? "attention" : ""}" data-key="col-${st}"><div class="kcol-head"><span class="dot st-${st}"></span><b>${esc(taskLabel(st))}</b><span class="n">${tasks.length + lc.length}</span></div>
+      ${tasks.map((tk) => taskCard(m, tk)).join("") + lc.map(localCard).join("") || `<div class="kcol-empty">—</div>`}</div>`;
   }).join("");
   const contrib = contributorList(m);
   const brs = s.branches.filter((b) => m.activeBranches.includes(b.name));

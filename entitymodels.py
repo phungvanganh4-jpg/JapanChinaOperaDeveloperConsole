@@ -304,7 +304,7 @@ def _pose(expr, constants):
 def parse_body_layer(java_source: str) -> dict:
     """Read straight-line createBodyLayer code without loading or executing Java."""
     source = _clean(java_source)
-    tree, meshes, parents, builders = _tree(), {}, {}, {}
+    tree, meshes, parents, builders = _tree(height=None, width=None), {}, {}, {}
 
     def warn(message):
         tree.setdefault("warnings", []).append("# NOTE: " + " ".join(message.split())[:180])
@@ -403,7 +403,7 @@ def parse_body_layer(java_source: str) -> dict:
             warn("skipped statement (" + str(exc) + "): " + stmt)
     if not returned:
         tree["parts"] = next(iter(meshes.values()), [])
-        warn("could not resolve LayerDefinition.create; using 64x64")
+        warn("could not resolve LayerDefinition.create; using texture dimensions")
     return tree
 
 

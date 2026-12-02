@@ -15,7 +15,7 @@ DAY = 86400
 def build_graph(*, git, remote: str, default_branch: str, limit: int,
                 attribute, mods_for, module_group: dict, groups: list[dict],
                 branches: list[dict], pulls: list[dict], tasks: dict,
-                runs: list[dict], is_agent) -> dict:
+                runs: list[dict], is_agent, local_branches=()) -> dict:
     def output(args):
         result = git.run(args)
         if not result.ok:
@@ -68,8 +68,23 @@ def build_graph(*, git, remote: str, default_branch: str, limit: int,
             refs[ref[len(prefix):]] = sha
             dates[sha] = iso_utc(date)[0]
     trunk = refs.pop(default_branch, None)
+    names = set(refs).union(row["name"] for row in local_branches)
+    for row in local_branches:
+        name, tip = row["name"], row["sha"]
+        dates[tip] = row["date"]
+        if name == default_branch and (not trunk or trunk == tip):
+            trunk = tip
+            continue
+        if name in refs and refs[name] != tip:
+            label = f"{remote}/{name}"
+            if label in names:
+                label += " (remote)"
+            refs[label] = refs[name]
+            if name in metadata:
+                metadata[label] = metadata[name]
+        refs[name] = tip
     now = time.time()
-    raw_main = history(prefix + default_branch, max(0, limit), "--first-parent") if trunk else []
+    raw_main = history(trunk, max(0, limit), "--first-parent") if trunk else []
     main = graph["main"] = [commit(c) for c in raw_main]
     merges = {}
     jobs = []
@@ -100,7 +115,7 @@ def build_graph(*, git, remote: str, default_branch: str, limit: int,
     def read_lane(job):
         name, upstream, tip, merge = job
         info = metadata.get(name, {})
-        if merge:
+        if merge or tip == upstream:
             ahead = behind = 0
         elif info.get("sha") == tip and "ahead" in info and "behind" in info:
             ahead, behind = info["ahead"], info["behind"]

@@ -577,6 +577,161 @@ The user decided (2026-11-29): the hierarchy is **工程 (group) → 模块 (mod
 - Each group and module gets `source: "seed" | "github"` and `issue: {number, url} | null`.
 - A `未归类` pseudo-module exists for requirements whose module was deleted or is unknown.
 
+## v13: self-update, agent-reported work, local branches/worktrees, switchable asset source, skins and Bedrock models
+
+Context: teams run dozens of agents in local git worktrees, commit to local branches, merge into local integration branches, and push rarely. The console must show that work live, without anything touching `main`. Everything below is generic. No project names in code, defaults, fixtures or mocks.
+
+### 13.1 Self-update (`updater.py`)
+- **Config** (`config.json`): `"update": {"repo": "phungvanganh4-jpg/JapanChinaOperaDeveloperConsole", "branch": "main", "checkHours": 6}`.
+- **Install kinds:**
+  - **git**: the console base is a git work tree. Fetch from its `origin` remote.
+  - **zip**: not a git repo. Download `https://codeload.github.com/<repo>/zip/refs/heads/<branch>` through the configured proxy, and record the installed sha in `.state/installed.json`.
+- **Check** on startup (after about 20 s), every `checkHours`, and on demand.
+  - git: `fetch origin <branch>`; behind = `rev-list --count HEAD..origin/<branch>`; the changes are `log --format=%s` of that range.
+  - zip: the GitHub API `commits/<branch>` gives the sha, and `compare/<installed>...<sha>` gives the subjects. An unknown installed sha shows as 「版本未知」 and is still upgradable.
+- **State:** `update: {kind, status: "idle"|"checking"|"uptodate"|"available"|"blocked"|"applying"|"error", current, latest, behind, changes: [≤20 subjects], blockedReason?, error?, checkedAt, skipped: bool}`.
+- **Blocked cases** (git only), e.g. 「本地有未提交的改动，无法自动升级」 / 「本地版本比发布版本还新」:
+  - tracked files modified (`status --porcelain --untracked-files=no` is non-empty);
+  - HEAD is not an ancestor of `origin/<branch>`.
+- **Endpoints:**
+  - `POST /api/update/check`
+  - `POST /api/update/apply`
+    - git: `merge --ff-only origin/<branch>`.
+    - zip: extract and overwrite. Never touch `local.json`, `.secrets/`, `.state/`, `.cache/` or `tests/`.
+  - `POST /api/update/skip {sha}`: don't prompt again until a newer sha appears; stored in `.state/update.json`.
+  - All return `OpResult`.
+- **Restart** (shared by update and config change):
+  1. Broadcast SSE `restart` `{reason}`.
+  2. Stop serving and close the listening socket.
+  3. Spawn `sys.executable` with the same argv plus `--no-browser`, in the same console window (no new console).
+  4. Exit 0.
+
+  `GET /api/health` returns `{ok, version, instance}`; `instance` is random per process. The page polls it after `restart` and reloads once `instance` changes. Don't rely on `start.cmd` being re-read.
+- **Config hot reload:** every 5 s, check the mtimes of `local.json` and `config.json`. If a startup-only key changed (`repoPath`, `port`, `statusDir`, `proxy`, `apiBase`, `vanillaJar`), log 「配置已修改，正在重启使其生效」 and restart.
+- **UI:** when `status == "available"` and not skipped, a prompt appears: 「控制台有新版本（N 个更新）」, with the change list and the buttons [立即升级] [稍后] [跳过此版本]. 「稍后」 hides it until the next start. 「blocked」 shows the reason and no button.
+
+### 13.2 Agent-reported work in the module tree (`localtasks.py`)
+Agents and the PM append to a local file. The console shows those items **as 需求 rows in the 模块 tree**, under their module and mixed with roadmap/Issue requirements, marked 「AI」 (or 「你交代的」 when `requestedBy == "user"`). This is read-mostly, local only, never touches `roadmap.json` or `main`.
+
+**Location.**
+- `statusDir` from `local.json` (relative to the console base).
+- Otherwise auto-detect: walk up to 3 parents from the repo path and from the console base, and take the first `_pm/status` directory that exists.
+- If none is found, the feature is off (`local.enabled = false`).
+
+**Files in `statusDir`:**
+- **`tasks.jsonl`**: UTF-8, one JSON object per line, append-only. Parse leniently:
+  - skip bad lines (count them in `local.badLines`);
+  - ignore unknown fields;
+  - **id** = `id` (or legacy `task`);
+  - **status** = `status` ∈ todo|doing|review|done|failed. Legacy `event` maps as: started→doing, finished→review, reviewed→review, merged→done, pushed→done, failed→failed.
+  - Other fields: `ts, title, lane, agent, owner, requestedBy, source, branch, worktree, summary, previews[]` (or legacy `preview` string), `links[], parent, module, roadmapTask, priority (P0..P3), type, issue`.
+  - **Merge per id, line by line:** a later line overrides each field it carries with a non-null value. `previews` and `links` from later lines replace earlier ones only when non-empty.
+  - **History** = `[{ts, status, summary, agent, by}]`, one entry per line.
+- **`roadmap_map.json`** (optional): `{"<localId>": "<moduleId>" | "<moduleId>/<taskId>"}`.
+- **`decisions.json`** (optional): `[{id, question, options[], recommended?, link?}]`. If it is missing, parse `../USER_PENDING.md` (next to `status/`):
+  - each unchecked `- [ ] text` item is a question;
+  - its nested bullets are the options.
+- **`lanes.json`** (optional): passed through as is.
+
+**Module resolution, first match wins:**
+1. `module` field;
+2. the module part of `roadmapTask`;
+3. `roadmap_map.json`;
+4. the parent's module;
+5. the virtual module `_ai`, 「AI 工作」, shown at the end of the tree.
+
+**Linking to an existing requirement.** If `roadmapTask` (or a map entry `module/task`) matches an existing requirement, or an Issue requirement whose body has `<!-- devconsole:local <id> -->`, the item is **attached** to that requirement as `aiWork` instead of becoming a separate row.
+
+**Watching.**
+- `stat` the files every 1 s and read only appended bytes; re-read fully if the file shrank.
+- On any change, broadcast SSE `local` with the full payload. New SSE clients also get `local` right after `snapshot`.
+- Target: a new line shows in under 10 s, and the cost stays O(new bytes), not O(file).
+
+**`GET /api/local`** returns:
+
+```
+{
+  enabled, statusDir, badLines, updatedAt,
+  items: [{id, title, status, lane, agent, owner, requestedBy, source, branch, worktree, summary,
+           previews: [n], links, parent, children: [ids], module, attachTo: "<moduleId>/<taskId>"|null,
+           priority, type, issue, updatedAt, history}],
+  decisions: [...],
+  lanes: {...}
+}
+```
+
+`previews` is only a count; images are served by `GET /api/local/preview?id=<id>&i=<n>`.
+- Preview paths may be absolute or relative to the workspace (the parent of the `_pm` directory).
+- Only `.png .jpg .jpeg .gif .webp` are served.
+- No `?path=` endpoint.
+
+**Human actions** (POST, session secret required): each appends one line to `tasks.jsonl` with `by: <login>` and `ts`.
+- `POST /api/local/approve {id}`: review → done.
+- `POST /api/local/reject {id, reason}`: review → doing, with `summary: "退回：" + reason`.
+- `POST /api/local/publish {id, moduleId}`: creates a GitHub Issue requirement in that module through the normal create flow. The body is `summary` plus `<!-- devconsole:local <id> -->`. Then it appends `{id, issue: n}`. Requires a token, and refuses `_ai`, so the user must pick a real module.
+
+**Status display:** todo=待认领, doing=进行中, review=待人工确认, done=已完成, failed=失败 (red).
+
+### 13.3 Local branches, worktrees, integration branches (`engine.py`, `gitio.py`)
+**State** `refs`:
+- **`local`**: `[{name, sha, date, upstream, ahead, behind, onOrigin: bool, mergedInto: [integration names], worktree: path|null, integration: bool}]`.
+  - `ahead`/`behind` are relative to the upstream, or to `origin/<name>` when that exists; otherwise `null` with `onOrigin: false`, which shows as 「未推送」.
+- **`worktrees`**: `[{path, branch, sha, dirty: n|null, modified: iso, main: bool}]`.
+- **`integration`**: `[{name, sha, ahead, behind, pushable: bool}]`.
+  - Integration branches match the config `integrationBranches` (default `["*/integration", "*/*/integration", "integration", "develop"]`).
+  - `pushable` = ahead of origin, or not on origin yet.
+
+**Cost** (30+ agents, several commits a minute):
+- One `for-each-ref refs/heads refs/remotes` fingerprint every 3 s.
+- Recompute ahead/behind only for refs whose sha changed (cached by the sha pair).
+- Recompute `mergedInto` (`branch --merged <integration>`) only when an integration sha changes.
+- `worktree list --porcelain` every 5 s.
+- Dirty counts: round-robin a few worktrees per cycle, plus any worktree whose `<gitdir>/index` mtime changed.
+- Never O(all commits) per poll.
+
+**`POST /api/branch/push {branch, sha}`**:
+- Runs `push origin <sha>:refs/heads/<branch>`. No force.
+- Refused for the default branch, or when `sha` ≠ the current local sha (「分支已变化，请刷新后再推送」).
+- The error text from git is returned as is (e.g. a credential failure).
+- Uses the pinned credential username.
+
+**Branch view:** groups local branches by prefix (`a/b/c` → `a/` → `a/b/`). It shows badges 未推送 / 领先 N / 落后 N / 已合入 <integration>, and worktree rows with their path, change count and modified time. An integration row shows 「领先 origin N 个 · 可推送」 and a [推送] button with a confirm step.
+
+**People:**
+- **Owner inference:** for each agent identity, if at least 3 of its commits carry `Owner: X` and X accounts for at least 60% of them, its owner is X. An explicit `agentOwners` setting wins.
+- **Split:** 「未归属」 becomes 「无主 agent」 (no owner, even after inference) and 「空闲 agent」 (has an owner but no current requirement).
+
+### 13.4 Switchable asset source (`assets.py`)
+- **`GET /api/sources`** → `{current, default, options: [{id, kind: "folder"|"worktree"|"ref", label, path?, ref?, sha, date}]}`.
+  - **folder** = the configured repo folder.
+  - **worktree** = any `git worktree`; its files are read live, including uncommitted work.
+  - **ref** = any local or remote branch, read from a snapshot.
+  - **default** = the most recently committed integration branch: its worktree if one has it checked out, else its ref; else the folder.
+- **`POST /api/sources/select {id}`**: switches the source and rebuilds the asset index in the background (an SSE `assets` event when ready). The selection persists in `.state/source.json`.
+- **Ref snapshots:** use `git archive <sha>` limited to the resource and model paths (`**/src/main/resources/**` and `**/*.java` under `client` or `model` dirs), extracted to `.cache/snapshots/<tree-sha>/`. Keep the 3 most recent. All existing readers then just get a different root, so nothing else is refactored.
+
+### 13.5 Skins, Bedrock/Blockbench models, entity textures, paintings
+- **`GET /api/skins`** → `{groups: [{id, label, skins: [{id, path, name, w, h, slim, overlay, refs: [{file, name, fields}]}]}]}`.
+  - **Skin detection:** any PNG under `textures/entity/**` that is 64×64 or 64×32, with the head-front and body-front regions mostly opaque.
+  - **Grouping:** by parent folder.
+  - **`slim`:** the 64×64 columns x∈[54,55], y∈[20,31] are all transparent. A JSON `slim` or `model: "slim"` field overrides this.
+  - **`refs`:** any `data/**/*.json` whose string value names the texture (`ns:textures/…png` or `ns:entity/…`), with its top-level scalar fields (e.g. `faction`, `weight`). The display name prefers the referencing file's stem.
+  - **Equipment textures** (`textures/entity/equipment/**`) form their own group and can be worn on the player model as an armor layer.
+- **`GET /api/models3d`** → `[{path, name, kind: "geo"|"bbmodel", texture: path|null, candidates: [paths]}]`, covering `**/*.geo.json` and `**/*.bbmodel`.
+  - **Texture match:** same stem under `textures/**` of the same namespace, preferring the same sub-folder.
+  - **`GET /api/models3d/model?path=`** returns a normalized model `{texW, texH, bones: [{name, parent, pivot, rotation, mirror, cubes: [{origin, size, inflate, pivot, rotation, mirror, uv}]}], textures?: [dataUrl]}`.
+    - `uv` is either box `[u,v]` or per-face `{north: {uv, uv_size}, …}`.
+    - Both geo formats are supported: `format_version` 1.12+ (`minecraft:geometry`) and legacy 1.8 (`geometry.*`).
+    - `.bbmodel` elements are converted the same way, with their embedded textures as data URLs.
+- **`GET /api/paintings`** → painting variants (`data/*/painting_variant/*.json`), each with its size in blocks and its texture path.
+- **Entity texture gallery:** a flat list of all PNGs under `textures/entity/**`, as `{path, w, h}`.
+- **`entitymodels.py`:** no hard-coded 64×64 or 64×32. UV space is the declared `texWidth`/`texHeight`, and a high-resolution texture is scaled to it.
+- **Renderer (`mcrender.js`):**
+  - `renderGeoModel(canvas, model, textureImage, opts)`;
+  - `renderPlayer(canvas, skinImage, {slim, overlay: true, armor?: image})`.
+
+  Both reuse the existing WebGL pipeline and orbit controls.
+
 ## Conventions for contributors and agents
 
 - **Branch names**: `<who>/<moduleId>/<topic>`, e.g. `alice-dev/windmill/sails`. The console maps branches to modules from the name, falling back to the files they change.

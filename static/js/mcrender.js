@@ -132,8 +132,8 @@ function generated(part, model, get) {
   });
 }
 
-function humanoid(part, tex) {
-  const legacy = tex.width === 2 * tex.frameHeight;
+function humanoid(part, tex, {slim = false, overlay = true, armorLayer = false} = {}) {
+  const legacy = armorLayer || tex.width === 2 * tex.frameHeight;
   const atlasHeight = legacy ? 32 : 64;
   // Unfold each skin box around its north (front) face.
   function box(x, y, w, h, d, [u,v], inflate = 0, mirror = false) {
@@ -153,19 +153,21 @@ function humanoid(part, tex) {
       quad(part, tex, facePoints(side, lo, hi), [a/64, b/atlasHeight, c/64, e/atlasHeight], brightness[side]);
     }
   }
-  function limb(x, y, w, h, d, base, overlay, mirror = false) {
-    box(x, y, w, h, d, base, 0, mirror);
-    if (!legacy || y === 24) box(x, y, w, h, d, overlay, y === 24 ? 0.5 : 0.25);
+  function limb(x, y, w, h, d, base, outer, mirror = false) {
+    box(x, y, w, h, d, base, armorLayer ? 1 : 0, mirror);
+    if (overlay && !armorLayer && (!legacy || y === 24)) box(x, y, w, h, d, outer, y === 24 ? 0.5 : 0.25);
   }
   limb(4, 24, 8, 8, 8, [0,0], [32,0]);
   limb(4, 12, 8, 12, 4, [16,16], [16,32]);
-  limb(12, 12, 4, 12, 4, [40,16], [40,32]);
-  limb(0, 12, 4, 12, 4, legacy ? [40,16] : [32,48], [48,48], legacy);
+  const arm = slim && !armorLayer ? 3 : 4;
+  limb(12, 12, arm, 12, 4, [40,16], [40,32]);
+  limb(4-arm, 12, arm, 12, 4, legacy ? [40,16] : [32,48], [48,48], legacy);
   limb(8, 0, 4, 12, 4, [0,16], [0,32]);
   limb(4, 0, 4, 12, 4, legacy ? [0,16] : [16,48], [0,48], legacy);
 }
 
 function entityGeometry(part, tree, texture, missing) {
+  const texWidth = tree.texWidth || texture.width, texHeight = tree.texHeight || texture.height;
   // Vertex numbers follow ModelPart.Cube: four around -Z, then four around +Z.
   const corners = [[0,0,0], [1,0,0], [1,1,0], [0,1,0], [0,0,1], [1,0,1], [1,1,1], [0,1,1]];
   // Indices start at (u,v) and wind outward in the order expected by quad().
@@ -187,7 +189,7 @@ function entityGeometry(part, tree, texture, missing) {
       if (visible && !visible.includes(['down','up','west','north','east','south'][i])) return;
       let polygon = indices.map(index => points[index]);
       let [u0,v0,u1,v1] = texture === missing ? [0,0,1,1] :
-        rects[i].map((n, j) => n / (j % 2 ? tree.texHeight*texScale[1] : tree.texWidth*texScale[0]));
+        rects[i].map((n, j) => n / (j % 2 ? texHeight*texScale[1] : texWidth*texScale[0]));
       if (mirror) {
         polygon.reverse();
         [u0,u1] = [u1,u0];
@@ -247,7 +249,7 @@ async function decodeImage(url) {
 function imageFor(url) {
   let entry = images.get(url);
   if (!entry || performance.now() >= entry.expires) {
-    const live = url.startsWith('/api/texture?') && !url.includes('&v=');
+    const live = /^\/api\/(?:sources\/)?texture\?/.test(url) && !url.includes('&v=');
     entry = {expires: live ? performance.now() + 1800 : Infinity};
     entry.ready = decodeImage(url).catch(() => {
       entry.expires = performance.now() + 1800;
@@ -260,9 +262,10 @@ function imageFor(url) {
   return entry.ready;
 }
 function pixelsOf(img) {
+  if (img instanceof ImageData) return img;
   const canvas = document.createElement('canvas');
-  canvas.width = img.naturalWidth;
-  canvas.height = img.naturalHeight;
+  canvas.width = img.naturalWidth || img.width;
+  canvas.height = img.naturalHeight || img.height;
   const ctx = canvas.getContext('2d', {willReadFrequently: true});
   ctx.drawImage(img, 0, 0);
   return ctx.getImageData(0, 0, canvas.width, canvas.height);
@@ -348,8 +351,11 @@ function makeProgram(gl) {
   return program;
 }
 
+const canvasViewers = new WeakMap();
 export function createViewer(canvas, opts = {}) {
-  return makeViewer(canvas, opts, false);
+  const viewer = makeViewer(canvas, opts, false);
+  canvasViewers.set(canvas, viewer);
+  return viewer;
 }
 
 function makeViewer(canvas, opts, icon) {
@@ -528,6 +534,8 @@ function makeViewer(canvas, opts, icon) {
   async function show(models, skin) {
     const ticket = ++sequence, inputs = new Set(), images = new Map();
     for (const model of models) {
+      if (model.armor) inputs.add(model.armor);
+      for (const texture of model.embedded || []) inputs.add(texture);
       if (skin) inputs.add(skin);
       else if (model.kind === 'generated') {
         for (const id of model.layers) inputs.add(model.textures?.[id]);
@@ -539,13 +547,17 @@ function makeViewer(canvas, opts, icon) {
     }
     for (const input of inputs) {
       if (input?.url && !images.has(input.url)) images.set(input.url, imageFor(input.url));
+      if (input?.image) {
+        const img = input.image;
+        images.set(img, img.decode && !img.complete ? img.decode().then(() => img) : img);
+      }
     }
     await Promise.all(Array.from(images, async ([url, promise]) => images.set(url, await promise)));
     if (disposed || ticket !== sequence) return;
     const materials = new Map(), loaded = [];
     const vertices = [];
     for (const input of inputs) {
-      const image = images.get(input?.url);
+      const image = images.get(input?.image || input?.url);
       if (image) {
         let gpu = uploaded.get(image);
         if (!gpu) gpu = upload(gl, pixelsOf(image));
@@ -561,13 +573,17 @@ function makeViewer(canvas, opts, icon) {
         flipped: (model.display?.gui?.scale || []).reduce((a,b) => a*b, 1) < 0};
       const get = id => materials.get(model.textures?.[id]) || missing;
       if (model.tree) entityGeometry(part, model.tree, materials.get(skin) || missing, missing);
-      else if (skin) humanoid(part, materials.get(skin) || missing);
+      else if (model.geo) geoGeometry(part, model.geo, materials.get(skin), model.embedded.map(t => materials.get(t)), missing);
+      else if (skin) {
+        humanoid(part, materials.get(skin) || missing, model.player);
+        if (materials.has(model.armor)) humanoid(part, materials.get(model.armor), {armorLayer: true});
+      }
       else if (model.kind === 'elements') elements(part, model, get);
       else if (model.kind === 'generated') generated(part, model, get);
       return part;
     });
     entityFrame = undefined;
-    if (models[0]?.tree && vertices.length) {
+    if ((models[0]?.tree || models[0]?.geo) && vertices.length) {
       const min = [Infinity,Infinity,Infinity], max = [-Infinity,-Infinity,-Infinity];
       for (let i = 0; i < vertices.length; i += 6) {
         for (let axis = 0; axis < 3; axis++) {
@@ -643,6 +659,13 @@ function makeViewer(canvas, opts, icon) {
 
   return {
     showModels(models) { return show(models); },
+    showGeoModel(geo, image) {
+      return show([{geo, embedded: (geo.textures || []).map(imageInput)}], imageInput(image));
+    },
+    showPlayer(image, {slim = false, overlay = true, armor} = {}) {
+      return show([{player: {slim, overlay}, armor: armor && imageInput(armor),
+        display: {gui: {rotation: [0,180,0]}}}], imageInput(image));
+    },
     showEntity(textureUrl, {layout = 'humanoid'} = {}) {
       const model = {kind: layout, display: {gui: {rotation: [0,180,0]}}};
       return show([model], {url: textureUrl});
@@ -656,6 +679,7 @@ function makeViewer(canvas, opts, icon) {
     dispose() {
       if (disposed) return;
       disposed = true;
+      if (!icon) canvasViewers.delete(canvas);
       cancelAnimationFrame(raf);
       clearTimeout(timer);
       stopInteraction?.();
@@ -797,3 +821,70 @@ export function createIconRenderer({size = 64} = {}) {
     }
   };
 }
+
+
+function imageInput(image) {
+  return typeof image === 'string' ? {url: image} : {image};
+}
+
+function geoGeometry(part, model, texture, embedded, missing) {
+  const bones = new Map(model.bones.map(b => [b.name, b]));
+  const matrices = new Map(), visiting = new Set();
+  // Bedrock stores X reflected relative to the viewer and signs its XYZ Euler angles accordingly.
+  function pose(pivot = [0,0,0], rotation = [0,0,0]) {
+    const [x,y,z] = rotation;
+    return around([-pivot[0],pivot[1],pivot[2]], [rotate(2,z), rotate(1,-y), rotate(0,-x)].reduce(multiply));
+  }
+  function world(bone) {
+    if (!bone) return identity();
+    if (matrices.has(bone)) return matrices.get(bone);
+    if (visiting.has(bone)) throw Error('Cyclic bone hierarchy');
+    visiting.add(bone);
+    const m = multiply(world(bones.get(bone.parent)), pose(bone.pivot, bone.rotation));
+    matrices.set(bone, m);
+    visiting.delete(bone);
+    return m;
+  }
+  for (const bone of model.bones) {
+    const parent = world(bone);
+    for (const cube of bone.cubes || []) {
+      const [w,h,d] = cube.size, [x,y,z] = cube.origin;
+      const f = cube.inflate || 0;
+      const lo = [-x-w-f,y-f,z-f], hi = [-x+f,y+h+f,z+d+f];
+      const matrix = multiply(parent, pose(cube.pivot, cube.rotation));
+      const box = Array.isArray(cube.uv);
+      const mirror = box && (cube.mirror ?? bone.mirror);
+      let faces = cube.uv;
+      if (box) {
+        const [u,v] = cube.uv, a = u+d, b = a+w, c = b+d, t = v+d;
+        faces = {east: {uv:[u,t], uv_size:[d,h]}, north: {uv:[a,t], uv_size:[w,h]},
+          west: {uv:[b,t], uv_size:[d,h]}, south: {uv:[c,t], uv_size:[w,h]},
+          up: {uv:[b,t], uv_size:[-w,-d]}, down: {uv:[b+w,v], uv_size:[-w,d]}};
+      }
+      for (const [faceSide, def] of Object.entries(faces)) {
+        if (!(faceSide in corners)) continue;
+        const side = mirror && faceSide === 'west' ? 'east' : mirror && faceSide === 'east' ? 'west' : faceSide;
+        let [u,v] = def.uv, U = u+def.uv_size[0], V = v+def.uv_size[1];
+        if (!box && (side === 'up' || side === 'down')) { [u,U] = [U,u]; [v,V] = [V,v]; }
+        if (mirror) [u,U] = [U,u];
+        const tex = texture || embedded[def.texture ?? 0] || missing;
+        const uv = tex === missing ? [0,0,1,1] : [u/model.texW,v/model.texH,U/model.texW,V/model.texH];
+        quad(part, tex, facePoints(side, lo, hi).map(p => transform(matrix, p)), uv, brightness[side], def.rotation);
+      }
+    }
+  }
+}
+
+export async function renderGeoModel(canvas, model, textureImage, opts = {}) {
+  const viewer = canvasViewers.get(canvas) || createViewer(canvas, opts);
+  viewer.setOptions(opts);
+  await viewer.showGeoModel(model, textureImage);
+  return viewer;
+}
+
+export async function renderPlayer(canvas, skinImage, opts = {}) {
+  const viewer = canvasViewers.get(canvas) || createViewer(canvas);
+  await viewer.showPlayer(skinImage, opts);
+  return viewer;
+}
+

@@ -7,20 +7,28 @@ built-in fallbacks for the most common vanilla parent models.
 from __future__ import annotations
 
 import copy
+import fnmatch
 import hashlib
+import io
 import json
 import os
+import re
+import shutil
 import stat
 import struct
+import tempfile
 import threading
 import time
 import urllib.request
 import zipfile
+from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import quote
 
+from gitio import iso_utc, parse_status
+
 SKIP_DIRS = {".git", "build", ".gradle", ".gradle-user-home", "run", "run-server", "node_modules",
-             "out", "bin", ".idea", ".vscode", "logs"}
+             ".cache", "bin", ".idea", ".vscode", "logs"}
 MANIFEST = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
 
 _BLOCK_DISPLAY = {
@@ -105,6 +113,9 @@ class Assets:
         self._refresh_at = 0
         self._signature = None
         self._cache = {}
+        self._seed = {}
+        self.immutable = False
+        self._status_at = 0
         self._members = {}
         self.vanilla_source: str | None = None
         candidates = [vanilla_jar] if vanilla_jar else []
@@ -248,7 +259,7 @@ class Assets:
                                 entry.stat(follow_symlinks=False).st_file_attributes & stat.FILE_ATTRIBUTE_REPARSE_POINT)
                             if (root or entry.name not in SKIP_DIRS) and not junction:
                                 scan(Path(entry.path), root)
-                        elif root or entry.name.endswith((".json", ".java")) or entry.name == "README.md":
+                        elif root or entry.name.endswith((".json", ".java", ".bbmodel")) or entry.name == "README.md":
                             path = Path(entry.path)
                             if entry.is_symlink() and not path.resolve().is_relative_to((root or self.repo).resolve()):
                                 continue
@@ -261,7 +272,12 @@ class Assets:
                             signature[path] = info.st_mtime_ns, info.st_size
                             if root:
                                 files[root, path.relative_to(root).as_posix()] = path
-            scan(self.repo)
+            if not self.immutable or self._signature is None:
+                scan(self.repo)
+            else:
+                self._refresh_jar()
+                self._refresh_at = time.monotonic() + 1.8
+                return
             roots.sort()
             if (roots, signature) != self._signature:
                 self._roots = roots
@@ -299,6 +315,8 @@ class Assets:
         self._refresh()
         if match := self._paths.get(rel):
             root, f = match
+            if f in self._seed:
+                return self._seed[f], "repo", f.relative_to(self.repo).as_posix()
             # Recheck containment before opening a path that may have been replaced.
             resolved = self._within_root(f, root)
             try:
@@ -465,29 +483,31 @@ class Assets:
             ns, folder, *tail = parts
             sub = "/".join(tail)
             base = {"path": f.relative_to(self.repo).as_posix(), "namespace": ns}
-            resolved = self._within_root(f, root)
+            raw = self._seed.get(f)
             if folder == "textures" and f.suffix == ".png":
                 tid = f"{ns}:{sub[:-4]}"
                 try:
-                    with resolved.open("rb") as stream:
-                        w, h = png_size(stream.read(24))
+                    if raw is None:
+                        with self._within_root(f, root).open("rb") as stream:
+                            raw = stream.read(24)
+                    w, h = png_size(raw)
                 except FileNotFoundError:
                     continue
                 cat = tail[0] if len(tail) > 1 and tail[0] in ("item", "block", "entity", "particle", "gui") else "other"
                 textures.append({"id": tid, "category": cat, "width": w, "height": h,
                                  "animated": (root, rel + ".mcmeta") in self._files, **base})
             elif folder == "models" and f.suffix == ".json":
-                data = _load(resolved)
+                data = self._index_json(f, root, raw)
                 cat = "block" if tail[0] == "block" else "item"
                 models.append({"id": f"{ns}:{sub[:-5]}", "category": cat,
                                "parent": norm_id(data["parent"]) if isinstance(data, dict) and data.get("parent") else None,
                                **base})
             elif folder == "items" and f.suffix == ".json":
-                items.append({"id": f"{ns}:{sub[:-5]}", "model": _item_model(_load(resolved)), **base})
+                items.append({"id": f"{ns}:{sub[:-5]}", "model": _item_model(self._index_json(f, root, raw)), **base})
             elif folder == "blockstates" and f.suffix == ".json":
-                data = _load(resolved)
+                data = self._index_json(f, root, raw)
                 blockstates.append({"id": f"{ns}:{sub[:-5]}",
-                                    "variants": self._variants(data) if isinstance(data, dict) else [], **base})
+                               "variants": self._variants(data) if isinstance(data, dict) else [], **base})
         used_by = {}
         for m in models:
             for tid in self.resolve_model(m["id"])["textures"]:
@@ -497,6 +517,27 @@ class Assets:
         return {"textures": textures, "models": models, "items": items, "blockstates": blockstates,
                 "vanilla": {"available": self._zip is not None, "source": self.vanilla_source,
                             "version": self.version, "downloadable": self._zip is None}}
+
+
+    def _index_json(self, path, root, raw):
+        if raw is None:
+            return _load(self._within_root(path, root))
+        try:
+            return json.loads(raw)
+        except ValueError:
+            return None
+
+    def changed_paths(self, folder_changes):
+        if self.immutable:
+            return set()
+        if not self.git or self.git.repo == self.repo:
+            return folder_changes
+        with self._lock:
+            if time.monotonic() >= self._status_at:
+                result = self.git.run(["-C", str(self.repo), "status", "--porcelain=v2", "-z", "--untracked-files=all"])
+                self._worktree_changes = {c["path"] for c in parse_status(result.out)["changes"]}
+                self._status_at = time.monotonic() + 2
+            return self._worktree_changes
 
 
 def _load(f: Path):
@@ -518,3 +559,238 @@ def _item_model(data) -> str | None:
         elif isinstance(cur, list):
             stack.extend(cur)
     return None
+
+
+PREVIEW_ROUTES = {"/api/assets", "/api/lang", "/api/items", "/api/recipes", "/api/tabs", "/api/entities",
+                  "/api/entity-model", "/api/mechanics", "/api/model", "/api/blockstate", "/api/texture",
+                  "/api/sources/texture", "/api/skins", "/api/paintings", "/api/entity-textures",
+                  "/api/models3d", "/api/models3d/model"}
+
+
+def _valid_member(name):
+    parts = name.split("/")
+    if "\\" in name or ":" in name or any(p in ("", ".", "..") for p in parts):
+        return False
+    if os.name != "nt":
+        return True
+    reserved = getattr(os.path, "isreserved", None)
+    if reserved:
+        return not any(reserved(p) for p in parts)
+    return not any(p.endswith((".", " ")) or Path(p).is_reserved() or any(c in p for c in '<>"|?*') for p in parts)
+
+
+def snapshot_root(git, base, sha, seed=None, views=()):
+    """Materialize only preview inputs. Publish the tree only after extraction succeeds."""
+    commit = git.run(["cat-file", "-p", sha])
+    tree = re.match(r"tree ([0-9a-f]{40,64})\n", commit.out.replace("\r\n", "\n"))
+    if not commit.ok or not tree:
+        raise ValueError("Could not read the selected commit")
+    cache = base / ".cache" / "snapshots"
+    dest = cache / tree[1]
+    exists = dest.is_dir()
+    if exists:
+        dest.touch()
+        if seed is None or dest in views:
+            return dest
+    names = git.run(["ls-tree", "-rz", "--name-only", sha], binary=True)
+    if not names.ok:
+        raise ValueError(names.err)
+    paths = names.out.decode("utf-8", "surrogateescape").split("\0")
+    patterns = {
+        "**/src/main/resources/**": r"(?:^|/)src/main/resources/",
+        "**/*.geo.json": r"\.geo\.json$",
+        "**/*.bbmodel": r"\.bbmodel$",
+        **{f"**/{d}/**/*.java": rf"(?:^|/){d}/.*\.java$" for d in ("client", "model", "models")},
+    }
+    specs = [":(glob)" + pat for pat, test in patterns.items() if any(map(re.compile(test).search, paths))]
+    cache.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=cache) as staging:
+        root = Path(staging) / "tree"
+        root.mkdir()
+        if specs:
+            result = git.run(["archive", "--format=zip", "-0", sha, "--", *specs], binary=True, timeout=90)
+            if not result.ok:
+                raise ValueError(result.err)
+            with zipfile.ZipFile(io.BytesIO(result.out)) as archive:
+                for member in archive.infolist():
+                    name = member.filename
+                    if member.is_dir() or stat.S_ISLNK(member.external_attr >> 16):
+                        continue
+                    if not _valid_member(name):
+                        raise ValueError("Invalid snapshot member")
+                    index_input = seed is not None and "/assets/" in name and name.endswith((".png", ".json", ".mcmeta"))
+                    if index_input:
+                        raw = archive.read(member)
+                        seed[dest / name] = raw
+                        if not exists:
+                            path = root / name
+                            path.parent.mkdir(parents=True, exist_ok=True)
+                            path.write_bytes(raw)
+                    elif not exists:
+                        archive.extract(member, root)
+        if not exists:
+            root.rename(dest)
+    return dest
+
+
+class AssetSources:
+    def __init__(self, folder, config, broadcast):
+        self.folder = self.active = folder
+        if folder is None:  # asset previews unavailable
+            self.lock = threading.RLock()
+            return
+        self.patterns = config.get("integrationBranches", ["*/integration", "*/*/integration", "integration", "develop"])
+        self.broadcast = broadcast
+        self.current = "folder"
+        self.lock = threading.RLock()
+        self._worker_lock = threading.Lock()
+        self._generation = 0
+        self._views = {folder.repo: folder}
+        self._readers = {}
+        self._deferred = set()
+        self._state = folder.base / ".state" / "source.json"
+        self._options_time = 0
+        listing = self.list()
+        saved = _load(self._state)
+        preferred = saved.get("id") if isinstance(saved, dict) else None
+        initial = next((o for o in listing["options"] if o["id"] == preferred), None)
+        initial = initial or next(o for o in listing["options"] if o["id"] == listing["default"])
+        if initial["id"] != "folder":
+            self._prepare(initial, 0, persist=False)
+
+    def list(self):
+        if self.folder is None:
+            return dict(current=None, default=None, options=[])
+        with self.lock:
+            if time.monotonic() >= self._options_time:
+                self._options, self._default = self._catalog()
+                self._options_time = time.monotonic() + 3
+            return dict(current=self.current, default=self._default, options=self._options)
+
+    def _catalog(self):
+        repo, git = self.folder.repo, self.folder.git
+        folder = dict(id="folder", kind="folder", label=repo.name, path=str(repo), sha="", date="")
+        options, integration = [folder], []
+        if not git:
+            return options, "folder"
+        refs = git.run(["for-each-ref", "--format=%(refname)%09%(objectname)%09%(committerdate:iso-strict)%09%(symref)",
+                        "refs/heads", "refs/remotes"])
+        dates = {}
+        for line in refs.out.splitlines():
+            full, sha, date, symbolic = line.split("\t")
+            if symbolic:
+                continue
+            local = full.startswith("refs/heads/")
+            ref = full.split("/", 2)[2]
+            branch = ref if local else ref.partition("/")[2]
+            date, stamp = iso_utc(date)
+            row = dict(id="ref:" + full, kind="ref", label=ref, ref=ref, sha=sha, date=date)
+            options.append(row)
+            dates[sha] = date
+            if any(fnmatch.fnmatchcase(branch, p) for p in self.patterns):
+                integration.append((stamp, local, full, row["id"]))
+        trees = git.run(["worktree", "list", "--porcelain", "-z"])
+        checked = {}
+        for block in trees.out.split("\0\0"):
+            fields = dict(s.split(" ", 1) for s in block.split("\0") if " " in s)
+            if "worktree" not in fields or "HEAD" not in fields:
+                continue
+            path, sha = Path(fields["worktree"]), fields["HEAD"]
+            date = dates.get(sha, "")
+            if not date:
+                date = iso_utc(git.run(["show", "-s", "--format=%cI", sha]).out.strip())[0]
+            branch = fields.get("branch", "")
+            row = dict(id="worktree:" + path.as_posix(), kind="worktree", path=str(path),
+                       label=branch.removeprefix("refs/heads/") or path.name, sha=sha, date=date)
+            options.append(row)
+            checked[branch] = row["id"]
+            if path == repo:
+                folder.update(sha=sha, date=date)
+        if integration:
+            _, _, full, rid = max(integration)
+            return options, checked.get(full, rid)
+        return options, "folder"
+
+    def select(self, source_id):
+        if self.folder is None:
+            raise ValueError("资源预览不可用")
+        with self.lock:
+            choice = next((r for r in self.list()["options"] if r["id"] == source_id), None)
+            if not choice:
+                raise ValueError("Unknown asset source")
+            self._generation += 1
+            threading.Thread(target=self._prepare, args=(choice, self._generation), daemon=True).start()
+        return {"ok": True, "id": source_id}
+
+    def _prepare(self, choice, generation, persist=True):
+        with self._worker_lock:
+            try:
+                if generation != self._generation:
+                    return
+                folder = self.folder
+                snapshot = choice["kind"] == "ref"
+                seed = {}
+                root = snapshot_root(folder.git, folder.base, choice["sha"], seed, self._views) if snapshot else Path(choice["path"])
+                if not root.is_dir():
+                    raise ValueError("Asset source is unavailable")
+                view = self._views.get(root)
+                if view is None:
+                    view = Assets(root, folder.base, folder.git, folder.version, folder.log, folder.vanilla_source)
+                    view.immutable = snapshot
+                if snapshot:
+                    with view._lock:
+                        view._seed = seed
+                        try:
+                            view.cached("asset-index", view._build_index)
+                        finally:
+                            view._seed = {}
+                else:
+                    view.roots()
+                with self.lock:
+                    if generation != self._generation:
+                        return
+                    if persist:
+                        self._state.parent.mkdir(parents=True, exist_ok=True)
+                        tmp = self._state.with_suffix(".tmp")
+                        tmp.write_text(json.dumps({"id": choice["id"]}), "utf-8")
+                        tmp.replace(self._state)
+                    self.active, self.current = view, choice["id"]
+                    self._views[root] = view
+                    self.broadcast("assets", json.dumps({"current": self.current, "ready": True}))
+                    self._prune()
+            except Exception as exc:
+                self.folder.log("error", "assets", str(exc))
+                if generation == self._generation:
+                    self.broadcast("assets", json.dumps({"current": self.current, "ready": False, "error": str(exc)}))
+
+    def _prune(self):
+        cache = self.folder.base / ".cache" / "snapshots"
+        if not cache.is_dir():
+            return
+        trees = sorted((p for p in cache.iterdir() if re.fullmatch("[0-9a-f]{40,64}", p.name)
+                        and p.is_dir() and not p.is_symlink() and p.resolve().parent == cache.resolve()),
+                       key=lambda p: p.stat().st_mtime_ns, reverse=True)
+        for path in trees[3:]:
+            if path != self.active.repo:
+                if path in self._readers:
+                    self._deferred.add(path)
+                    continue
+                self._views.pop(path, None)
+                shutil.rmtree(path)
+
+    @contextmanager
+    def read(self):
+        with self.lock:
+            view = self.active
+            self._readers[view.repo] = self._readers.get(view.repo, 0) + 1
+        try:
+            yield view
+        finally:
+            with self.lock:
+                self._readers[view.repo] -= 1
+                if not self._readers[view.repo]:
+                    del self._readers[view.repo]
+                    if view.repo in self._deferred:
+                        self._deferred.remove(view.repo)
+                        self._prune()
+

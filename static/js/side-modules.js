@@ -16,6 +16,7 @@ import { typeStack } from "./tasktypes.js";
 import { sortTasks, prioBadge, prioRank, flowOf, flowLabel, typeSlot, prioSlot, meKey, drawerKey, isBusy, openTaskPanel, moreItems } from "./taskflow.js";
 import { openModule } from "./commands.js";
 import { moduleDialog, groupDialog } from "./structure.js";
+import { moduleItems, aiItems, childrenOf, topLevel, sortLocal, statusMark, aiBadge, typeMark, prioMark, attachedBadge, localSel, openLocalPanel } from "./localwork.js";
 
 const OPEN = (tk) => !["done", "rejected"].includes(tk.status);
 const exp = (k, def) => app.ui.expanded[k] ?? def; // "t3*" keys: tree state reset once for the v3 defaults
@@ -46,7 +47,19 @@ function build(s) {
     const key = `t:${m.id}/${tk.id}`, sel = selTask === `${m.id}/${tk.id}`;
     const tip = [tk.title, flowLabel(tk), tk.claimedBy ? pname(tk.claimedBy) : ""].filter(Boolean).join(" · ");
     push(key, anc, sel, (g) => `<div class="row tree-row t-row ${sel ? "selected" : ""} ${tk.status === "rejected" ? "declined" : ""}" data-key="t-${esc(m.id)}-${esc(tk.id)}" data-fx="task:${esc(m.id)}/${esc(tk.id)}"
-      ${attrs(key, anc, `data-action="tf-open" data-mod="${esc(m.id)}" data-task="${esc(tk.id)}"`)} title="${esc(tip)}">${g}${typeSlot(m, tk)}${prioSlot(m, tk)}<span class="label">${esc(tk.title)}</span><span class="end">${claimer(tk)}${statusIcon(m, tk)}</span></div>`);
+      ${attrs(key, anc, `data-action="tf-open" data-mod="${esc(m.id)}" data-task="${esc(tk.id)}"`)} title="${esc(tip)}">${g}${typeSlot(m, tk)}${prioSlot(m, tk)}<span class="label">${esc(tk.title)}</span><span class="end">${attachedBadge(m.id, tk.id)}${claimer(tk)}${statusIcon(m, tk)}</span></div>`);
+  };
+  // v13: agent-reported work as 需求-like rows (AI / 你交代的 badge, 失败 in red, children fold under the parent)
+  const localRow = (it, anc) => {
+    const key = "l:" + it.id, sel = localSel() === it.id, kids = childrenOf(it), ek = "t3l:" + it.id;
+    const has = kids.length > 0, def = kids.some((c) => c.status !== "done"), expanded = has && exp(ek, def);
+    const tog = `data-action="tree-toggle-key" data-id2="${esc(ek)}" data-def="${def ? 1 : 0}"`;
+    const tip = [it.title, t("lw.st." + it.status), it.agent ? pname(it.agent) : ""].filter(Boolean).join(" · ");
+    push(key, anc, sel, (g) => `<div class="row tree-row t-row lw-row ${sel ? "selected" : ""} ${it.status === "failed" ? "failed" : ""}" data-key="l-${esc(it.id)}"
+      ${attrs(key, anc, `data-action="lw-open" data-id="${esc(it.id)}" ${has ? `data-dbl="tree-toggle-key" data-id2="${esc(ek)}" data-def="${def ? 1 : 0}" aria-expanded="${expanded}"` : ""}`)} title="${esc(tip)}">
+      ${g}${has ? `<span class="lw-tw" style="left:${4 + (anc.length - 1) * 12}px">${lead("", { can: true, pin: true, tog })}</span>` : ""}<span class="slot ro">${typeMark(it)}</span><span class="slot ro">${prioMark(it)}</span><span class="label">${esc(it.title)}</span>
+      <span class="end">${aiBadge(it)}${it.agent ? avatar(it.agent, "xs") : ""}${statusMark(it)}</span></div>`);
+    if (expanded) sortLocal(kids).forEach((c) => localRow(c, [...anc, key]));
   };
   const fold = (kind, id, anc, label, children) => {
     const key = `f:${kind}:${id}`, ek = "t3" + key, open = exp(ek, false);
@@ -56,23 +69,29 @@ function build(s) {
   };
   const moduleRow = (m, anc) => {
     const key = "m:" + m.id, ek = "t3m:" + m.id;
-    const open = m.tasks.filter(OPEN), has = m.tasks.length > 0, expanded = has && exp(ek, open.length > 0);
+    const loc = topLevel(moduleItems(m.id)), locOpen = loc.filter((x) => x.status !== "done"), locDone = loc.filter((x) => x.status === "done");
+    const open = m.tasks.filter(OPEN), has = m.tasks.length > 0 || loc.length > 0, nOpen = open.length + locOpen.length, expanded = has && exp(ek, nOpen > 0);
     const top = open.reduce((best, tk) => (tk.priority && prioRank(tk.priority) < prioRank(best) ? tk.priority : best), null);
     const types = sortTasks(open).map((tk) => tk.type).filter(Boolean);
     const sel = selMod === m.id;
     const tip = `${m.name} · ${statusLabel(m.status)} · ${t("common.progressTip", { done: m.progress.done, total: m.progress.total, pct: pctOf(m.progress) })}`;
-    const tog = `data-action="tree-toggle-key" data-id2="${esc(ek)}" data-def="${open.length ? 1 : 0}"`;
+    const tog = `data-action="tree-toggle-key" data-id2="${esc(ek)}" data-def="${nOpen ? 1 : 0}"`;
     push(key, anc, sel, (g) => `<div class="row tree-row m-row ${sel ? "selected" : ""}" data-key="m-${esc(m.id)}" data-fx="mod:${esc(m.id)}" data-id="${esc(m.id)}"
-      ${attrs(key, anc, `data-action="open-module" ${has ? `data-dbl="tree-toggle-key" data-id2="${esc(ek)}" data-def="${open.length ? 1 : 0}" aria-expanded="${expanded}"` : ""}`)} title="${esc(tip)}">
-      ${g}${lead(`<span class="dot st-${esc(m.status)}"></span>`, { can: has, pin: has && !expanded && open.length > 0, tog })}<span class="label">${esc(m.name)}</span>
-      <span class="end">${top ? prioBadge(top) : ""}${open.length ? `<span class="ocount" title="${esc(t("explorer.openTasks", { n: open.length }))}">${open.length}</span>` : ""}${typeStack(types)}${agentSquares(m.id, { hollow: false })}
+      ${attrs(key, anc, `data-action="open-module" ${has ? `data-dbl="tree-toggle-key" data-id2="${esc(ek)}" data-def="${nOpen ? 1 : 0}" aria-expanded="${expanded}"` : ""}`)} title="${esc(tip)}">
+      ${g}${lead(`<span class="dot st-${esc(m.status)}"></span>`, { can: has, pin: has && !expanded && nOpen > 0, tog })}<span class="label">${esc(m.name)}</span>
+      <span class="end">${top ? prioBadge(top) : ""}${nOpen ? `<span class="ocount" title="${esc(t("explorer.openTasks", { n: nOpen }))}">${nOpen}</span>` : ""}${typeStack(types)}${agentSquares(m.id, { hollow: false })}
         <span class="hide-on-hover">${progressBar(m.progress, "mini")}</span><span class="hover-actions"><button class="icon-btn xs" data-action="tf-new" data-mod="${esc(m.id)}" title="${esc(t("tf.act.new"))}" aria-label="${esc(t("tf.act.new"))}">${icon("plus")}</button></span></span></div>`);
     if (!expanded) return;
     const kids = [...anc, key], tasks = sortTasks(m.tasks);
-    tasks.filter(OPEN).forEach((tk) => taskRow(m, tk, kids));
+    // 你交代的 first; then requirements and AI work mixed by priority (stable: requirements before AI on ties)
+    const pinned = sortLocal(locOpen.filter((x) => x.requestedBy === "user")), rest = sortLocal(locOpen.filter((x) => x.requestedBy !== "user"));
+    pinned.forEach((it) => localRow(it, kids));
+    const mixed = [...tasks.filter(OPEN).map((tk, i) => ({ p: prioRank(tk.priority), i, run: () => taskRow(m, tk, kids) })),
+      ...rest.map((it, i) => ({ p: prioRank(it.priority), i: 1000 + i, run: () => localRow(it, kids) }))].sort((a, b) => a.p - b.p || a.i - b.i);
+    mixed.forEach((x) => x.run());
     if (app.ui.treeOpenOnly) return;
     const done = tasks.filter((x) => x.status === "done"), rej = tasks.filter((x) => x.status === "rejected");
-    if (done.length) fold("d", m.id, kids, t("explorer.doneN", { n: done.length }), (a) => done.forEach((tk) => taskRow(m, tk, a)));
+    if (done.length || locDone.length) fold("d", m.id, kids, t("explorer.doneN", { n: done.length + locDone.length }), (a) => { done.forEach((tk) => taskRow(m, tk, a)); locDone.forEach((it) => localRow(it, a)); });
     if (rej.length) fold("r", m.id, kids, t("explorer.rejectedN", { n: rej.length }), (a) => rej.forEach((tk) => taskRow(m, tk, a)));
   };
 
@@ -97,6 +116,16 @@ function build(s) {
       // the backend's 未归类 pseudo-module: list its requirements directly instead of a second 未归类 row
       if (/^_|unsorted|uncategor/i.test(m.id) || m.name === t("explorer.unsorted")) sortTasks(m.tasks).forEach((tk) => taskRow(m, tk, [key]));
       else moduleRow(m, [key]);
+    }
+  }
+  const ai = topLevel(aiItems());
+  if (ai.length) {
+    const key = "g:__ai", ek = "t3g:__ai", open = exp(ek, true), aOpen = sortLocal(ai.filter((x) => x.status !== "done")), aDone = ai.filter((x) => x.status === "done");
+    push(key, [], false, () => `<div class="row tree-row g-row ai-node" data-key="g-__ai" ${attrs(key, [], `data-action="tree-toggle-key" data-id2="${esc(ek)}" data-def="1" aria-expanded="${open}"`)} title="${esc(t("lw.aiModuleTip"))}">
+      ${lead("", { can: true, pin: !open })}<span class="label">${esc(t("lw.aiModule"))}</span><span class="end">${aOpen.length ? `<span class="ocount">${aOpen.length}</span>` : ""}</span></div>`);
+    if (open) {
+      aOpen.forEach((it) => localRow(it, [key]));
+      if (aDone.length && !app.ui.treeOpenOnly) fold("ad", "_ai", [key], t("explorer.doneN", { n: aDone.length }), (a) => aDone.forEach((it) => localRow(it, a)));
     }
   }
   return rows;
@@ -157,8 +186,8 @@ document.addEventListener("keydown", (ev) => {
   const go = (r) => { if (r) { r.focus(); r.scrollIntoView({ block: "nearest" }); } };
   const tog = row.dataset.id2, expanded = row.getAttribute("aria-expanded") === "true";
   const toggle = () => tog && toggleKey(tog, row.dataset.def === "1");
-  const isTask = !!row.dataset.task, isMod = row.classList.contains("m-row");
-  const open = () => { if (isTask) openTaskPanel(row.dataset.mod, row.dataset.task); else if (isMod) openModule(row.dataset.id, false); else toggle(); };
+  const isTask = !!row.dataset.task, isMod = row.classList.contains("m-row"), isLocal = row.classList.contains("lw-row");
+  const open = () => { if (isTask) openTaskPanel(row.dataset.mod, row.dataset.task); else if (isLocal) openLocalPanel(row.dataset.id); else if (isMod) openModule(row.dataset.id, false); else toggle(); };
   const menu = () => { const r = row.getBoundingClientRect(); row.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: r.left + 48, clientY: r.bottom })); };
   if (ev.key === "ArrowDown") go(rows[i + 1]);
   else if (ev.key === "ArrowUp") go(rows[i - 1]);

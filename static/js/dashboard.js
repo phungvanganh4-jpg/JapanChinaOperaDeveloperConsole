@@ -6,9 +6,10 @@ import { esc, relSpan, avatar, avatarStack, regionChip, moduleChip, statusBadge,
 import { t, th } from "./t.js";
 import { apiCta } from "./account.js";
 import { syncInfo } from "./statusbar.js";
-import { membersOf, pairAvatar, pairStack, moduleEntries, agentSquares, agentState } from "./members.js";
+import { membersOf, pairAvatar, pairStack, moduleEntries, agentSquares, agentState, isIdleAgent, idleAgents } from "./members.js";
 import { registerActions, requestRender } from "./core.js";
 import { myTasksPanel } from "./taskflow.js";
+import { decisionsCard, aiDoingCard } from "./localwork.js";
 
 const ACT_ICON = { commit: "commit", branch_created: "branch", branch_deleted: "trash", branch_updated: "push", force_push: "warning", pr: "pr", issue: "issue" };
 export const actIcon = (type) => ACT_ICON[type] || "circle";
@@ -104,10 +105,14 @@ function whoList(s) {
         <div class="pn">${esc(p.display)}${isLive(mb.current.lastActiveAt) ? `<span class="dot live" title="${esc(t("dashboard.who.liveTip"))}"></span>` : ""}<span class="grow"></span>${relSpan(mb.current.lastActiveAt, "", "faint wh-last")}</div>
         <div class="pk">${esc(p.github ? "@" + p.github : t("common.human"))}</div>
         ${own || `<div class="faint wh-idle">${th("dashboard.who.idle")}</div>`}${branchChips(mb.current.branches)}</div></div>
-      <div class="who-agents">${mb.agents.map((w) => agentCard(w, mb.person)).join("") || `<span class="faint no-agents">${esc(t("members.noAgents"))}</span>`}</div></div>`;
+      <div class="who-agents">${mb.agents.filter((w) => !isIdleAgent(w.agent)).map((w) => agentCard(w, mb.person)).join("") || `<span class="faint no-agents">${esc(t("members.noAgents"))}</span>`}</div></div>`;
   }).join("");
-  const ua = unassigned.length ? `<div class="ua-block" data-key="who-unassigned"><div class="ua-head">${icon("warning")}<b>${esc(t("members.unassignedTitle"))}</b><span class="faint">${unassignedHint()}</span></div>
-    <div class="who-agents flat">${unassigned.map((w) => agentCard(w, null)).join("")}</div></div>` : "";
+  // v13: 「未归属」 is split into 无主 agent (no owner even after inference) and 空闲 agent (owner, but no current requirement)
+  const idle = idleAgents(s);
+  const ua = (unassigned.length ? `<div class="ua-block" data-key="who-unassigned"><div class="ua-head">${icon("warning")}<b>${esc(t("members.noOwnerTitle"))}</b><span class="faint">${unassignedHint()}</span></div>
+    <div class="who-agents flat">${unassigned.map((w) => agentCard(w, null)).join("")}</div></div>` : "")
+    + (idle.length ? `<div class="ua-block idle" data-key="who-idle"><div class="ua-head">${icon("clock")}<b>${esc(t("members.idleTitle"))}</b><span class="faint">${esc(t("members.idleHint"))}</span></div>
+    <div class="who-agents flat">${idle.map(({ w, owner }) => agentCard(w, owner)).join("")}</div></div>` : "");
   return `<div class="who-list"><div class="who-cols"><span>${th("dashboard.who.colPerson")}</span><span>${th("dashboard.who.colAgents")}</span></div>${rows}</div>${ua}`;
 }
 
@@ -153,9 +158,11 @@ registerKind("dashboard", {
       <header class="dash-head"><div class="dh-title"><h1>${esc(s.repo.name)} <span>${th("dashboard.title")}</span></h1>
         <div class="dh-sub"><a href="${esc(s.repo.url)}" target="_blank" rel="noopener">${icon("github")}${esc(s.repo.owner)}/${esc(s.repo.name)}</a>
         <span>${icon("branch")}${esc(s.repo.defaultBranch)}</span><span title="${esc(abs(s.generatedAt))}">${esc(t("dashboard.version", { v: s.version }))}</span><a href="#" data-action="open-graph">${icon("branch")}${esc(t("graph.title"))}</a></div></div></header>
+      ${decisionsCard()}
       ${kpis(s)}
       <div class="local-line" data-fx="sync-ab">${icon("repo")}${s.local.behind ? `${esc(t("dashboard.local.behind", { n: s.local.behind }))} <button class="btn sm" data-action="git-pull">${esc(t("status.pull"))}</button>` : esc(t("dashboard.local.ok"))}</div>
       ${myTasksPanel()}
+      ${aiDoingCard()}
       <div class="dash-row">
         <section class="card who"><div class="card-head"><h2>${th("dashboard.who.title")}</h2><span class="faint">${th("dashboard.who.sub")}</span></div>
           ${whoList(s)}</section>

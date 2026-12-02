@@ -20,6 +20,8 @@ export const app = {
   ops: new Map(),
   pending: new Map(),        // in-flight POSTs (status bar "GitHub 请求中")
   assets: null,              // AssetIndex, fetched lazily
+  local: null,               // v13 GET /api/local payload (agent-reported work), kept live by SSE `local`
+  update: null,              // v13 self-update state (GET /api/update / SSE `update`; State.update wins when present)
   assetsErr: null,
   lastSnapshotAt: 0,
   _l: {},

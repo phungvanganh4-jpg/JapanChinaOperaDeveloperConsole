@@ -21,7 +21,7 @@
 <output id="error" role="alert"></output>
 <p><a href="../perf-test.html">Run the icon and viewer benchmark</a></p>
 <script type="module">
-  import {createViewer} from './mcrender.js';
+  import {createViewer, renderGeoModel, renderPlayer} from './mcrender.js';
 
   const viewer = createViewer(document.querySelector('canvas'));
   const models = {
@@ -38,7 +38,35 @@
   const labels = {[overlay]: 'Windmill · spinning=true', [entity]: 'Scarecrow (skin)'};
   const trees = ['entity-player', 'entity-zombie', 'entity-pig', 'entity-creeper', 'entity-postman'];
   const skin = '_fixtures/tex/democore_entity_scarecrow.png';
-  const names = [...Object.keys(models), overlay, entity, ...trees];
+  const names = [...Object.keys(models), overlay, entity, ...trees, 'geo-lamp', 'slim-player'];
+  labels['geo-lamp'] = 'Hinged lamp · geometry';
+  labels['slim-player'] = 'Slim player · overlay';
+  const canvas = document.querySelector('canvas');
+  function atlas(width, height, rectangles) {
+    const image = document.createElement('canvas');
+    image.width = width;
+    image.height = height;
+    const ctx = image.getContext('2d');
+    for (const [color, x, y, w, h] of rectangles) {
+      ctx.fillStyle = color;
+      ctx.fillRect(x,y,w,h);
+    }
+    return image;
+  }
+  const enamel = atlas(64,64, [['#497682',0,0,64,64], ['#e9b560',0,32,64,32], ['#ffdea2',0,48,64,16]]);
+  const lamp = {texW:64, texH:64, bones:[
+    {name:'stand', cubes:[{origin:[-7,0,-5], size:[14,2,10], uv:[0,0]},
+      {origin:[-1,2,-1], size:[2,14,2], uv:[0,0]}]},
+    {name:'shade', parent:'stand', pivot:[0,16,0], rotation:[0,0,24],
+      cubes:[{origin:[-6,15,-4], size:[12,4,8], uv:[0,32]},
+        {origin:[-5,14,-3], size:[10,1,6], uv:[0,48]}]}
+  ]};
+  const slimSkin = atlas(64,64, [
+    ['#bf845e',0,0,32,16], ['#293941',8,8,8,2], ['#293941',9,11,1,1], ['#293941',14,11,1,1],
+    ['#337e80',16,16,24,16], ['#337e80',40,16,14,16], ['#337e80',32,48,14,16],
+    ['#354665',0,16,16,16], ['#354665',16,48,16,16], ['#e8b94f',16,36,24,3],
+    ['#e8b94f',40,40,14,2], ['#e8b94f',48,56,14,2], ['#e8b94f',40,8,8,2]
+  ]);
   function fixtureName(value) {
     if (!value) return 'copper_lantern';
     const key = value.replace(/^.*\//, '').replace(/^model-/, '').replace(/\.(json|png)$/, '');
@@ -79,7 +107,11 @@
     document.title = 'Loading fixture';
     error.textContent = '';
     try {
-      if (name === entity) {
+      if (name === 'geo-lamp') {
+        await renderGeoModel(canvas, lamp, enamel);
+      } else if (name === 'slim-player') {
+        await renderPlayer(canvas, slimSkin, {slim:true, overlay:true});
+      } else if (name === entity) {
         await viewer.showEntity(skin, {layout: 'humanoid'});
       } else if (trees.includes(name)) {
         const tree = await json(name);

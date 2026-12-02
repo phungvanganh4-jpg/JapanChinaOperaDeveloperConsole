@@ -54,6 +54,12 @@ export function membersOf(s = app.state) {
   memo = { state: s, value };
   return value;
 }
+/** v13 people split: an agent with an owner but no current requirement is 「空闲」 (people[agent].idle from the backend). */
+export const isIdleAgent = (agent, s = app.state) => !!(s.people[agent] && s.people[agent].idle);
+/** 空闲 agents with their owner, taken out of the owner's row. */
+export function idleAgents(s = app.state) {
+  return membersOf(s).members.flatMap((mb) => mb.agents.filter((w) => isIdleAgent(w.agent, s)).map((w) => ({ w, owner: mb.person })));
+}
 /** Humans that ran an agent: people[agent].owners when present, else from the member tree. */
 export function ownersOf(agent, s = app.state) {
   const p = s.people[agent];

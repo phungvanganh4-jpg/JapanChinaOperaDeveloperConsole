@@ -1,5 +1,7 @@
 // Mock transport (demo data): serves static/mock/*.json, simulates SSE snapshots/log/op events and applies
 // POST actions to an in-memory State so every UI path can be exercised without the Python backend.
+import { createMockLocal } from "./mock-local.js";
+import { createMockRefs } from "./mock-refs.js";
 import { deriveMembers } from "./members.js";
 
 const ISO_RE = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/;
@@ -54,6 +56,15 @@ function derive(s) {
   const mm = deriveMembers(s);
   s.members = mm.members;
   s.unassignedAgents = mm.unassigned;
+  if (!s.people.sage) s.people.sage = { key: "sage", display: "Sage", kind: "agent", github: null, avatar: null, color: "#c586c0", engine: "Codex CLI",   // demo: an owned agent with nothing to do
+    current: { modules: [], branches: [], tasks: [], lastActiveAt: new Date(Date.now() - 2 * 86400e3).toISOString() } };
+  const alice = mm.members.find((m) => m.person === "alice-dev");
+  if (alice && !alice.agents.some((w) => w.agent === "sage")) alice.agents.push({ agent: "sage", modules: [], tasks: [], branches: [], commits7d: 3, commits48h: 0, runs: 0, state: "assigned", lastActiveAt: s.people.sage.current.lastActiveAt });
+  for (const [k, p] of Object.entries(s.people)) if (p.kind === "agent") {   // v13: 无主 / 空闲 flags
+    const owners = mm.members.filter((m) => m.agents.some((w) => w.agent === k)).map((m) => m.person);
+    p.owner = owners[0] || null; p.noOwner = !owners.length;
+    p.idle = !!owners.length && !mm.members.some((m) => m.agents.some((w) => w.agent === k && w.tasks.length));
+  }
   for (const p of Object.values(s.people)) if (p.kind === "agent") p.owners = mm.members.filter((m) => m.agents.some((w) => w.agent === p.key)).map((m) => m.person);
   if (s.auth) s.auth.needsSetup = !s.auth.account && !(s.auth.token && s.auth.token.present && s.auth.token.ok);
 }
@@ -199,6 +210,9 @@ export async function mockTransport(opts = {}) {
   const s = state;
   enrichTasks(s);
   addTreeFixtures(s);
+  const ML = createMockLocal({ nowIso });   // v13 local work, decisions, update, health
+  const MR = createMockRefs({ nowIso, shift });   // v13 refs, asset sources, skins / 3D models / paintings
+  s.refs = MR.state;
   seedComments(s);
   if (new URLSearchParams(location.search).get("token") !== "0") s.auth.token = { present: true, source: "file", login: "alice-dev", ok: true, error: null };
   const params = new URLSearchParams(location.search);
@@ -476,6 +490,17 @@ export async function mockTransport(opts = {}) {
       const g = s.groups.find((y) => y.id === x.gid); if (g && !g.moduleIds.includes(x.m.id)) g.moduleIds.splice(Math.max(0, x.gi), 0, x.m.id);
       return { ok: true, message: `已恢复模块：${x.m.name}` };
     }, 400),
+    ...Object.fromEntries(Object.entries(ML.posts((moduleId, it) => {
+      const m = s.modules.find((x) => x.id === moduleId); if (!m) return 0;
+      const n = 60 + Math.floor(Math.random() * 30);
+      m.tasks.push({ id: "issue-" + n, title: it.title, status: "todo", owner: null, agent: null, source: "issue", number: n, url: `${GHU}/issues/${n}`, updatedAt: nowIso(),
+        type: it.type || "feature", priority: it.priority || "P2", issue: { number: n, url: `${GHU}/issues/${n}`, state: "open", comments: 0 }, claimedBy: null, pr: null, approvedBy: null, approvedAt: null, planStatus: "todo", claimed: false });
+      return n;
+    })).map(([k, fn]) => [k, (b) => tfOp(k.startsWith("/api/update") ? "控制台更新" : "AI 工作", () => fn(b), 500).then((r) => {
+      if (k.startsWith("/api/local")) h.local && h.local(ML.local());
+      if (k.startsWith("/api/update")) { h.update && h.update(ML.update()); if (k === "/api/update/apply" && r.ok) setTimeout(() => { h.restart && h.restart({ reason: "升级完成，正在重启" }); ML.restartLater(); }, 600); }
+      return r;
+    })])),
     "/api/task/new": (b) => tfOp("新建需求", () => {
       const m = s.modules.find((x) => x.id === b.moduleId); if (!m) return { ok: false, message: "找不到模块" };
       if (!String(b.title || "").trim()) return { ok: false, message: "标题不能为空" };
@@ -560,6 +585,7 @@ $ git push --dry-run origin main（演示）ok` };
 $ git config --local user.email "${b.email.trim()}"` };
     }, 400),
     "/api/vanilla/download": () => runOp("vanilla", "下载 Minecraft 26.3 客户端", () => ({ ok: true, message: "演示模式：未实际下载 Mojang 客户端 jar", output: "（演示）GET piston-meta.mojang.com … client.jar 约 30 MB — 已跳过" }), 2000),
+    ...Object.fromEntries(Object.entries(MR.posts).map(([k, fn]) => [k, (b) => (MR.raw && MR.raw[k] ? fn(b, h) : runOp(k.split("/").pop(), MR.title(k, b), () => fn(b), 800))])),
   };
 
   const tex = (id) => { const [ns, p] = id.split(":"); return ns === "minecraft" ? null : `mock/tex/${ns}/${p}.png`; };
@@ -575,7 +601,9 @@ $ git config --local user.email "${b.email.trim()}"` };
         L("info", "server", "演示模式：使用 static/mock/ 中的示例数据，POST 操作只在本页内模拟，不会触碰仓库。");
         if (opts.reason) L("warn", "server", opts.reason);
         snapshot();
+        h.local && h.local(ML.local()); h.update && h.update(ML.update());   // v13: sent right after the snapshot
       }, 150);
+      timers.push(setInterval(() => { if (ML.tick()) h.local && h.local(ML.local()); }, 30000));
       timers.push(setInterval(pollTick, (s.sync.pollSeconds || 10) * 1000));
       const script = [[7000, branchPush], [16000, branchPush], [26000, remoteMainMoves], [40000, branchPush], [56000, branchPush]];
       for (const [t, fn] of script) timers.push(setTimeout(fn, t));
@@ -583,6 +611,7 @@ $ git config --local user.email "${b.email.trim()}"` };
     },
     async get(path, q = {}) {
       await sleep(80);
+      { const rg = await MR.get(path, q); if (rg !== undefined) return rg; }   // v13 refs / sources / skins / models3d / paintings
       if (path === "/api/diff") {
         const key = `${q.staged ? 1 : 0}:${q.path}`;
         const c = find(q.path);
@@ -598,6 +627,7 @@ $ git config --local user.email "${b.email.trim()}"` };
         if (!c) throw new Error("找不到提交 " + q.sha);
         return { ...c, body: c.agent ? `Agent: ${c.agent}` : "", parents: [], files: [], diff: "", truncated: false };
       }
+      { const lg = ML.get(path); if (lg !== undefined) return lg; }
       if (path.startsWith("/api/paths/match")) {
         const globs = new URLSearchParams(path.split("?")[1] || "").getAll("glob").filter(Boolean);
         const res = globs.map(globRe), hits = DEMO_FILES.filter((f) => res.some((re) => re.test(f)));
@@ -649,6 +679,8 @@ $ git config --local user.email "${b.email.trim()}"` };
       return fn(body);
     },
     textureUrl: (id) => tex(id),
+    localPreviewUrl: (id, i) => ML.previewUrl(id, i),
+    sourceTexUrl: (path) => MR.texUrl(path),
     vanillaUrl: () => null,
     rawUrl(path, ref) {
       const t = texByPath(path);

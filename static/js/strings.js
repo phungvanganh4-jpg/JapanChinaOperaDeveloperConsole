@@ -273,6 +273,40 @@ export const S = {
   "branches.none": "暂无远端分支", // empty pane | 8
   "branches.noneMerged": "暂无已合并分支", // empty pane | 10
   "branches.convention": "分支命名：{pattern}（用于关联模块）", // footer hint | 30
+  // ---------- v13 local branches / worktrees / integration branches (side-localrefs.js) ----------
+  "lr.int.title": "集成分支", // pane title | 6
+  "lr.local.title": "本地分支", // pane title | 6
+  "lr.wt.title": "工作树", // pane title | 6
+  "lr.unpushed": "未推送", // badge: branch not on origin | 4
+  "lr.ahead": "领先 {n}", // badge | 8
+  "lr.behind": "落后 {n}", // badge | 8
+  "lr.abTip": "相对 {upstream}：领先 {ahead}、落后 {behind}", // ahead/behind tooltip | 40
+  "lr.mergedInto": "已合入 {name}", // badge | 30
+  "lr.mergedIntoTip": "已合入：{names}", // badge tooltip | 60
+  "lr.int.pushable": "领先 origin {n} 个 · 可推送", // integration row status | 20
+  "lr.int.newPushable": "origin 上没有 · 可推送", // integration row status, not on origin yet | 20
+  "lr.int.synced": "已与 origin 同步", // integration row status | 10
+  "lr.int.behind": "落后 origin {n} 个", // integration row status | 12
+  "lr.push": "推送", // push button | 4
+  "lr.pushTip": "推送 {name} 到 origin（不强推）", // push button tooltip | 40
+  "lr.dlg.title": "推送 {name}？", // confirm dialog title | 40
+  "lr.dlg.body": "把 {sha} 推送到 origin/{name}，领先 {n} 个提交。不会强推。", // confirm dialog body | 60
+  "lr.dlg.bodyNew": "origin 上还没有 {name}，将新建远端分支并指向 {sha}。", // confirm dialog body | 60
+  "lr.op.push": "推送 {name}", // op title | 40
+  "lr.wt.changes": "{n} 处改动", // worktree row | 8
+  "lr.wt.clean": "无改动", // worktree row | 4
+  "lr.wt.counting": "统计中", // worktree row while the dirty count is unknown | 4
+  "lr.wt.main": "主", // badge on the main worktree | 2
+  "lr.wt.mainTip": "主工作区", // badge tooltip | 6
+  "lr.wt.detached": "游离", // worktree without a branch | 4
+  "lr.wt.tip": "{path}\n分支：{branch}\n修改于 {time}", // worktree row tooltip | 60
+  "lr.inWt": "工作树：{path}", // tooltip on the worktree marker of a branch row | 60
+  "lr.none": "暂无本地分支", // empty pane | 8
+  "lr.wt.none": "暂无工作树", // empty pane | 8
+  "lr.int.none": "暂无集成分支", // empty pane | 8
+  "lr.unpushedN": "{n} 未推送", // folder row meta | 8
+  "lr.ctx.copyPath": "复制路径", // context menu | 6
+  "lr.ctx.push": "推送到 origin…", // context menu | 10
 
   // ---------- timeline ----------
   "timeline.title": "动态", // side bar title and activity tooltip | 4
@@ -392,6 +426,37 @@ export const S = {
   "assets.vanillaDlgBody": "从 Mojang 下载 {version} 客户端 jar（约 30 MB），仅用于本地预览。", // confirm dialog body | 70
   "assets.vanillaDlgOk": "下载", // confirm dialog button | 4
   "assets.vanillaOp": "下载 Minecraft {version} 客户端", // op title | 20
+  // ---------- v13 asset source + skins / 3D models / entity textures / paintings (side-assets-v13.js) ----------
+  "as13.src": "来源：", // label before the source picker in the side bar header | 3
+  "as13.srcTip": "资源来源：文件夹、工作树或分支快照", // source picker tooltip | 24
+  "as13.src.default": "最活跃", // suffix on the default source option | 3
+  "as13.src.grp.folder": "文件夹", // optgroup | 4
+  "as13.src.grp.worktree": "工作树", // optgroup | 4
+  "as13.src.grp.local": "本地分支", // optgroup | 4
+  "as13.src.grp.remote": "远端分支", // optgroup | 4
+  "as13.src.rebuilding": "切换到 {label}，正在重建资源索引…", // notice at the top of the view while switching | 40
+  "as13.src.done": "资源来源：{label}", // toast after switching | 40
+  "as13.src.failed": "切换资源来源失败", // toast title | 10
+  "as13.skins": "皮肤", // tree folder | 4
+  "as13.models3d": "3D 模型", // tree folder | 5
+  "as13.entTex": "实体贴图", // tree row (opens a gallery) | 5
+  "as13.paintings": "画", // tree row (opens a gallery) | 3
+  "as13.slim": "细臂", // badge on slim skins | 3
+  "as13.slimTip": "细手臂模型", // badge tooltip | 8
+  "as13.armor": "盔甲", // armor picker label | 3
+  "as13.armorNone": "不穿", // armor picker option | 3
+  "as13.overlay": "外层", // overlay toggle | 3
+  "as13.texture": "贴图", // texture candidate picker label | 3
+  "as13.noTexture": "无贴图", // badge / option when a model has no texture | 4
+  "as13.embedded": "内嵌贴图", // option: use the textures embedded in a .bbmodel | 5
+  "as13.blocks": "{w}×{h} 格", // painting size | 8
+  "as13.fallback2d": "3D 渲染不可用，显示原始贴图", // note when the renderer lacks the function | 20
+  "as13.missingTex": "贴图缺失", // painting / model without a texture | 5
+  "as13.count": "{n} 张", // gallery header count | 6
+  "as13.loadErr": "加载失败：{error}", // gallery error | 40
+  "as13.empty": "没有内容", // empty gallery | 6
+  "as13.refFrom": "引用：{file}", // card tooltip | 60
+  "as13.cardTip": "{name}\n{path}", // card tooltip | 60
 
   // ---------- diff ----------
   "diff.descStaged": "已暂存", // tab description and badge for an index diff | 4
@@ -1065,4 +1130,63 @@ export const S = {
   "explorer.more": "更多操作", // tree header ··· menu tooltip | 4
   "st.toast.moduleDeletedEmpty": "已删除模块", // toast (module had no requirements) | 5
   "st.f.matchUnavailable": "后端暂不支持预览，保存后按规则匹配", // live preview when /api/paths/match is missing | 17
+  "lw.badge.ai": "AI", // badge on agent-reported rows | 2
+  "lw.badge.user": "你交代的", // badge on rows the user asked for | 4
+  "lw.badge.aiTip": "agent 上报的工作", // badge tooltip | 8
+  "lw.badge.userTip": "你交代给 agent 的工作", // badge tooltip | 10
+  "lw.st.todo": "待认领", // AI item status | 3
+  "lw.st.doing": "进行中", // AI item status | 3
+  "lw.st.review": "待人工确认", // AI item status | 5
+  "lw.st.done": "已完成", // AI item status | 3
+  "lw.st.failed": "失败", // AI item status (red) | 2
+  "lw.aiModule": "AI 工作", // virtual module at the end of the tree | 5
+  "lw.aiModuleTip": "还没归到模块的 AI 工作", // tooltip on the AI 工作 node | 11
+  "lw.panel": "AI 工作详情", // aria label of the AI drawer | 6
+  "lw.gone": "该项已不在列表中", // drawer when the item disappeared | 8
+  "lw.noAgent": "未指定 agent", // drawer meta | 7
+  "lw.owner": "负责人", // drawer meta label | 3
+  "lw.lane": "分工", // drawer meta label | 2
+  "lw.branch": "分支", // drawer fact label | 2
+  "lw.worktree": "工作目录", // drawer fact label | 4
+  "lw.copyTip": "点击复制", // tooltip on a copyable path | 4
+  "lw.copied": "已复制", // toast after copying a path | 3
+  "lw.previews": "预览", // drawer section | 2
+  "lw.enlarge": "点击放大", // thumbnail tooltip | 4
+  "lw.links": "链接", // drawer section | 2
+  "lw.history": "历史", // drawer section | 2
+  "lw.children": "子项（{n}）", // drawer section | 6
+  "lw.ex.approve": "确认后标记为已完成", // explanation under 确认完成 | 9
+  "lw.act.publish": "发布到 GitHub", // button: create an Issue requirement from this item | 9
+  "lw.ex.publish": "建成模块里的需求，所有人可见", // explanation under 发布到 GitHub | 14
+  "lw.published": "已发布为需求 #{n}", // drawer when the item has an issue | 10
+  "lw.dlg.module": "放到哪个模块", // publish dialog field | 6
+  "lw.dlg.publishNote": "会在所选模块新建一条需求（GitHub Issue），摘要写进说明。", // publish dialog note | 30
+  "lw.op.approve": "确认 AI 工作：{title}", // op title | 20
+  "lw.op.reject": "退回 AI 工作：{title}", // op title | 20
+  "lw.op.publish": "发布 AI 工作：{title}", // op title | 20
+  "lw.toast.approved": "已确认完成", // toast | 5
+  "lw.toast.rejected": "已退回修改", // toast | 5
+  "lw.toast.published": "已发布为需求", // toast | 6
+  "lw.dash.decide": "待你决定", // dashboard card title | 4
+  "lw.dash.decideSub": "agent 在等你拍板", // dashboard card subtitle | 8
+  "lw.dash.recommended": "推荐", // marker on the recommended option | 2
+  "lw.dash.link": "详情", // link on a decision | 2
+  "lw.dash.doing": "AI 正在做", // dashboard card title | 5
+  "lw.dash.doingN": "{n} 项进行中 · {r} 项待确认", // dashboard card subtitle | 14
+  "lw.dash.none": "暂无进行中的 AI 工作", // dashboard card empty | 10
+  "lw.dash.failures": "最近失败", // dashboard card section | 4
+  "up.title": "控制台有新版本（{n} 个更新）", // update prompt title | 14
+  "up.unknown": "版本未知", // update prompt when the installed version is unknown | 4
+  "up.more": "还有 {n} 条", // update change list overflow | 6
+  "up.apply": "立即升级", // update button | 4
+  "up.later": "稍后", // update button | 2
+  "up.skip": "跳过此版本", // update button | 5
+  "up.blocked": "无法自动升级", // update prompt when blocked | 6
+  "up.restarting": "正在重启…", // restart overlay | 5
+  "up.restartHint": "重启完成后会自动刷新", // restart overlay hint | 10
+  "up.op.apply": "升级控制台", // op title | 5
+  "up.op.skip": "跳过此版本", // op title | 5
+  "members.noOwnerTitle": "无主 agent", // team/dashboard group: agents with no owner | 6
+  "members.idleTitle": "空闲 agent", // team/dashboard group: agents with an owner but no current requirement | 6
+  "members.idleHint": "有负责人，当前没有需求", // hint under 空闲 agent | 11
 };

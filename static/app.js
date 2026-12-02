@@ -23,6 +23,9 @@ import "./js/taskflow.js";
 import "./js/graph-tab.js";
 import "./js/mechanics-tab.js";
 import "./js/contextmenu.js";
+import "./js/side-localrefs.js";
+import "./js/side-assets-v13.js";
+import { setLocal, setUpdate, onRestart, initV13 } from "./js/localwork.js";
 
 function setState(next) {
   const prev = app.state;
@@ -63,12 +66,17 @@ async function boot() {
     },
     log: pushLog,
     op: (op) => upsertOp(op),
+    local: (p) => setLocal(p),
+    update: (u) => setUpdate(u),
+    restart: (r) => onRestart(r),
+    assets: (a) => app.emit("sse-assets", a),   // v13 §13.4: asset source rebuilt ({current, ready, error?})
     conn: (c) => {
       if (c === "open" && app.conn === "reconnecting") app.reconnected = true;
       app.conn = c;
       requestRender();
     },
   });
+  initV13();   // first GET of /api/local, /api/update, /api/health (SSE keeps them fresh)
   setInterval(() => { tickRelTimes(); requestRender(); }, 1000);
 }
 

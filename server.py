@@ -17,6 +17,7 @@ import secrets
 import select
 import socket
 import stat
+import subprocess
 import sys
 import threading
 import time
@@ -28,13 +29,21 @@ from urllib.parse import parse_qs, urlparse
 
 BASE = Path(__file__).resolve().parent
 sys.path.insert(0, str(BASE))
+if __name__ == "__main__":
+    sys.modules["server"] = sys.modules[__name__]
 
-from assets import Assets  # noqa: E402
+from assets import Assets, AssetSources, PREVIEW_ROUTES  # noqa: E402
+from localtasks import LocalTasks  # noqa: E402
 from engine import REQUIREMENT_ACTIONS, Engine, local_settings  # noqa: E402
 from gitio import Git, resolve_proxy, safe_repo_path  # noqa: E402
+from updater import Updater, watch_config
 
 STATIC = BASE / "static"
 SESSION_SECRET = secrets.token_urlsafe(32)
+INSTANCE = secrets.token_hex(16)
+RESTARTING = threading.Event()
+_restart_lock = threading.Lock()
+_restart_server = None
 MAX_BODY = 1 << 20
 TYPES = {".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".html": "text/html",
          ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon",
@@ -77,7 +86,7 @@ def watch_browser(httpd, engine, delay=AUTO_EXIT_SECONDS):
             time.sleep(1)
             with SSE_STATE.lock:
                 idle = SSE_STATE.seen and SSE_STATE.count == 0 and time.monotonic() - SSE_STATE.zero_since >= delay
-            if idle:
+            if idle and not RESTARTING.is_set():
                 print("浏览器已关闭，控制台退出", flush=True)
                 httpd.shutdown()
                 return
@@ -85,7 +94,7 @@ def watch_browser(httpd, engine, delay=AUTO_EXIT_SECONDS):
 
 
 class ConsoleHTTPServer(ThreadingHTTPServer):
-    allow_reuse_address = False
+    allow_reuse_address = os.name != "nt"
 
     def handle_error(self, request, client_address):
         if client_disconnected(sys.exc_info()[1]):
@@ -147,27 +156,35 @@ def source_mtime(directory, inside=False):
 class App:
     def __init__(self, engine: Engine, assets: Assets, host: str, port: int):
         self.engine, self.assets = engine, assets
+        self.sources = AssetSources(assets, engine.cfg, engine.broadcast)
+        self.local_tasks = LocalTasks(engine)
+        self.local_tasks.start()
+        self.updater = Updater(engine.base, engine)
         self.mechanics_lock = threading.Lock()
         self.mechanics_checked = float("-inf")
         self.mechanics_cache = (None, None)
         self.hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
         self.origins = {f"http://{h}" for h in self.hosts}
 
-    def mechanics(self):
+    def mechanics(self, assets=None):
         import mechanics
         import mcdata
         eng = self.engine
+        assets = assets or self.sources.active
+        if assets is None:
+            raise ValueError("资源预览不可用")
         with self.mechanics_lock:
-            if time.monotonic() - self.mechanics_checked >= 2:
-                self.mechanics_mtime = source_mtime(eng.repo)
+            if getattr(self, "mechanics_root", None) != assets.repo or time.monotonic() - self.mechanics_checked >= 2:
+                self.mechanics_root = assets.repo
+                self.mechanics_mtime = 0 if getattr(assets, "immutable", False) else source_mtime(assets.repo)
                 self.mechanics_checked = time.monotonic()
             with eng.state_lock:
                 roadmap = eng.load_roadmap()
-                key = self.mechanics_mtime, roadmap["digest"]
+                key = assets.repo, self.mechanics_mtime, roadmap["digest"]
                 if key == self.mechanics_cache[0]:
                     return self.mechanics_cache[1]
                 mods_for, _ = eng._matchers(roadmap)
-            data = mechanics.extract(eng.repo, self.assets, mcdata.load_lang(eng.repo, self.assets))
+            data = mechanics.extract(assets.repo, assets, mcdata.load_lang(assets.repo, assets))
             for kind, rows in data.items():
                 if kind != "warnings":
                     for row in rows:
@@ -238,6 +255,21 @@ def make_handler(app: App):
                     globs = parse_qs(url.query, keep_blank_values=True).get("glob", [])
                     return self._json(eng.paths_match(globs))
                 if url.path.startswith("/api/"):
+                    if url.path in PREVIEW_ROUTES:
+                        if app.assets is None:
+                            if url.path in ("/api/skins", "/api/paintings", "/api/entity-textures", "/api/models3d"):
+                                return self._json([])
+                            needs = {"/api/entities": "entitymodels", "/api/entity-model": "entitymodels",
+                                     "/api/mechanics": "mechanics"}.get(url.path, "mcdata")
+                            try:
+                                __import__(needs)
+                            except ModuleNotFoundError as exc:
+                                if exc.name != needs:
+                                    raise
+                                return self._json({"ok": False, "error": "模块尚未就绪"}, 503)
+                            return self._json({"ok": False, "error": "资源预览不可用"}, 412)
+                        with app.sources.read() as view:
+                            return self._api_get(url.path, q, view)
                     return self._api_get(url.path, q)
                 return self._static(url.path)
             except (ValueError, LookupError) as e:
@@ -250,7 +282,12 @@ def make_handler(app: App):
 
         do_HEAD = do_GET
 
-        def _api_get(self, path: str, q: dict):
+        def _api_get(self, path: str, q: dict, ast=None):
+            if path == "/api/local":
+                return self._send(200, app.local_tasks.payload.encode(), "application/json; charset=utf-8")
+            if path == "/api/local/preview":
+                data, mime = app.local_tasks.preview(q)
+                return self._image(data, mime, q.get("v"))
             if path in ("/api/review", "/api/review/diff"):
                 return self._json(eng.review(q, diff=path.endswith("/diff")))
             if path == "/api/task/brief":
@@ -267,7 +304,9 @@ def make_handler(app: App):
             if path == "/api/events":
                 return self._sse()
             if path == "/api/health":
-                return self._json({"ok": True, "version": eng.version})
+                return self._json({"ok": True, "version": eng.version, "instance": INSTANCE})
+            if path == "/api/update":
+                return self._json(app.updater.state)
             if path == "/api/auth":
                 return self._json(eng.state["auth"] if eng.state else eng.auth())
             if path == "/api/diff":
@@ -276,18 +315,35 @@ def make_handler(app: App):
                 return self._json(eng.commit_detail(q.get("sha", "")))
             if path == "/api/push/preview":
                 return self._json(eng.push_preview())
+            if path == "/api/sources":
+                return self._json(app.sources.list())
+            if path == "/api/sources/texture":
+                import skins
+                data = skins.texture_bytes(ast, q.get("path", ""))
+                return self._image(data, "image/png", q.get("v"))
+            if path in ("/api/skins", "/api/paintings", "/api/entity-textures"):
+                import skins
+                loader = {"/api/skins": skins.skins, "/api/paintings": skins.paintings,
+                          "/api/entity-textures": skins.entity_textures}[path]
+                return self._json(ast.cached(path, loader, ast))
+            if path in ("/api/models3d", "/api/models3d/model"):
+                import bedrock
+                if path.endswith("/model"):
+                    key = q.get("path", "")
+                    return self._json(ast.cached(("model3d", key), bedrock.model, ast, key))
+                return self._json(ast.cached(path, bedrock.models, ast))
             if path == "/api/assets":
-                return self._json(ast.index(*self._asset_context()))
+                return self._json(ast.index(*self._asset_context(ast)))
             if path in ("/api/graph", "/api/mechanics"):
                 try:
-                    data = eng.project_graph(max(0, int(q.get("limit", 80)))) if path == "/api/graph" else app.mechanics()
+                    data = eng.project_graph(max(0, int(q.get("limit", 80)))) if path == "/api/graph" else app.mechanics(ast)
                 except ModuleNotFoundError as exc:
                     if exc.name not in ("graph", "mechanics", "mcdata"):
                         raise
                     return self._json({"ok": False, "error": "模块尚未就绪"}, 503)
                 return self._json(data)
             if path in ("/api/lang", "/api/items", "/api/recipes", "/api/tabs", "/api/entities", "/api/entity-model"):
-                return self._data(path[5:], q)
+                return self._data(path[5:], q, ast)
             if path == "/api/model":
                 return self._json(ast.resolve_model(q.get("id", "")))
             if path == "/api/blockstate":
@@ -301,37 +357,37 @@ def make_handler(app: App):
                 return self._raw(q)
             return self._err(404, "未知接口")
 
-        def _asset_context(self):
+        def _asset_context(self, ast):
             with eng.state_lock:
                 changed = {c["path"] for c in (eng.local or {}).get("changes", [])}
                 mods_for, _ = eng._matchers(eng.load_roadmap())
-            return changed, mods_for
+            return ast.changed_paths(changed), mods_for
 
-        def _data(self, kind, q):
+        def _data(self, kind, q, ast):
             try:
                 if kind in ("entities", "entity-model"):
                     import entitymodels
-                    rows = entitymodels.list_entities(eng.repo, lambda tid: ast.texture(tid)[0] is not None)
+                    rows = entitymodels.list_entities(ast.repo, lambda tid: ast.texture(tid)[0] is not None)
                     if kind == "entity-model":
                         entity = next((e for e in rows if e["id"] == q.get("id")), None)
                         if entity is None:
                             raise LookupError("找不到实体")
-                        return self._json(entitymodels.entity_model(eng.repo, entity))
+                        return self._json(entitymodels.entity_model(ast.repo, entity))
                 else:
                     import mcdata
-                    lang = mcdata.load_lang(eng.repo, ast)
+                    lang = mcdata.load_lang(ast.repo, ast)
                     if kind == "lang":
                         return self._json(lang)
                     if kind == "tabs":
-                        return self._json(mcdata.list_tabs(eng.repo, ast, lang))
+                        return self._json(mcdata.list_tabs(ast.repo, ast, lang))
                     loader = mcdata.list_items if kind == "items" else mcdata.list_recipes
-                    rows = loader(eng.repo, ast, lang)
+                    rows = loader(ast.repo, ast, lang)
             except ModuleNotFoundError as exc:
                 if exc.name not in ("entitymodels", "mcdata"):
                     raise
                 return self._json({"ok": False, "error": "模块尚未就绪"}, 503)
 
-            changed, mods_for = self._asset_context()
+            changed, mods_for = self._asset_context(ast)
             if kind == "recipes":
                 for row in rows:
                     row.update(modules=mods_for([row["path"]]), changed=row["path"] in changed)
@@ -342,7 +398,7 @@ def make_handler(app: App):
                 for path in changed - modules.keys():
                     if f"/{group}/" in path and path.endswith(ext):
                         modules[path] = mods_for([path])
-                roots = [r.relative_to(eng.repo).as_posix() for r in ast.roots()]
+                roots = [r.relative_to(ast.repo).as_posix() for r in ast.roots()]
                 for row in rows:
                     ns, _, name = (row.get(key) or "").partition(":")
                     paths = [f"{root}/{ns}/{group}/{name}{ext}" for root in roots]
@@ -413,9 +469,11 @@ def make_handler(app: App):
             return self._send(200, data, ctype)
 
         def _sse(self):
-            with eng.state_lock:
+            with app.local_tasks.lock, eng.state_lock:
                 q = eng.subscribe()
                 initial = eng.state_json
+                initial_local = app.local_tasks.payload
+                initial_update = json.dumps(app.updater.state, ensure_ascii=False)
             with SSE_STATE.lock:
                 SSE_STATE.count += 1
                 SSE_STATE.seen = True
@@ -432,7 +490,9 @@ def make_handler(app: App):
                 self.wfile.flush()
             try:
                 self.wfile.write(b"retry: 2000\n\n")
-                write("snapshot", initial)
+                # Both extension events precede logs. Slice U requires update in the second slot.
+                for event, data in (("snapshot", initial), ("update", initial_update), ("local", initial_local)):
+                    write(event, data)
                 for entry in list(eng.logs)[-50:]:
                     write("log", json.dumps(entry, ensure_ascii=False))
                 idle = 0
@@ -476,7 +536,17 @@ def make_handler(app: App):
                 return self._err(415, "需要 application/json")
             try:
                 body = self._body()
+                if path == "/api/sources/select":
+                    return self._json(app.sources.select(body.get("id")))
                 action = path.rsplit("/", 1)[-1]
+                if path in ("/api/update/check", "/api/update/apply", "/api/update/skip"):
+                    with eng.op_lock:
+                        result = eng.run_op("update", "控制台更新", lambda: app.updater.operate(action, body.get("sha")))
+                        try:
+                            return self._json(result)
+                        finally:
+                            if action == "apply" and result["ok"]:
+                                request_restart("update")
                 kind = path.split("/")[-2] if "/" in path else ""
                 hierarchy = kind in ("group", "module") and action in ("new", "edit", "delete", "undelete")
                 task = kind == "task" and action in (
@@ -488,6 +558,9 @@ def make_handler(app: App):
                         if hierarchy:
                             return self._json(eng.structure_op(kind, action, body))
                         return self._json(eng.workflow_op(action, body))
+                if path in ("/api/local/approve", "/api/local/reject", "/api/local/publish"):
+                    result, code = app.local_tasks.action(action, body)
+                    return self._json(result, code)
                 if path in auth_ops:
                     title, handler, fields = auth_ops[path]
                     try:
@@ -507,7 +580,11 @@ def make_handler(app: App):
                     return self._json(eng.op_commit(body.get("message", ""), body.get("agent")))
                 if path == "/api/push":
                     return self._json(eng.op_push(body.get("expectHead"), body.get("expectBranch")))
+                if path == "/api/branch/push":
+                    return self._json(eng.op_branch_push(body.get("branch"), body.get("sha")))
                 if path == "/api/vanilla/download":
+                    if ast is None:
+                        return self._json({"ok": False, "error": "资源预览不可用"}, 412)
                     return self._json(eng.run_op("vanilla", "下载原版资源", ast.download_vanilla))
                 return self._err(404, "未知接口")
             except ValueError as e:
@@ -554,6 +631,7 @@ def main() -> None:
     ap.add_argument("--stay", action="store_true", help="关闭浏览器后继续运行")
     args = ap.parse_args()
     cfg = load_config(Path(args.config), BASE)
+    startup = cfg.copy()
     if args.repo:
         cfg["repoPath"] = str(Path(args.repo).resolve())
     port = args.port or cfg.get("port", 8765)
@@ -565,10 +643,15 @@ def main() -> None:
     assets = Assets(engine.repo, BASE, engine.git, mc_version(engine.repo), engine.log, cfg.get("vanillaJar"))
     engine.start()
     try:
-        httpd = ConsoleHTTPServer((host, port), make_handler(App(engine, assets, host, port)))
+        app = App(engine, assets, host, port)
+        httpd = ConsoleHTTPServer((host, port), make_handler(app))
     except OSError as e:
         sys.exit(f"端口 {port} 无法监听（{e}）。是不是已经开了一个控制台？可以用 --port 换一个端口。")
     httpd.daemon_threads = True
+    global _restart_server
+    _restart_server = httpd, engine
+    app.updater.start()
+    watch_config(Path(args.config), BASE, startup, engine, request_restart)
     url = f"http://{host}:{port}/"
     print(f"DevConsole 已启动：{url}  （Ctrl+C 退出）", flush=True)
     if not args.stay:
@@ -583,6 +666,22 @@ def main() -> None:
     finally:
         engine.stop.set()
         httpd.server_close()
+    if RESTARTING.is_set():
+        argv = sys.argv.copy()
+        if "--no-browser" not in argv:
+            argv.append("--no-browser")
+        subprocess.Popen([sys.executable, *argv])
+
+
+def request_restart(reason):
+    """Notify clients and let the serving thread close the socket and relaunch."""
+    with _restart_lock:
+        if RESTARTING.is_set():
+            return
+        httpd, engine = _restart_server
+        RESTARTING.set()
+        engine.broadcast("restart", json.dumps({"reason": reason}, ensure_ascii=False))
+        threading.Thread(target=httpd.shutdown, daemon=True, name="restart").start()
 
 
 if __name__ == "__main__":

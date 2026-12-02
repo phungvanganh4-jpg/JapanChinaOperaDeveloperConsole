@@ -7,7 +7,7 @@ import { esc, avatar, relSpan, moduleChip, byline, pname, dayKey, ms, taskLabel,
 import { t, th } from "./t.js";
 import { apiCta } from "./account.js";
 import { actIcon } from "./dashboard.js";
-import { membersOf, pairAvatar } from "./members.js";
+import { membersOf, pairAvatar, isIdleAgent, idleAgents } from "./members.js";
 import { agentCard, unassignedHint } from "./dashboard.js";
 import { myTasksPanel } from "./taskflow.js";
 
@@ -25,7 +25,7 @@ function memberCard(mb) {
       <div class="pc-name"><span>${esc(p.display)}</span>${live(mb.current.lastActiveAt) ? `<span class="dot live" title="${esc(t("team.liveTip"))}"></span>` : ""}<span class="grow"></span>${relSpan(mb.current.lastActiveAt, "", "faint")}</div>
       <div class="pc-sub">${esc(p.github ? "@" + p.github : t("common.human"))}</div>
       ${taskLines(mb.current.tasks) || (mb.current.modules.length ? `<div class="pc-now">${mb.current.modules.map(moduleChip).join("")}</div>` : `<div class="pc-task faint">${esc(t("team.idle"))}</div>`)}${brChips(mb.current.branches)}
-    </div></div>${mb.agents.length ? `<div class="agent-list">${mb.agents.map((w) => agentCard(w, mb.person)).join("")}</div>` : ""}</div>`;
+    </div></div>${mb.agents.some((w) => !isIdleAgent(w.agent)) ? `<div class="agent-list">${mb.agents.filter((w) => !isIdleAgent(w.agent)).map((w) => agentCard(w, mb.person)).join("")}</div>` : ""}</div>`;
 }
 registerView("team", {
   title: t("team.title"), icon: "team",
@@ -33,7 +33,8 @@ registerView("team", {
   render() {
     const { members, unassigned } = membersOf();
     return pane("team-my", t("tf.my.title"), `<div class="side-my">${myTasksPanel(true)}</div>`) + pane("team-m", t("team.members"), members.map(memberCard).join("") || `<div class="empty">${esc(t("team.none"))}</div>`, { count: members.length })
-      + (unassigned.length ? pane("team-u", t("members.unassignedTitle"), `<div class="sb-foot" style="border-top:0">${unassignedHint()}</div><div class="agent-list flat">${unassigned.map((w) => agentCard(w, null)).join("")}</div>`, { count: unassigned.length }) : "");
+      + (unassigned.length ? pane("team-u", t("members.noOwnerTitle"), `<div class="sb-foot" style="border-top:0">${unassignedHint()}</div><div class="agent-list flat">${unassigned.map((w) => agentCard(w, null)).join("")}</div>`, { count: unassigned.length }) : "")
+      + (idleAgents().length ? pane("team-idle", t("members.idleTitle"), `<div class="sb-foot" style="border-top:0">${esc(t("members.idleHint"))}</div><div class="agent-list flat">${idleAgents().map(({ w, owner }) => agentCard(w, owner)).join("")}</div>`, { count: idleAgents().length }) : "");
   },
 });
 

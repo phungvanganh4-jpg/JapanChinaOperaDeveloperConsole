@@ -334,3 +334,23 @@ def safe_repo_path(repo: Path, rel: str) -> str | None:
     except ValueError:
         return None
     return "/".join(parts)
+
+
+def push_local_branch(git, branch, sha, default_branch):
+    if not isinstance(branch, str) or not branch or "\0" in branch:
+        return False, "无效的分支名", ""
+    if branch == default_branch:
+        return False, "不能推送默认分支", ""
+    ref = "refs/heads/" + branch
+    if not git.run(["check-ref-format", ref]).ok:
+        return False, "无效的分支名", ""
+    tip = git.run(["show-ref", "--verify", "--hash", ref])
+    if not tip.ok or tip.out.strip() != sha:
+        return False, "分支已变化，请刷新后再推送", ""
+    head = git.run(["ls-remote", "--symref", "origin", "HEAD"])
+    if not head.ok:
+        return False, head.text, head.text
+    if f"ref: {ref}\tHEAD" in head.out.splitlines():
+        return False, "不能推送默认分支", ""
+    result = git.run(["push", "origin", f"{sha}:{ref}"], timeout=300)
+    return result.ok, "已推送" if result.ok else result.text, result.text

@@ -30,6 +30,8 @@ export function realTransport() {
         es.addEventListener("snapshot", (e) => { try { h.snapshot(JSON.parse(e.data)); } catch (err) { console.error("bad snapshot", err); } });
         es.addEventListener("log", (e) => { try { h.log(JSON.parse(e.data)); } catch { /* ignore malformed */ } });
         es.addEventListener("op", (e) => { try { h.op(JSON.parse(e.data)); } catch { /* ignore malformed */ } });
+        // v13: agent-reported local work, self-update state, server restart
+        for (const ev of ["local", "update", "restart", "assets"]) es.addEventListener(ev, (e) => { try { if (h[ev]) h[ev](JSON.parse(e.data || "{}")); } catch (err) { console.error("bad " + ev, err); } });
         es.onopen = () => h.conn("open");
         es.onerror = () => {
           h.conn("reconnecting");
@@ -58,6 +60,8 @@ export function realTransport() {
     textureUrl: (id, v) => `/api/texture${qs({ id, v })}`,
     vanillaUrl: (id) => `/api/texture${qs({ id })}`,
     rawUrl: (path, ref, v) => `/api/raw${qs({ path, ref, v })}`,
+    localPreviewUrl: (id, i) => `/api/local/preview${qs({ id, i })}`,
+    sourceTexUrl: (path, v) => `/api/sources/texture${qs({ path, v })}`,   // v13 §13.5: PNG by repo path from the selected asset source
     reviewRawUrl: (path, ref, moduleId, taskId) => `/api/raw${qs({ path, ref, moduleId, taskId })}`,
     async rawJson(path, ref, v) {
       const r = await fetch(`/api/raw${qs({ path, ref, v })}`, { cache: "no-store" });

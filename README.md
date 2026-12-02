@@ -66,3 +66,11 @@ python server.py --port 9000 --repo D:\path\to\RegionMemes --no-browser
 `proxy` 默认为 `"auto"`，Git 和 GitHub API 优先使用 HTTPS_PROXY / HTTP_PROXY，其次使用 Windows 系统代理。
 在 `local.json` 中设置 `"proxy": "http://127.0.0.1:7890"` 可指定代理。
 设置 `"proxy": "none"` 可强制直连。
+
+### 控制台更新与配置重载
+
+已有安装需要先手动执行一次 `git pull`（或重新下载控制台）才能获得更新器。
+
+控制台启动约 20 秒后检查更新，之后默认每 6 小时检查一次。可在界面查看提交说明、立即升级或跳过该版本。Git 安装只能快进升级，请先提交已跟踪文件的改动。压缩包升级会保留本地设置、凭据、状态、缓存和测试目录。
+
+升级完成后控制台自动重启。修改 `local.json` 或 `config.json` 中生效的 `repoPath`、`port`、`statusDir`、`proxy`、`apiBase` 或 `vanillaJar` 时，控制台会在约 5 秒内检测到变化并重启。

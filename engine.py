@@ -27,12 +27,15 @@ from ghapi import API, APIError, GitHubAPI, is_structure_issue
 from gitio import (LOG_FMT, Git, classify_remote_error, first_line, iso_utc, now_iso,
                    parse_log, parse_status, push_access, resolve_proxy, safe_repo_path)
 from people import People
+from gitio import push_local_branch
+from refstate import DEFAULT_PATTERNS, RefMonitor
 
 TASK_STATUSES = ("todo", "doing", "review", "done", "blocked", "rejected")
 REQUIREMENT_ACTIONS = ("edit", "decline", "restore", "delete", "undelete")
 TASK_META = {"type": ("feature", "bug", "optimize", "texture", "model", "copy", "audio", "balance", "gameplay", "infra"),
              "priority": ("P0", "P1", "P2", "P3")}
 TASK_MARK = re.compile(r"<!-- devconsole:task [^\r\n]*? -->")
+LOCAL_MARK = re.compile(r"<!-- devconsole:local ([^\r\n<>]+?) -->")
 PR_MARK = re.compile(r"<!-- devconsole:pr=(\d+) -->")
 APPROVAL = re.compile(r"<!-- devconsole:approved by=([\w-]+) at=([0-9T:.+Z-]+) -->")
 KIND = re.compile(r"<!-- devconsole:(comment|claim|submit|reject|approve) -->\s*$")
@@ -252,6 +255,11 @@ class Engine:
         self.remote = cfg.get("remote", "origin")
         self.proxy = resolve_proxy(cfg.get("proxy", "auto"))
         self.git = Git(self.repo, token, cfg.get("gitCredentialUser"), self.proxy)
+        self.ref_monitor = RefMonitor(self.git)
+        self.refs = dict(local=[], integration=[], worktrees=[])
+        self.owner_evidence = {}
+        self.owner_cache = (None, None, {})
+        self.ref_version = 0
         self._project_sig = None
         self.people = People([], {})
         self.regions = {}
@@ -338,11 +346,13 @@ class Engine:
         source = {"system": "系统代理", "env": "环境变量", "explicit": "手动设置"}
         detail = f"{proxy['url']}（{source[proxy['mode']]}）" if proxy["url"] else "直连"
         self.log("info", "server", "网络代理：" + detail)
+        self._tick_refs()
         self._tick_local()
         self.log("info", "server", f"仓库 {self.owner}/{self.name}（{self.repo}），默认分支 {self.default_branch}")
         self.log("info", "github", "已配置 GitHub 令牌，PR/Issue 同步已开启" if self.api
                  else "未配置 GitHub 令牌：仅 git 模式（提交、分支、推送可用；PR/Issue 不可用）")
         loops = [("local", self.cfg.get("localPollSeconds", 2), self._tick_local, None),
+                 ("refs", 1, self._tick_refs, None),
                  ("remote", self.sync["pollSeconds"], self._tick_remote, self.remote_wake),
                  ("api", self.cfg.get("apiPollSeconds", 30), self._tick_api, self.api_wake)]
         for name, every, fn, wake in loops:
@@ -360,6 +370,8 @@ class Engine:
                 wake.clear()
             else:
                 self.stop.wait(every)
+        if name == "refs":
+            self.ref_monitor.pool.shutdown(cancel_futures=True)
 
     def _reload_project(self, initial=False) -> bool:
         """Merge config.json < <repo>/.devconsole.json < local.json for people/regions/agentOwners."""
@@ -394,6 +406,11 @@ class Engine:
             if isinstance(layer.get("agentOwners"), dict):
                 owners.update(layer["agentOwners"])
         self.people = People(list(people.values()), owners)
+        patterns = DEFAULT_PATTERNS
+        for layer in (self.cfg, repo_cfg, loc):
+            if isinstance(layer.get("integrationBranches"), list):
+                patterns = (p for p in layer["integrationBranches"] if isinstance(p, str))
+        self.integration_patterns = tuple(glob_regex(p) for p in patterns)
         self.regions = regions
         if not initial:
             self._attr_cache = (None, {})
@@ -761,7 +778,7 @@ class Engine:
                 self.sync["lastError"] = None
             roadmap = self.load_roadmap()
             state = self._assemble(roadmap)
-            self._graph_version = (sig, self._api_version, roadmap["digest"], self._project_sig)
+            self._graph_version = (sig, self._api_version, roadmap["digest"], self._project_sig, self.ref_version)
             self._graph_roadmap = roadmap
             force = force or bool(self._compose_error)
             self._compose_error = None
@@ -808,8 +825,14 @@ class Engine:
             return {"modules": set(), "branches": [], "tasks": [], "lastActiveAt": None}
 
         current = collections.defaultdict(empty_work)
+        prev_people, prev_evidence, ownership = self.owner_cache
+        if people is not prev_people or self.owner_evidence is not prev_evidence:
+            ownership = people.infer_owners(self.owner_evidence)
+            self.owner_cache = people, self.owner_evidence, ownership
         delegated, agent_owners = collections.defaultdict(dict), collections.defaultdict(set)
         def record(person, agent, mods, date=None, *, recent=False, recent48=False, branch=None, task=None):
+            if agent and person is None:
+                person = ownership.get(agent, (None, None))[0]
             rows = [current[agent or person]]
             if agent:
                 row = delegated[person].setdefault(agent, {"agent": agent, "commits7d": 0, "commits48h": 0, **empty_work()})
@@ -933,6 +956,8 @@ class Engine:
                           approvedAt=approval[2] if approved else None,
                           number=number, url=i["html_url"], updatedAt=iso_utc(i["updated_at"])[0],
                           description=TASK_MARK.sub("", PR_MARK.sub("", APPROVAL.sub("", i.get("body") or ""))).strip())
+            if marker := LOCAL_MARK.search(i.get("body") or ""):
+                fields.update(localId=marker[1], description=LOCAL_MARK.sub("", fields["description"]).strip())
             for key, allowed in TASK_META.items():
                 fields[key] = next((v for v in allowed if f"{key}:{v}" in labels), None)
             for key in matches:
@@ -1039,12 +1064,16 @@ class Engine:
             return work
 
         out_people, members, active_people = {}, [], []
+        for agent, (owner, _) in ownership.items():
+            delegated[owner].setdefault(agent, dict(agent=agent, commits7d=0, commits48h=0, **empty_work()))
         cutoff = iso_ts(now - 7 * DAY)
         for key in list(people.p):
             own = public_work(current[key])
             out_people[key] = {**people.public(key), "current": own}
             if people.is_agent(key):
-                out_people[key]["owners"] = sorted(agent_owners[key])
+                owner, source = ownership.get(key, (None, None))
+                out_people[key].update(owners=sorted(agent_owners[key]), owner=owner, ownerSource=source,
+                                       noOwner=owner is None, idle=owner is not None and not own["tasks"])
                 continue
             agents = [public_work(row) for row in delegated[key].values()]
             members.append({"person": key, "current": own, "agents": agents})
@@ -1084,6 +1113,7 @@ class Engine:
                         "error": self.api_data["error"], "rateLimit": self.api.rate_limit if self.api else None}}
         return {
             "auth": self.auth(),
+            "refs": self.refs,
             "repo": {"path": str(self.repo), "owner": self.owner, "name": self.name,
                      "url": f"https://github.com/{self.owner}/{self.name}" if self.owner else "",
                      "defaultBranch": self.default_branch},
@@ -1527,7 +1557,7 @@ class Engine:
         body = f"{task['description'] or ''}\n\n<!-- devconsole:task {key} -->".strip()
         return self.api.create_issue(task["title"], body, labels)
 
-    def workflow(self, action, body):
+    def workflow(self, action, body, *, local_id=None):
         api = self.api
         mid = body.get("moduleId")
         meta = {k: body[k] for k in TASK_META if k in body}
@@ -1542,10 +1572,16 @@ class Engine:
         if action == "new":
             if not any(m["id"] == mid for m in self.state["modules"]):
                 raise ValueError("找不到模块")
+            description = text_field("description")
+            if local_id is not None:
+                if not LOCAL_MARK.fullmatch(f"<!-- devconsole:local {local_id} -->"):
+                    raise ValueError("无效的本地任务编号")
+                description = f"{description}\n\n<!-- devconsole:local {local_id} -->".strip()
             with self.api_poll_lock:
-                self.remember_issue(api.create_issue(text_field("title", True), text_field("description"),
-                                    [f"module:{mid}"] + [f"{k}:{v}" for k, v in meta.items() if v]))
-            return
+                created = api.create_issue(text_field("title", True), description,
+                                           [f"module:{mid}"] + [f"{k}:{v}" for k, v in meta.items() if v])
+                self.remember_issue(created)
+            return created["number"] if local_id is not None else None
         if action == "undelete":
             tid = body.get("taskId")
             visible = {m["id"] for m in self.state["modules"]}
@@ -1677,7 +1713,7 @@ class Engine:
             if "title" in updates:
                 changes["title"] = updates["title"]
             if "description" in updates:
-                markers = [m[0] for pattern in (TASK_MARK, PR_MARK, APPROVAL) for m in pattern.finditer(issue.get("body") or "")]
+                markers = [m[0] for pattern in (TASK_MARK, LOCAL_MARK, PR_MARK, APPROVAL) for m in pattern.finditer(issue.get("body") or "")]
                 changes["body"] = "\n\n".join(filter(None, [updates["description"], *markers]))
             new_labels = [f"{k}:{updates[k]}" for k in TASK_META if updates.get(k)]
             changed_keys = TASK_META.keys() & updates.keys()
@@ -1847,6 +1883,7 @@ class Engine:
                     attribute=self.people.attribute, mods_for=mods_for, is_agent=self.people.is_agent,
                     module_group={m["id"]: m["group"] for m in modules}, groups=state["groups"],
                     branches=state["branches"], pulls=state["pulls"], runs=[],
+                    local_branches=state["refs"]["local"],
                     tasks={f"{m['id']}/{t['id']}": t["status"] for m in modules for t in m["tasks"]})
                 if len(cached) >= 4:
                     del cached[next(iter(cached))]
@@ -2008,6 +2045,27 @@ class Engine:
             pub = self._pub_commit(c, commit_mods(c))
         return {**pub, "body": body, "parents": c["parents"], "files": files,
                 "diff": diff[:400_000], "truncated": len(diff) > 400_000}
+
+
+    def _tick_refs(self):
+        refs = self.ref_monitor.poll(self.integration_patterns)
+        with self.state_lock:
+            if self.refs == refs and self.owner_evidence is self.ref_monitor.evidence:
+                return
+            if self.refs["local"] != refs["local"]:
+                self.ref_version += 1
+            self.refs = refs
+            self.owner_evidence = self.ref_monitor.evidence
+        self.compose()
+
+    def op_branch_push(self, branch, sha):
+        def push():
+            with self.op_lock:
+                result = push_local_branch(self.git, branch, sha, self.default_branch)
+                if result[0]:
+                    self.remote_wake.set()
+                return result
+        return self.run_op("push", "推送分支", push)
 
 
 def iso_ts(ts: float) -> str:
